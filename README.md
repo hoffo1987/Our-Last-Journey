@@ -14,9 +14,9 @@ Il progetto avanza per **gate**: non si passa al successivo senza una prova prod
 | 4 | Integrazione e audit automatici | — |
 | 5 | Playtest cieco | — |
 
-Documenti del Gate 0: [`docs/gate0/`](docs/gate0/). Piano dei gate con date proposte: [`docs/gate0/ONE_PAGER.md`](docs/gate0/ONE_PAGER.md), sezione «Piano».
+Documenti del Gate 0: [`docs/gate0/`](docs/gate0/). Piano dei gate con stime in giorni-persona, capacità e date proposte: [`docs/gate0/ONE_PAGER.md`](docs/gate0/ONE_PAGER.md), sezione «Piano». Decisioni che aspettano il cliente: [`docs/REVISIONE_CLIENTE.md`](docs/REVISIONE_CLIENTE.md).
 
-Strumento del beat sheet (Python 3, solo libreria standard):
+Strumento del beat sheet (Python 3, solo libreria standard). Legge [`docs/gate0/beats.json`](docs/gate0/beats.json) (tempi, unica fonte), [`docs/gate0/interfaccia.json`](docs/gate0/interfaccia.json) (inventario del testo d'interfaccia) e le tabelle a schermo di `docs/gate0/NARRATIVA_STRUTTURA.md`. Controlla i vincoli di D-32, le bande di TARGET (combattimento e puzzle ai centri, cammino a ogni cambio di luogo, tetto di voci nuove per beat) e N3; pubblica senza esito il tetto efficace, lo scenario prudente e la stima della riga 4 di N3.
 
 ```
 python3 -I tools/gate0/beats.py                  # valida, controlla, scrive curva (docs/gate0/curva_intensita.svg) e tabella nel one-pager

@@ -1,0 +1,75 @@
+{
+  "versione": 1,
+  "nota": "Inventario dell'interfaccia per la riga 4 di N3 (TARGET). Lo scrive la produzione; tools/gate0/beats.py lo legge e ne riporta la stima, senza esito. Si conta qui tutto il testo d'interfaccia della build di gioco che non sta già in beats.json (l'interfaccia bloccante: etichette delle scelte, avvisi dei finali) né nelle tabelle a schermo di NARRATIVA_STRUTTURA.md (Lessico, kit, righe delle Nozioni), che lo strumento conta da lì con le colonne indicate in fonti_narrativa. Le schermate di solo_playtest esistono solo nella build di playtest e stanno fuori dalla riga 4. I testi sono quelli di lavoro: al Gate 3 il checker INK conta il testo vero.",
+  "fonti_narrativa": [
+    {
+      "nome": "Lessico (§12)",
+      "colonne": ["Termine", "Che cos'è"]
+    },
+    {
+      "nome": "kit, azioni ed effetti (§5.8)",
+      "colonne": ["Azione", "Effetto"],
+      "senza_parentesi": ["Azione"]
+    },
+    {
+      "nome": "righe delle Nozioni (§6.3)",
+      "colonne": ["Riga a schermo"]
+    }
+  ],
+  "schermate": [
+    {
+      "id": "titolo",
+      "testi": ["Nuova partita", "Continua", "Cantario", "Lessico", "Impostazioni"]
+    },
+    {
+      "id": "conferma_nuova_partita",
+      "testi": ["La partita in corso si cancella. L'archivio dei finali e le impostazioni restano.", "Nuova partita", "Annulla"]
+    },
+    {
+      "id": "pausa",
+      "testi": ["Riprendi", "Cantario", "Lessico", "Impostazioni", "Ricomincia", "Torna al titolo"]
+    },
+    {
+      "id": "conferma_ricomincia",
+      "testi": ["Si ricomincia da capo: la partita in corso si cancella. L'archivio dei finali e le impostazioni restano.", "Ricomincia", "Annulla"]
+    },
+    {
+      "id": "impostazioni",
+      "testi": ["Volume", "Musica", "Effetti", "Velocità del testo", "Lenta", "Normale", "Rapida", "Riduci lampi", "Riduci movimento", "Cancella tutti i dati", "Indietro"]
+    },
+    {
+      "id": "impostazioni_persistenza",
+      "testi": ["Salvataggio permanente: concesso.", "Salvataggio permanente: negato dal browser.", "Salvataggio permanente: non disponibile."]
+    },
+    {
+      "id": "conferma_cancella_tutto",
+      "testi": ["Si cancellano partita, archivio dei finali, Lessico e impostazioni.", "Cancella", "Annulla"]
+    },
+    {
+      "id": "sconfitta",
+      "testi": ["Il party è caduto.", "Riprova", "Dalla Fase 2", "Dall'inizio dello scontro", "Torna al titolo"]
+    },
+    {
+      "id": "battaglia",
+      "testi": ["Vita", "Calore", "Oggetti", "Bersaglio", "Indietro", "Turno di"]
+    },
+    {
+      "id": "cantario_e_archivio",
+      "testi": ["Partita in corso", "Archivio dei finali", "Custodito", "Incastonato in", "Rivedi il finale", "Nessun finale concluso."]
+    },
+    {
+      "id": "salvataggio",
+      "testi": ["Salvato."]
+    }
+  ],
+  "solo_playtest": [
+    {
+      "id": "consenso_telemetria",
+      "testi": ["Questa è una versione di prova. Se acconsenti, il gioco registra sul tuo dispositivo tempi, scelte e sconfitte, senza dati personali e senza inviarli a nessuno. Alla fine ti chiederemo di esportare il file.", "Acconsento", "Gioca senza registrare"]
+    },
+    {
+      "id": "esportazione_telemetria",
+      "testi": ["Esporta i dati della prova", "Il file è pronto. Puoi consegnarlo o cancellarlo.", "Cancella i dati della prova"]
+    }
+  ]
+}

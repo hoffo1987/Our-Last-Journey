@@ -1,8 +1,8 @@
 # Gate 1b — Modifiche al motore di combattimento e al simulatore
 
-> Piano scritto il 4 dicembre 2026, dopo la revisione del Gate 0. Elenca il lavoro, non lo esegue: il codice di `src/combat/`, `src/data/combat/`, `sim/` e `test/` non è ancora toccato.
+> Piano scritto il 4 dicembre 2026, dopo la revisione del Gate 0, e riallineato lo stesso giorno alla revisione 5 di TARGET (regola unica dell'ottava casella, Sordine di cristallo anche in E3, chiave unica della regola anti-ripetizione, annunci sulle sagome, ripresa dalla Fase 2, stato d'ingresso al boss, stime in §8). Elenca il lavoro, non lo esegue: il codice di `src/combat/`, `src/data/combat/`, `sim/` e `test/` non è ancora toccato.
 >
-> **Fonti vincolanti:** decisioni D-17…D-32 in [`../DECISIONI.md`](../DECISIONI.md); target della revisione 4 in [`../gate0/TARGET.md`](../gate0/TARGET.md); regole di gioco in [`../gate0/NARRATIVA_STRUTTURA.md`](../gate0/NARRATIVA_STRUTTURA.md) (§4 Malakor, §5.8 kit, §6 sistema della memoria, §8.2 beat, §8.4 sconfitta); incontri, Frammenti e durate in [`../gate0/beats.json`](../gate0/beats.json). **Punto di partenza:** il motore consegnato al Gate 1 ([`COMBAT_SPEC.md`](COMBAT_SPEC.md)) e le misure della revisione 3 ([`BILANCIAMENTO.md`](BILANCIAMENTO.md)), che restano registrate con i loro FAIL.
+> **Fonti vincolanti:** decisioni D-17…D-32 in [`../DECISIONI.md`](../DECISIONI.md); target delle revisioni 4 e 5 in [`../gate0/TARGET.md`](../gate0/TARGET.md); regole di gioco in [`../gate0/NARRATIVA_STRUTTURA.md`](../gate0/NARRATIVA_STRUTTURA.md) (§4 Malakor, §5.8 kit, §6 sistema della memoria, §8.2 beat, §8.4 sconfitta); incontri, Frammenti e durate in [`../gate0/beats.json`](../gate0/beats.json). **Punto di partenza:** il motore consegnato al Gate 1 ([`COMBAT_SPEC.md`](COMBAT_SPEC.md)) e le misure della revisione 3 ([`BILANCIAMENTO.md`](BILANCIAMENTO.md)), che restano registrate con i loro FAIL.
 
 ## 0. Come leggere il piano
 
@@ -29,8 +29,8 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
 |---|---|---|
 | `E1` «Il Ponte dei Rintocchi»: quattro ondate, Rintocco scriptato che lascia Kaelen al 15 % | `E1` sul Ponte delle Campane Sospese: tutorial in quattro tempi; F1 cade dentro lo scontro; Rintocco finale annunciato | voci 1b-03 e 1b-04 |
 | `E2` «Il parapetto»: Sordine e Sordina Grave | **tolto** | il parapetto diventa un'ispezione (I.10, F2); escono dai dati la Sordina Grave e `g_toll` |
-| `E3` «Le tre porte»: Sordine di cristallo | `E2` «Le Sordine di cristallo», sul sagrato della Cattedrale | oscura le caselle 2 e 3 dell'Ordito (voce 1b-07) |
-| `E4` «La cappella»: Corista, guardiano facoltativo | `E3` «Il Corista», obbligatorio, con le Sordine di cristallo come accoliti | `kind: 'normal'`; regola anti-ripetizione con finestra di una azione (voce 1b-16); F5 alla caduta |
+| `E3` «Le tre porte»: Sordine di cristallo | `E2` «Le Sordine di cristallo», sul sagrato della Cattedrale | oscura le caselle 1 e 2 dell'Ordito dal primo turno delle Sordine di cristallo (voce 1b-07) |
+| `E4` «La cappella»: Corista, guardiano facoltativo | `E3` «Il Corista», obbligatorio, con le Sordine di cristallo come accoliti, che oscurano come in E2 | `kind: 'normal'`; regola anti-ripetizione con finestra di una azione e la chiave del Registro (voce 1b-16); la Cadenza s'insegna qui; F5 alla caduta |
 | `E5` «L'altare dell'Ottavo»: Malakor | `E4` «Malakor», due fasi | `sim/worker.js` oggi lancia `'E5'` |
 
 **Altri identificativi.**
@@ -75,9 +75,9 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
 - **Che cosa cambia:** le quattro ondate diventano quattro **tempi**, ciascuno con il suo `allowed` e i suoi eroi presenti:
   1. Kaelen solo contro una Sordina: Egida e contrattacco; il colpo pesante è annunciato. Niente cambio di postura.
   2. Entra Lyra; due Sordine, una che carica. Lyra ha solo l'Indugio (e l'attacco): si insegna il ritardo, con l'anteprima.
-  3. Cade NOVE: un colpo d'ingresso scriptato spazza le Sordine; NOVE entra con il calore al La (surriscaldato); Kaelen può coprirlo con Dietro di me; NOVE sfiata.
+  3. Cade NOVE: un colpo d'ingresso scriptato spazza le Sordine; NOVE entra con il calore al La (surriscaldato); Kaelen lo copre con l'Egida, che conosce già (nessun comando nuovo per lui in questo tempo); NOVE sfiata. «Dietro di me» compare solo nel tempo 4, evidenziato, contro il Rintocco finale (NARRATIVA §8.2, I.07): un'idea per tempo.
   4. Il Campanaro Sordo: Affondo, Risonanza, Infranto, poi la catena Sprone → Scarica. Qui cade F1 (voce 1b-04).
-  `heroHpFloor` resta nei tempi 1–3 (sono lezioni di una meccanica sola) e si toglie nel tempo 4. All'inizio di ogni tempo il motore scrive un punto di ripresa (voce 1b-18).
+  Ogni tempo insegna al più 4 voci nuove (tetto controllato da `beats.py` sui campi `insegna`). `heroHpFloor` resta nei tempi 1–3 (sono lezioni di una meccanica sola) e si toglie nel tempo 4. All'inizio di ogni tempo il motore scrive un punto di ripresa (voce 1b-18).
 - **File e funzioni:** `encounters.js` (struttura di E1, campo `tempo` per ondata); `flow.js` (`spawnWave`, `checkOutcome`); `state.js` (`initialState`).
 - **Verifica:** `test/e1.tempi.test.js`: in ogni tempo le azioni lecite sono solo quelle del tempo; un tempo non insegna una meccanica che `beats.json` assegna a un altro beat (confronto con i campi `insegna` di I.03–I.07); C6 su E1 (S8).
 - **Rischio:** E1 troppo guidato per la politica cieca o troppo duro senza il pavimento nel tempo 4. Si tara con la vita del Campanaro e con il Rintocco finale, non rimettendo il pavimento.
@@ -87,7 +87,8 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
 - **Fonte:** D-24, D-23; NARRATIVA §8.2 (I.07); C1 (b).
 - **Che cosa cambia:**
   - Al primo Infranto del Campanaro il motore emette `FRAGMENT_FOUND` (F1) e mette lo scontro in **attesa di decisione**: le sole azioni lecite sono «Incastona» e «Custodisci», il tempo non avanza, l'anteprima non cambia.
-  - La decisione spetta all'eroe la cui azione ha causato l'Infranto. «Incastona» è la Vampata di quell'eroe (voce 1b-05), F1 si fonde nella sua arma. «Custodisci» lascia F1 nel Cantario: si potrà incastonare più avanti nello stesso scontro, come ogni Frammento custodito.
+  - La decisione spetta all'eroe la cui azione ha causato l'Infranto. «Incastona» è la Vampata di quell'eroe (voce 1b-05), F1 si fonde nella sua arma. **L'etichetta nomina l'eroe** («Incastona in Kaelen»): la vista espone il nome di chi riceve (1b-20). «Custodisci» lascia F1 nel Cantario: si potrà bruciare più avanti nello stesso scontro, come ogni Frammento custodito, ma solo in battaglia (D-18).
+  - Fuori dalla battaglia, al ritrovamento di F2–F7, «Incastona» apre i tre nomi e il giocatore sceglie a chi va; è l'unico momento in cui un Frammento si incastona fuori dalla battaglia (D-18, NARRATIVA §6.2). Il Cantario non offre il comando.
   - Nello stesso momento l'azione successiva del Campanaro diventa il **Rintocco finale, su tutti** (`c_rintocco_finale`, pesante, annunciato): compare subito sulla sua prossima casella dell'Ordito. Se l'Infranto gli fa saltare un turno, il Rintocco arriva al primo turno in cui agisce. Si attutisce (Egida, Dietro di me), non si annulla.
   - Via il Rintocco scriptato che lascia Kaelen al 15 %: nessun valore di vita imposto.
 - **File e funzioni:** `actions.js` (`getLegalActions`, nuova `resolveFragmentDecision`); `damage.js` (via `scriptedLeaveAt`; l'Infranto segnala il primo evento di E1); `enemyAI.js` (`chooseEnemyAction`: azione forzata dopo F1); `abilities.js` (via `s_first_toll`, nuovo `c_rintocco_finale`); `events.js` (`FRAGMENT_FOUND`, `FRAGMENT_DECISION`); `index.js` (`applyAction` accetta la decisione).
@@ -102,26 +103,26 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
   - **Al massimo una volta per eroe per scontro**; il boss è uno scontro solo, quindi la regola copre entrambe le fasi (D-08). Oggi il limite è una volta per turno (`turnFlags.vampata`): diventa un campo per eroe.
   - Il **potenziamento vale dallo scontro successivo**: oggi `embed` ricalcola subito vita massima, attacco e difesa; non lo farà più. Nel Cantario il Frammento risulta incastonato da subito.
   - **Nessun prezzo di Registro o di Eclissi:** escono le Note, l'avanzamento dell'Eclissi (`vampataAdvance`) e l'accanimento (`vampataRage`). Il prezzo è il Frammento.
-  - **Nell'Eclissi** chi incastona vede l'Ordito per intero fino al suo prossimo turno (`clarity` da 2 turni a 1) e, se era senza volto, lo ritrova da solo. Anche l'eroe senza volto può incastonare.
+  - **Nell'Eclissi** chi incastona vede leggibili le caselle **dalla prima alla settima** fino al suo prossimo turno (`clarity` da 2 turni a 1) e, se era senza volto, lo ritrova da solo; **l'ottava resta buia** (regola unica, C13). Anche l'eroe senza volto può incastonare.
 - **File e funzioni:** `actions.js` (`embed`, `getLegalActions`); `state.js` (`makeHero`: campo `vampataUsata`; `heroStats` non si chiama in battaglia); `rules.js` (`RULES.vampata`; via `registro.vampataNotes`, `eclipse.vampataAdvance`, `eclipse.vampataRage`, `eclipse.clarityTurns` → 1); `events.js` (via `REGISTRO_BURN`, `ECLIPSE_FED`).
-- **Verifica:** `test/vampata.test.js`: seconda Vampata dello stesso eroe illegale nello stesso scontro, anche fra Fase 1 e Fase 2; statistiche invariate fino alla fine dello scontro e aumentate nel successivo; nessun effetto su Note, stadi o accanimento. SIM: M6 (S15), M7 (S16), M8 «solo Vampata» (S17), C3 (S5).
+- **Verifica:** `test/vampata.test.js`: seconda Vampata dello stesso eroe illegale nello stesso scontro, anche fra Fase 1 e Fase 2; statistiche invariate fino alla fine dello scontro e aumentate nel successivo; nessun effetto su Note, stadi o accanimento; durante il rischiaramento le caselle 1–7 sono leggibili e l'ottava no. SIM: M6 (S15), M7 (S16), M8 «solo Vampata» (S17), C3 (S5).
 - **Rischio:** con la vita piena la Vampata può ancora dominare M8 o M6. Leve, in quest'ordine: `vampata.cura` (fino a 0,5), poi il recupero fra gli scontri (voce 1b-19). Se l'eroe senza volto che incastona sbilancia la Fase 2, cade questa possibilità e non il resto (NARRATIVA §14, punto 7).
 
 ### 1b-06 · Ordito a otto caselle e Àncore al massimo sette
 
 - **Fonte:** D-19, C13; NARRATIVA §6.5.
-- **Che cosa cambia:** l'Ordito mostra sempre **8 caselle**: i prossimi otto turni dopo quello in corso (l'unità di turno si vede sempre, a parte). F2 non aggiunge più una casella. Le Àncore sono i Frammenti custoditi, al massimo 7; l'ottava casella, quando l'Ordito è oscurato, non si illumina mai. Una casella oscurata resta occupata e dice se è di un alleato o di un nemico, non di chi né quale colpo porta.
+- **Che cosa cambia:** l'Ordito mostra sempre **8 caselle**: i prossimi otto turni dopo quello in corso (l'unità di turno si vede sempre, a parte). F2 non aggiunge più una casella. Le Àncore sono i Frammenti custoditi, al massimo 7. **Regola unica dell'ottava casella:** dall'inizio dell'Ombra alla caduta di Malakor è buia in ogni stato; né le Àncore, né la Vampata, né la tregua del Controcanto la rendono leggibile. Una casella oscurata resta occupata e dice se è di un alleato o di un nemico, non di chi né quale colpo porta.
 - **File e funzioni:** `observe.js` (`previewSlots` → costante, `maskOrdito`, `visibility`); `state.js` (`anchorCount` con tetto 7); `rules.js` (`orditoSlots: 8`).
-- **Verifica:** C13 (S12), test INV su 10.000 battaglie: lunghezza sempre 8; `anchorCount` ≤ 7; con Ordito oscurato l'ottava casella sempre oscurata; ogni casella oscurata ha `side` valorizzato.
+- **Verifica:** C13 (S12), test INV su 10.000 battaglie: lunghezza sempre 8; `anchorCount` ≤ 7; dall'Ombra alla caduta di Malakor l'ottava casella sempre oscurata, anche con la Vampata e nella tregua del Controcanto; ogni casella oscurata ha `side` valorizzato.
 - **Rischio:** basso. Le politiche che contavano su 9 caselle con F2 vanno corrette prima del congelamento.
 
-### 1b-07 · L'Ordito oscurato in E2; via la Penombra
+### 1b-07 · L'Ordito oscurato in E2 ed E3; via la Penombra
 
 - **Fonte:** D-19, C13; NARRATIVA §6.5 («Prima del boss: le Sordine di cristallo»).
-- **Che cosa cambia:** in E2, finché almeno una Sordina di cristallo è in vita, le caselle **2 e 3** sono oscurate; ogni Frammento custodito ne tiene leggibile una, dalla prima: con *n* custoditi restano oscurate le caselle {2, 3} oltre la 1 + *n*. È l'Eclissi in piccolo, con la stessa regola. La **Penombra**, il primo dei tre stadi della v1, esce: la lezione prima del boss è questa.
-- **File e funzioni:** `encounters.js` (E2: `orditoOscurato: [2, 3]`); `observe.js` (`maskOrdito`, `visibility`); `rules.js` (via `eclipse.stageAt`).
-- **Verifica:** C13 (S12), con i tre casi *n* = 0, 1, ≥ 2; C14 si misura al Gate 2 con i tester, non qui.
-- **Rischio:** con F1–F3 tutti custoditi E2 non mostra niente di oscurato. È voluto (chi custodisce vede l'Àncora al lavoro); la politica cieca non ne è toccata.
+- **Che cosa cambia:** in E2, dal **primo turno** delle Sordine di cristallo e finché almeno una è in vita, le caselle **1 e 2** sono oscurate; con *n* Frammenti custoditi restano leggibili le prime *n* delle due, cioè la stessa regola dell'Ombra («leggibili le prime *n*»). Ogni casella tenuta da un'Àncora porta l'**icona dell'Àncora** per tutto lo scontro: chi custodisce vede la luce che la sua scelta compra anche quando non resta niente di buio. In **E3** le Sordine di cristallo che accompagnano il Corista oscurano allo stesso modo (stesso nemico, stessa regola: dopo F4 è una seconda prova dell'Àncora). Prima del loro primo turno l'Ordito è intero, così il giocatore vede gli elementi prima di perdere la vista. La **Penombra**, il primo dei tre stadi della v1, esce: la lezione prima del boss è questa.
+- **File e funzioni:** `encounters.js` (E2 ed E3: `orditoOscurato: [1, 2]`, attivo dal primo turno di una Sordina di cristallo); `observe.js` (`maskOrdito`, `visibility`, caselle tenute con il codice dell'Àncora); `rules.js` (via `eclipse.stageAt`).
+- **Verifica:** C13 (S12), con i casi *n* = 0, 1, ≥ 2, in E2 e in E3; prima del primo turno delle Sordine nessuna casella oscurata; le caselle tenute portano il codice dell'Àncora in `observe`. C14 si misura al Gate 2 con i tester, non qui.
+- **Rischio:** in E3 l'oscuramento rende il Corista più difficile per la politica cieca (C6, banda 25–40 %). Leve: vita del Corista e degli accoliti, non la regola.
 
 ### 1b-08 · Eclissi in due stadi, a soglie annunciate
 
@@ -129,11 +130,12 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
 - **Che cosa cambia:**
   - Due stadi, **Ombra** e **Totalità**, al posto dei tre stadi a contatore. Inneschi a soglie di vita della Fase 2: sotto **3/4** l'Ombra, sotto **2/5** la Totalità (`RULES.eclissi.soglie = [0.75, 0.40]`).
   - **Le soglie sono annunciate:** dall'inizio della Fase 2 la barra di Malakor porta due tacche (in `observe`). Superata una tacca, l'icona dello stadio compare sulla **prossima casella di Malakor** e lo stadio comincia all'inizio di quel turno, non prima. Se un colpo supera entrambe le tacche, comincia direttamente la Totalità.
-  - **Ombra:** le caselle oltre le Àncore diventano sagome (con *n* Àncore restano leggibili le prime *n*); la vita di Malakor sparisce, salvo con F3 custodito; i nomi dei comandi restano; le debolezze non si nascondono.
+  - **Ombra:** le caselle oltre le Àncore diventano sagome (con *n* Àncore restano leggibili le prime *n*; l'ottava è buia comunque); la vita di Malakor sparisce, salvo con F3 custodito, ma **le due tacche restano** come contorno; i nomi dei comandi restano; le debolezze non si nascondono.
+  - **Gli annunci si disegnano sempre:** l'icona di stadio sulla prossima casella di Malakor e il segno della cancellazione con il nome dell'eroe (1b-09) si vedono anche quando la casella è una sagoma, come le Nozioni di F2, F3 e F7 (1b-15).
   - **Totalità:** in più, la cancellazione di un eroe (voce 1b-09).
   - Escono il contatore (`eclipse.counter`, `stageAt`) e l'avanzamento per Vampata.
 - **File e funzioni:** `flow.js` (`eclipseTick` riscritto: controlla le soglie dopo ogni danno a Malakor e prenota lo stadio; `startTurn` lo applica al turno di Malakor; `changePhase` azzera); `damage.js` (`dealDamage` segnala l'attraversamento di una tacca); `observe.js` (tacche, icona di stadio sulla casella, vita del boss nascosta); `rules.js` (`RULES.eclissi`); `events.js` (`ECLIPSE_ANNOUNCED`, `ECLIPSE_STAGE` con nome).
-- **Verifica:** `test/eclissi.test.js`: nessuno stadio comincia prima del turno di Malakor che porta l'icona; l'icona è visibile dal momento in cui la tacca è superata (oracolo di C1); lo stadio dipende solo dalla vita (stesso stato, stesso stadio: C2); doppia tacca in un colpo → Totalità. SIM: M8, M9 (S17, S18); durata della Fase 2 in turni accanto a C9.
+- **Verifica:** `test/eclissi.test.js`: nessuno stadio comincia prima del turno di Malakor che porta l'icona; l'icona è visibile dal momento in cui la tacca è superata, anche su una sagoma e con zero Àncore (oracolo di C1 b); le tacche restano in `observe` quando la vita sparisce; lo stadio dipende solo dalla vita (stesso stato, stesso stadio: C2); doppia tacca in un colpo → Totalità. SIM: M8, M9 (S17, S18); durata della Fase 2 in turni accanto a C9.
 - **Rischio:** un danno a raffica (Cadenza, Controcanto) salta l'Ombra. Si accetta: lo dice la regola. Se la Fase 2 dura troppo poco in turni, la leva è la vita della Fase 2, non le soglie.
 
 ### 1b-09 · L'eroe cancellato: deterministico, annunciato, agisce ancora
@@ -141,7 +143,7 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
 - **Fonte:** D-20, C2; NARRATIVA §6.5; promessa «toglie informazione, mai comandi».
 - **Che cosa cambia:**
   - Chi viene cancellato è l'eroe in vita **con più Frammenti incastonati**; a parità, Lyra, poi Kaelen, poi NOVE. Oggi è l'ultimo eroe che ha agito (`lastHeroActor`): esce.
-  - È **annunciato due caselle prima**: quando il turno di Malakor che cancella entra nella seconda casella dell'Ordito, quella casella porta il segno della cancellazione e il nome dell'eroe.
+  - È **annunciato due caselle prima**: quando il turno di Malakor che cancella entra nella seconda casella dell'Ordito, quella casella porta il segno della cancellazione e il nome dell'eroe, **anche se è una sagoma**.
   - Nella Totalità la cancellazione si ripete **a ogni terzo turno di Malakor**, con lo stesso criterio ma escluso l'ultimo cancellato; due eroi possono restare senza volto insieme.
   - L'eroe cancellato **agisce ancora**: le azioni lecite sono le stesse; spariscono dall'Ordito nome e sagoma (la casella resta, «di un alleato»), e le etichette dei suoi comandi diventano «———» nella vista. L'azione `pass` e l'evento di turno saltato per cancellazione escono.
   - Le politiche dei bot scelgono i comandi senza nome per posizione nel menu, che non cambia: «chi li ha imparati li trova».
@@ -165,7 +167,7 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
   - **Effetto fisso:** danno (Fisico, Luce, Fulmine), intacca la Risonanza (valore di partenza 2), scioglie lo stadio d'Eclissi in corso, vale come chiamata per chi è senza volto, regge il calore di NOVE. Non cambia più la postura di Kaelen.
   - **Uso:** una volta per scontro; contro Malakor una volta per fase (si azzera in `changePhase`). Oggi due volte per scontro.
   - **Requisiti:** il patto del falò e i tre eroi in vita. Il costo in Cadenza esce (oggi 50 a testa): i documenti non lo prevedono, e il Controcanto deve poter essere una risposta all'Eclissi (M8).
-  - **Dopo lo scioglimento** lo stadio torna al secondo turno di Malakor successivo (`RULES.eclissi.tregua = 2`), annunciato sull'Ordito come all'innesco (punto fissato qui, §4).
+  - **Dopo lo scioglimento** lo stadio torna al secondo turno di Malakor successivo (`RULES.eclissi.tregua = 2`), annunciato sull'Ordito come all'innesco (punto fissato qui, §4, e confermato dalla narrativa in §6.6). Durante la tregua le caselle dalla prima alla settima sono leggibili e **l'ottava resta buia**.
   - **La veglia** è una battuta senza effetto: escono `flags.vigil`, `RULES.vigilGauge` e la Cadenza di partenza di Kaelen negli scenari del boss.
 - **File e funzioni:** `actions.js` (`resolveControcanto`, `controcantoReady`); `flow.js` (`endTurn` per i tre, `dissolveEclipse`, `changePhase`); `ordito.js` (`schedule`); `rules.js` (`RULES.controcanto`, `eclissi.tregua`; via `vigilGauge`); `state.js` (`restAtBrace` senza veglia); `sim/scenarios.js` (`bossParty`).
 - **Verifica:** `test/controcanto.test.js`: una sola casella sull'Ordito prima e dopo (anteprima = esecuzione, C1 a); ordine K → L → N negli eventi; secondo uso nello stesso scontro o nella stessa fase illegale; lo stadio sciolto torna dopo la tregua, annunciato. SIM: M8 «solo Controcanto» (S17), C4 (S6).
@@ -221,6 +223,7 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
   | F7 | dell'avversario si legge il prossimo colpo anche quando non è annunciato | nessuna |
 
   Nessuna Nozione è annullata dall'Eclissi: F2, F3 e F7 valgono anche sulle caselle oscurate (la casella resta una sagoma, ma porta il colpo o il bersaglio che la Nozione rivela).
+  **La Nozione si vede quando si sceglie:** la vista della scelta espone, per ogni Frammento, il codice della Nozione e la riga a schermo di NARRATIVA §6.3; con il cursore su «Custodisci» l'anteprima mostra in battaglia che cosa la Nozione rende visibile, e la stessa riga sta nella pagina del Cantario.
   Le **sfumature** dell'incastono non toccano più la velocità: F2 perde `speed: 1` (C1 d). Titoli dei dati allineati alla narrativa: F3 «Tavola dei rintocchi», F7 «VII».
 - **File e funzioni:** `fragments.js`; `state.js` (`heroStats` senza velocità); `observe.js` (`knownRelations`, vista dei colpi annunciati, vita del boss, prossimo colpo); `actions.js` (Indugio con F4).
 - **Verifica:** INV: per ogni configurazione la velocità di ogni eroe è quella di base (C1 d); `test/nozioni.test.js`: per ogni Frammento, la vista cambia solo nel punto che la Nozione dichiara. SIM: M7 (S16).
@@ -234,10 +237,11 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
   - **Registro di Malakor (Fase 1).** Le ultime **tre righe** sono visibili accanto al suo nome. È ripetizione solo la copia **identica** di una delle tre (stesso eroe, stessa abilità, stesso bersaglio); cambiare abilità o bersaglio è un'azione nuova. Nel menu il comando che ripeterebbe porta un **segnalibro** prima della conferma.
   - **Confutazione:** reazione immediata, **senza casella** sull'Ordito: dimezza l'effetto dell'azione ripetuta (danno, cura, caselle d'Indugio e intacco arrotondati per difetto) e ferisce chi l'ha fatta. La copia non diventa una riga nuova. Escono le Note e l'accanimento legato alle Note (`notePower`, `maxNotes`).
   - **Rallentamento:** ogni **6 righe nuove** il prossimo turno di Malakor scivola indietro di una casella (scambia il posto con l'unità che lo segue sull'Ordito); non mette e non guarda il lucchetto dell'Indugio. L'anteprima della sesta riga mostra già lo scivolamento.
-  - **Corista (E3), la stessa regola in piccolo.** Finestra di **una azione per eroe**: se un eroe usa due volte di fila la stessa abilità (il bersaglio qui non conta), la seconda «gli torna indietro»: il Corista risponde con un'Eco, reazione immediata senza casella che dimezza l'effetto e ferisce chi ripete, con lo stesso segnalibro nel menu. Stesse esclusioni. Niente rallentamento (è la regola nuova del boss).
+  - **Corista (E3), la stessa regola in piccolo.** Finestra di **una azione per eroe**, con **la stessa chiave del Registro** (eroe, abilità, bersaglio): se un eroe ripete la sua ultima azione identica, la seconda «gli torna indietro»; cambiare abilità o bersaglio basta, come contro Malakor. Il Corista risponde con il **Canone**, reazione immediata senza casella che dimezza l'effetto e ferisce chi ripete, con lo stesso segnalibro nel menu. Stesse esclusioni. Niente rallentamento (è la regola nuova del boss).
+  - **Nomi.** «Confutazione» (Malakor) e «Canone» (Corista) sono nomi dei soli documenti: a schermo nessuna delle due ha un nome, solo un'icona e il segnalibro (D-27, NARRATIVA §12). L'identificativo interno «Eco» diventa `canone`, perché «eco» è un sinonimo che il Lessico vieta; `canone` non si confonde con il vecchio `rimando` di Lyra (1b-13), che esce.
   - Oggi la chiave è la sola abilità, confrontata con l'ultima mossa dello stesso eroe: cambia tutto.
-- **File e funzioni:** `actions.js` (`registroKey` → `rigaDi(azione)`, `registroActive`, `resolveHeroAction`: punizione, reazione, conteggio delle righe nuove); `state.js` (`state.registro` diventa `{ righe: [], nuove: 0 }`; finestra per eroe in E3); `ordito.js` (scivolamento di una casella); `enemies.js` (Corista: `eco: true`; Malakor Fase 1: `registro: true`); `observe.js` (tre righe visibili, segnalibro sulle azioni lecite); `events.js` (`REGISTRO_RIGA`, `REGISTRO_SCIVOLA`, `ECO`; via `REGISTRO_NOTE` e le Note).
-- **Verifica:** `test/registro.test.js`: una copia di una delle tre righe è sempre punita e una variazione mai; le esclusioni non producono righe; la sesta riga nuova sposta Malakor di una casella, e l'anteprima lo mostra (oracolo di C1, condizione e); la Confutazione non occupa caselle. Lo stesso per l'Eco del Corista con finestra 1. `test/bots.honesty.test.js`: il segnalibro viene da `observe`. SIM: C3, C12, C6 su E3.
+- **File e funzioni:** `actions.js` (`registroKey` → `rigaDi(azione)`, `registroActive`, `resolveHeroAction`: punizione, reazione, conteggio delle righe nuove); `state.js` (`state.registro` diventa `{ righe: [], nuove: 0 }`; finestra per eroe in E3); `ordito.js` (scivolamento di una casella); `enemies.js` (Corista: `canone: true`; Malakor Fase 1: `registro: true`); `observe.js` (tre righe visibili, segnalibro sulle azioni lecite); `events.js` (`REGISTRO_RIGA`, `REGISTRO_SCIVOLA`, `CANONE`; via `REGISTRO_NOTE` e le Note).
+- **Verifica:** `test/registro.test.js`: una copia di una delle tre righe è sempre punita e una variazione mai; le esclusioni non producono righe; la sesta riga nuova sposta Malakor di una casella, e l'anteprima lo mostra (oracolo di C1, condizione e); la Confutazione non occupa caselle. Lo stesso per il Canone del Corista con finestra 1 e la stessa chiave: una variazione di bersaglio non è mai punita. `test/bots.honesty.test.js`: il segnalibro viene da `observe`. SIM: C3, C12, C6 su E3.
 - **Rischio:** la politica cieca, che non guarda i segnalibri, viene punita spesso in E3: la banda 25–40 % di C6 la tiene sotto controllo. Se la Fase 1 diventa troppo lunga per l'esperta, la leva è la vita della Fase 1, non la finestra di tre righe.
 
 ### 1b-17 · Oggetti: due Tonici in tutto
@@ -251,10 +255,10 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
 ### 1b-18 · Riprova dopo una sconfitta
 
 - **Fonte:** D-26, T6, C10; NARRATIVA §8.4; PERSISTENZA §2–§3.
-- **Che cosa cambia:** il motore scrive un **punto di ripresa** all'inizio di ogni incontro, di ogni fase del boss e di ogni tempo di E1: lo stato serializzato (è già JSON), con Frammenti, scorte e vita degli eroi. `retry(punto)` restituisce quello stato: i Frammenti tornano come erano (gli incastoni del tentativo perso si annullano), così le scorte e gli usi della Vampata. Per la Fase 2, il punto è l'inizio della Fase 2; per E1, l'inizio del tempo in corso. Il motore emette `ATTEMPT_LOST` con la durata del tentativo, che il gioco (Gate 2b) toglie dai «minuti di NOVE».
+- **Che cosa cambia:** il motore scrive un **punto di ripresa** all'inizio di ogni incontro, di ogni fase del boss e di ogni tempo di E1: lo stato serializzato (è già JSON), con Frammenti, scorte e vita degli eroi. `retry(punto)` restituisce quello stato: **lo stato all'inizio dello scontro o della fase in corso** (gli incastoni del tentativo perso si annullano, così le scorte e gli usi della Vampata). Per la Fase 2: al cambio di fase (`changePhase`, III.05) gli eroi a terra si rialzano con poca vita (`RULES.cambioFase.rialzo`, valore di partenza 0,2 della vita massima, «un quinto» di NARRATIVA §8.4) e solo dopo si scrive il punto; in più resta il punto dell'inizio del boss, e dopo una sconfitta in Fase 2 «Riprova» offre «Dalla Fase 2» e «Dall'inizio dello scontro» (D-26, NARRATIVA §8.4, PERSISTENZA §3). Per E1, l'inizio del tempo in corso. Il motore emette `ATTEMPT_LOST` con la durata del tentativo, che il gioco (Gate 2b) toglie dai «minuti di NOVE».
 - **File e funzioni:** `index.js` (nuove `retryPoint(state)` e `retry(point)`); `flow.js` (`changePhase`, inizio tempo in E1: scrittura del punto); `events.js` (`RETRY_POINT`, `ATTEMPT_LOST`).
-- **Verifica:** `test/retry.test.js`: dopo `retry` lo stato è uguale al punto, campo per campo, Frammenti e scorte compresi; un incastono fatto nel tentativo perso non sopravvive; con lo stesso seme e gli stessi input il nuovo tentativo è identico al primo (C2). T6 si misura al Gate 2b con il bot.
-- **Rischio:** basso nel motore. Il rischio sta nel gioco (salvataggio v2, PERSISTENZA §8): il punto di ripresa deve finire nella chiave `riprova`.
+- **Verifica:** `test/retry.test.js`: dopo `retry` lo stato è uguale al punto, campo per campo, Frammenti e scorte compresi; un incastono fatto nel tentativo perso non sopravvive; il punto della Fase 2 ha sempre tre eroi in piedi; `retry` sul punto del boss riporta anche gli incastoni della Fase 1; con lo stesso seme e gli stessi input il nuovo tentativo è identico al primo (C2). T6 si misura al Gate 2b con il bot.
+- **Rischio:** il rialzo al cambio di fase aiuta l'esperta in M8 e M9. Leva: `cambioFase.rialzo`. Nel gioco, il punto di ripresa deve finire nelle chiavi `riprova` e `riprovaScontro` (PERSISTENZA §8).
 
 ### 1b-19 · Recupero fra gli scontri come leva
 
@@ -267,7 +271,7 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
 ### 1b-20 · Che cosa vede il giocatore (`observe`)
 
 - **Fonte:** D-19, D-20, D-27; C1, C13; NARRATIVA §6.5 e §12.
-- **Che cosa cambia:** `observe` resta l'unica fonte di ciò che è nascosto, e deve esporre, oltre a quanto già fa: le 8 caselle con le sagome (lato visibile); le caselle oscurate di E2; le due tacche della Fase 2 e l'icona di stadio sulla prossima casella di Malakor; l'annuncio della cancellazione; le etichette «———» dell'eroe senza volto, nell'ordine del menu; il lucchetto dell'Indugio; le tre righe del Registro e il segnalibro sulle azioni lecite; l'Eco del Corista; il conto «n/7» delle Àncore; le Nozioni come icone. Stadi dell'Eclissi, Àncora, Nozione e Vampata non hanno nome a schermo (D-27): nella vista sono codici, non testo.
+- **Che cosa cambia:** `observe` resta l'unica fonte di ciò che è nascosto, e deve esporre, oltre a quanto già fa: le 8 caselle con le sagome (lato visibile); le caselle oscurate di E2 ed E3 e, per ogni casella, se è **tenuta da un'Àncora** (codice dell'icona); le due tacche della Fase 2, anche quando la vita sparisce, e l'icona di stadio sulla prossima casella di Malakor; l'annuncio della cancellazione con il nome dell'eroe, anche sulle sagome; sulla scelta di un Frammento, il nome dell'eroe che riceverebbe l'incastono e il codice della Nozione; le etichette «———» dell'eroe senza volto, nell'ordine del menu; il lucchetto dell'Indugio; le tre righe del Registro e il segnalibro sulle azioni lecite; il Canone del Corista; il conto «n/7» delle Àncore; le Nozioni come icone. Stadi dell'Eclissi, Àncora, Nozione e Vampata non hanno nome a schermo (D-27): nella vista sono codici, non testo.
 - **File e funzioni:** `observe.js` (`visibility`, `maskOrdito`, `knownRelations`, `telegraphView`, `observe`, `observePreview`).
 - **Verifica:** `test/bots.honesty.test.js` (le politiche leggono solo `observe`); C1 e C13.
 - **Rischio:** la vista cresce, e l'interfaccia del Gate 2b la deve leggere tutta. Il contratto `observe` → interfaccia si aggiorna in `docs/gate2/CONTRATTI.md` alla fine del 1b.
@@ -275,14 +279,14 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
 ### 1b-21 · Eventi per audio, VFX e telemetria
 
 - **Fonte:** D-27; ONE_PAGER (inventario di SFX e VFX); TARGET T3 e C14 (eventi TEL).
-- **Che cosa cambia:** nuovi eventi `FRAGMENT_FOUND`, `FRAGMENT_DECISION`, `ECLIPSE_ANNOUNCED`, `ERASE_ANNOUNCED`, `INDUGIO_LUCCHETTO`, `REGISTRO_RIGA`, `REGISTRO_SCIVOLA`, `ECO`, `RETRY_POINT`, `ATTEMPT_LOST`; `ECLIPSE_STAGE` con `stage: 'ombra' | 'totalita'`. Escono `BARRIER`, `BRACE`, `CRACKED`, `REVIVE`, `REGISTRO_NOTE`, `REGISTRO_BURN`, `ECLIPSE_FED` e il motivo `erased` di `TURN_SKIPPED`. `ESCALATION` resta solo per l'accanimento di Corale e Aurora, non più legato a Note o Vampata.
+- **Che cosa cambia:** nuovi eventi `FRAGMENT_FOUND`, `FRAGMENT_DECISION`, `ECLIPSE_ANNOUNCED`, `ERASE_ANNOUNCED`, `INDUGIO_LUCCHETTO`, `REGISTRO_RIGA`, `REGISTRO_SCIVOLA`, `CANONE`, `RETRY_POINT`, `ATTEMPT_LOST`; `ECLIPSE_STAGE` con `stage: 'ombra' | 'totalita'`. Escono `BARRIER`, `BRACE`, `CRACKED`, `REVIVE`, `REGISTRO_NOTE`, `REGISTRO_BURN`, `ECLIPSE_FED` e il motivo `erased` di `TURN_SKIPPED`. `ESCALATION` resta solo per l'accanimento di Corale e Aurora, non più legato a Note o Vampata.
 - **File e funzioni:** `events.js`; consumatori in `src/audio/combat_map.js` e `src/render/index.js` (concordato con la fase 2a, come in 1b-01).
 - **Verifica:** `test/audio.map.test.js` e `test/render.pure.test.js`: ogni evento del motore ha una voce (anche «nessun suono») nella mappa; nessuna voce per eventi che non esistono più.
 - **Rischio:** come 1b-01.
 
 ## 3. Simulatore e misure
 
-Le misure della revisione 4 sostituiscono quelle della revisione 3 in `sim/run.js` (`bossChecks` e righe del rapporto). Restano gli strumenti di oggi: intervalli di Wilson, mediane con intervallo, blocchi di semi disgiunti (`REPLICA_STRIDE`) e la regola di giudizio `judge` (PASS solido, PASS al limite, FAIL). Volume di partenza: 2.000 battaglie per scenario del boss, 1.000 catene per politica, 4 blocchi di replica sui target a soglia; la curva M2 ha un volume suo (S14).
+Le misure delle revisioni 4 e 5 sostituiscono quelle della revisione 3 in `sim/run.js` (`bossChecks` e righe del rapporto). Restano gli strumenti di oggi: intervalli di Wilson, mediane con intervallo, blocchi di semi disgiunti (`REPLICA_STRIDE`) e la regola di giudizio `judge` (PASS solido, PASS al limite, FAIL). Volume di partenza: 2.000 battaglie per scenario del boss, 1.000 catene per politica, 4 blocchi di replica sui target a soglia; la curva M2 ha un volume suo (S14).
 
 ### S1 · Configurazioni di riferimento e ricetta d'incastono
 
@@ -290,16 +294,17 @@ Le misure della revisione 4 sostituiscono quelle della revisione 3 in `sim/run.j
 - **Che cosa cambia:** `FRAGMENT_SETS` (zero, tipico, sette) lascia il posto alle due configurazioni di TARGET:
   - **minima:** i Frammenti del percorso minimo come li elenca BEATS (oggi F1, F4, F5, F7), niente falò, niente Controcanto;
   - **completa:** tutti e sette, falò completo, Controcanto.
-  La politica esperta incastona dal menu secondo una **ricetta scritta in `sim/policies.js` prima del congelamento**: 2 Frammenti nella minima, 3 nella completa; gli altri restano custoditi. Regola di partenza: si incastonano i Frammenti con la sfumatura più utile all'eroe che li riceve, in un ordine fisso scritto nel codice. Le altre configurazioni (zero incastonati per M1, sette per C4, la griglia di M2) sono derivate e dichiarate negli scenari. `CHAIN_FRAGMENT_PLAN` segue `beats.json`: F1 da E1, F2 e F3 prima di E2, F4 e F6 prima di E3, F5 e F7 prima di E4.
+  La politica esperta incastona dal menu secondo una **ricetta scritta in `sim/policies.js` prima del congelamento**: 2 Frammenti nella minima, 3 nella completa; gli altri restano custoditi. **Media, cieca e casuale seguono la stessa ricetta**, tranne la cieca in C4 (7 incastonati).
+  - **Stato d'ingresso al boss** (TARGET §0, uno solo per C3, C4, C5, C11, C12, M1, M2, M6, M7, M8, M9): boss isolato; eroi a vita piena (il party è rimesso in forze prima del confronto, §4 punto 12); 2 Tonici; Cadenze e calore di NOVE a zero; nessuna Vampata usata; patto secondo la configurazione. Si scrive una volta in `sim/scenarios.js` (`bossEntryState`) e tutti gli scenari del boss lo usano; la catena E1 → E4 serve solo a C6. Regola di partenza: si incastonano i Frammenti con la sfumatura più utile all'eroe che li riceve, in un ordine fisso scritto nel codice. Le altre configurazioni (zero incastonati per M1, sette per C4, la griglia di M2) sono derivate e dichiarate negli scenari. `CHAIN_FRAGMENT_PLAN` segue `beats.json`: F1 da E1, F2 e F3 prima di E2, F4 e F6 prima di E3, F5 e F7 prima di E4.
 - **File e funzioni:** `sim/scenarios.js` (`FRAGMENT_SETS`, `bossParty`, `BOSS_SCENARIOS`, `CHAIN_FRAGMENT_PLAN`); `sim/policies.js` (ricetta); la lista dei Frammenti del minimo si legge da `beats.json`, non si copia a mano.
-- **Verifica:** un test che confronta la configurazione minima con i Frammenti dei beat obbligatori di `beats.json`.
+- **Verifica:** un test che confronta la configurazione minima con i Frammenti dei beat obbligatori di `beats.json`; un test che fallisce se uno scenario del boss non parte da `bossEntryState`.
 - **Rischio:** se `beats.json` cambia, cambia la configurazione minima e le misure vanno ripetute: è voluto (D-32, una sola fonte).
 
 ### S2 · Politiche e congelamento
 
 - **Fonte:** TARGET §0 (politiche, congelamento); C12; M6.
 - **Che cosa cambia:**
-  - **esperta** (`expertPolicy`): aggiornata a tutte le voci di §2 (Indugio a caselle e lucchetto, Registro a tre righe, Eco del Corista, Eclissi a soglie, comandi senza nome per posizione, Controcanto in una casella, decisione su F1 secondo la ricetta);
+  - **esperta** (`expertPolicy`): aggiornata a tutte le voci di §2 (Indugio a caselle e lucchetto, Registro a tre righe, Canone del Corista, Eclissi a soglie, comandi senza nome per posizione, Controcanto in una casella, decisione su F1 secondo la ricetta);
   - **media** (nuova, `averagePolicy`): orizzonte di una mossa, legge solo le prime 3 caselle dell'Ordito, non incastona mai a caso (segue la ricetta). Sostituisce l'esperta imperfetta con ε = 0,2 per C12;
   - **cieca** (`greedyPolicy`): ignora Ordito, Infranto e segnalibri; attacca e cura;
   - **casuale** (`randomPolicy`): fra le azioni lecite;
@@ -313,7 +318,7 @@ Le misure della revisione 4 sostituiscono quelle della revisione 3 in `sim/run.j
 ### S3 · C1 riscritto: l'Ordito non mente
 
 - **Fonte:** C1 (a)–(e), desi-9; D-12.
-- **Che cosa cambia:** l'oracolo, a ogni input di ogni battaglia: (a) con un'azione sotto il cursore, l'anteprima coincide con l'ordine eseguito fino all'input successivo; (b) ogni azione nemica che sposta l'ordine (Rintocco finale, scivolamento del Registro, icone di stadio, annuncio della cancellazione) è visibile appena entra nelle 8 caselle; (c) i turni saltati (Infranto, attesa della decisione su F1 esclusa perché non è un turno) occupano la loro casella; (d) i Frammenti non toccano la velocità; (e) Confutazione ed Eco sono immediate e senza casella, e l'anteprima della mossa che le provoca mostra già il loro effetto sull'ordine.
+- **Che cosa cambia:** l'oracolo, a ogni input di ogni battaglia: (a) con un'azione sotto il cursore, l'anteprima coincide con l'ordine eseguito fino all'input successivo; (b) ogni azione nemica che sposta l'ordine (Rintocco finale, scivolamento del Registro, icone di stadio, annuncio della cancellazione) è visibile appena entra nelle 8 caselle; (c) i turni saltati (Infranto, attesa della decisione su F1 esclusa perché non è un turno) occupano la loro casella; (d) i Frammenti non toccano la velocità; (e) Confutazione e Canone sono immediati e senza casella, e l'anteprima della mossa che le provoca mostra già il loro effetto sull'ordine.
 - **File e funzioni:** `test/timeline.c1.test.js` → `test/ordito.c1.test.js`; `index.js` (`previewOrdito`); `test/support/harness.js`.
 - **Verifica:** 0 discrepanze su 10.000 battaglie seedate, su tutti e quattro gli incontri, con politiche casuale ed esperta.
 - **Rischio:** l'anteprima sotto Eclissi deve confrontare ciò che si vede (sagome), non lo stato pieno: l'oracolo confronta le posizioni e i lati delle caselle, e l'identità solo dove la casella è leggibile.
@@ -321,7 +326,7 @@ Le misure della revisione 4 sostituiscono quelle della revisione 3 in `sim/run.j
 ### S4 · C2: determinismo
 
 - **Fonte:** C2, D-12, D-20 (cancellazione senza caso).
-- **Che cosa cambia:** il PRNG resta solo in `damage.js`; ordine dei turni, soglie, stadi, cancellazione, Registro ed Eco non lo usano.
+- **Che cosa cambia:** il PRNG resta solo in `damage.js`; ordine dei turni, soglie, stadi, cancellazione, Registro e Canone non lo usano.
 - **File e funzioni:** `test/determinism.c2.test.js` esteso alle voci nuove; controllo statico che `rng` sia importato solo da `damage.js`.
 - **Verifica:** stesso seme e stessi input ⇒ stessa partita, su 1.000 battaglie per incontro; nessun import di `rng.js` fuori da `damage.js` e `state.js`.
 - **Rischio:** basso.
@@ -329,22 +334,22 @@ Le misure della revisione 4 sostituiscono quelle della revisione 3 in `sim/run.j
 ### S5 · C3: boss, politica esperta, due configurazioni
 
 - **Fonte:** C3 (rev. 4).
-- **Che cosa cambia:** due scenari primari (minima, completa), esperta congelata con la ricetta; vince ≥ 97 % con margine di vita mediano nelle vittorie 15–35 %, in ciascuna. Il margine è la vita residua del party sulla vita massima, nelle sole vittorie.
-- **File e funzioni:** `sim/scenarios.js`, `sim/run.js` (`bossChecks`).
-- **Verifica:** SIM, con replica sui blocchi di semi.
+- **Che cosa cambia:** due scenari primari (minima, completa), esperta congelata con la ricetta, dallo **stato d'ingresso** di S1; vince ≥ 97 % con margine di vita mediano nelle vittorie 15–35 %, in ciascuna. Il margine è la vita residua del party sulla vita massima, nelle sole vittorie. Accanto, senza soglia: la configurazione minima a k = 0 (nessun incastono) e C3 giocato nella catena di C6 dallo stato lasciato da E3. Il rapporto controlla anche la **coerenza delle soglie** di TARGET §0 (C3 completa − M1 ≤ 3 × 6 punti) sulle misure, e se il conto non torna lo scrive in BILANCIAMENTO senza cambiare i target.
+- **File e funzioni:** `sim/scenarios.js` (`bossEntryState`), `sim/run.js` (`bossChecks`, riga di coerenza).
+- **Verifica:** SIM, con replica sui blocchi di semi. Se la soglia passa a 95 % (riserva chiesta al cliente, REVISIONE_CLIENTE §2), la riga del registro di TARGET si scrive prima del congelamento.
 - **Rischio:** ≥ 97 % e margine ≤ 35 % insieme sono stretti: la leva è la vita dei due boss di fase, poi i danni di Malakor.
 
 ### S6 · C4: politica cieca con sette incastonati
 
 - **Fonte:** C4 (rev. 4).
-- **Che cosa cambia:** un solo scenario primario: cieca, sette Frammenti incastonati dal menu (assegnazione fissa scritta negli scenari), patto presente. Perde ≥ 70 %.
+- **Che cosa cambia:** un solo scenario primario: cieca, sette Frammenti incastonati dal menu (assegnazione fissa scritta negli scenari), patto presente, stato d'ingresso di S1. Perde ≥ 70 %.
 - **Verifica:** SIM con replica.
 - **Rischio:** senza Àncore e senza Vampata la cieca dipende dal Controcanto senza costo (1b-11): se vince troppo, la prima leva è la potenza del Controcanto.
 
 ### S7 · C5: politica casuale
 
 - **Fonte:** C5 (rev. 4).
-- **Che cosa cambia:** configurazione completa; vince ≤ 5 %.
+- **Che cosa cambia:** configurazione completa con la ricetta, stato d'ingresso di S1; vince ≤ 5 %.
 - **Verifica:** SIM con replica.
 - **Rischio:** basso.
 
@@ -354,12 +359,12 @@ Le misure della revisione 4 sostituiscono quelle della revisione 3 in `sim/run.j
 - **Che cosa cambia:** politica cieca, configurazione minima, nella catena E1 → E4 (ogni incontro parte dallo stato lasciato dal precedente, con il recupero fra gli scontri e la Brace prima di E3). Vittorie per incontro, sui tentativi che lo raggiungono: E1 ≥ 95 %, E2 60–80 %, E3 25–40 %, boss ≤ 30 %. Si riporta anche la misura con ogni incontro a vita piena, per separare l'effetto della catena.
 - **File e funzioni:** `sim/runner.js` (`runChain` con statistiche per incontro); `sim/run.js`.
 - **Verifica:** SIM con replica.
-- **Rischio:** la banda di E3 (25–40 %) è stretta e dipende dalla punizione dell'Eco sulla cieca. Leve: vita del Corista e degli accoliti.
+- **Rischio:** la banda di E3 (25–40 %) è stretta e dipende dalla punizione del Canone sulla cieca e, ora, dall'oscuramento delle Sordine anche in E3 (1b-07). Leve: vita del Corista e degli accoliti.
 
 ### S9 · C7: valore dell'Infranto, su durata e danno
 
 - **Fonte:** C7 (rev. 4); FAIL della rev. 3 (−23,3 %).
-- **Che cosa cambia:** in E2 ed E3, esperta contro esperta che non cerca l'Infranto (`noInfranto`): durata −25/−40 % **e** danno subito −30/−50 %. Il runner somma il danno subito dagli eroi (eventi `DAMAGE` con bersaglio eroe).
+- **Che cosa cambia:** in E2 ed E3, **configurazione minima** (con la ricetta), esperta contro esperta che non cerca l'Infranto (`noInfranto`): durata −25/−40 % **e** danno subito −30/−50 %. Il runner somma il danno subito dagli eroi (eventi `DAMAGE` con bersaglio eroe).
 - **File e funzioni:** `sim/runner.js` (danno subito per battaglia); `sim/run.js` (rapporto con `sumRatioCI`).
 - **Verifica:** SIM con replica.
 - **Rischio:** nella rev. 3 la durata mancava la banda. Leve: `infrantoDamageMult`, turni d'Infranto, Risonanza dei nemici di E2 ed E3.
@@ -375,14 +380,14 @@ Le misure della revisione 4 sostituiscono quelle della revisione 3 in `sim/run.j
 ### S11 · C12: proxy di difficoltà con la politica media
 
 - **Fonte:** C12 (rev. 4).
-- **Che cosa cambia:** politica media, configurazione minima, primo tentativo: vince il boss nel 45–70 %.
+- **Che cosa cambia:** politica media, configurazione minima con la ricetta, stato d'ingresso di S1, primo tentativo: vince il boss nel 45–70 %.
 - **Verifica:** SIM con replica.
 - **Rischio:** la politica media è nuova: va scritta prima del congelamento, e non si ritocca per far rientrare C12.
 
 ### S12 · C13: Ordito e Àncore (INV)
 
 - **Fonte:** C13, D-19.
-- **Che cosa cambia:** invarianti: l'Ordito ha sempre 8 caselle; Àncore ≤ 7; in Ombra con *n* Àncore restano leggibili le prime *n* caselle e l'ottava non si illumina mai; in E2 delle caselle 2 e 3 ne resta leggibile una per ogni Frammento custodito.
+- **Che cosa cambia:** invarianti, con il testo della revisione 5 di C13: l'Ordito ha sempre 8 caselle; Àncore ≤ 7; **dall'inizio dell'Ombra alla caduta di Malakor l'ottava casella è buia in ogni stato**, anche con la Vampata e nella tregua del Controcanto; in Ombra con *n* Àncore restano leggibili le prime *n* caselle; la Vampata e la tregua rendono leggibili le prime sette; in E2 ed E3, dal primo turno delle Sordine di cristallo, delle caselle 1 e 2 restano leggibili le prime *n*; ogni casella tenuta da un'Àncora porta il codice dell'icona; icone di stadio, segno della cancellazione e tacche sono in `observe` anche sulle sagome.
 - **File e funzioni:** `test/invariants.test.js` (o nuovo `test/ordito.c13.test.js`), con fast-check sulle configurazioni.
 - **Verifica:** 0 violazioni su 10.000 battaglie e su ogni configurazione di Frammenti.
 - **Rischio:** basso.
@@ -390,9 +395,9 @@ Le misure della revisione 4 sostituiscono quelle della revisione 3 in `sim/run.j
 ### S13 · M1: custodire è sostenibile
 
 - **Fonte:** M1 (rev. 4).
-- **Che cosa cambia:** esperta, configurazione completa, nessun Frammento incastonato dal menu: vince il boss nel 70–85 %.
-- **Verifica:** SIM con replica.
-- **Rischio:** il tetto dell'85 % è nuovo: con sette Nozioni e sette Àncore l'esperta può vincere troppo. Leve: l'intervallo della cancellazione e la vita della Fase 2.
+- **Che cosa cambia:** esperta, configurazione completa, nessun Frammento incastonato dal menu, stato d'ingresso di S1: vince il boss nel **79–85 %** (revisione 5: il minimo viene dalla coerenza delle soglie di TARGET §0).
+- **Verifica:** SIM con replica; la riga di coerenza di S5 usa questo valore.
+- **Rischio:** la banda è larga 6 punti, quanto l'intervallo di una misura a 2.000 battaglie: il giudizio è `judge` sull'intervallo, e un PASS al limite si ripete con più battaglie. Leve: l'intervallo della cancellazione e la vita della Fase 2.
 
 ### S14 · M2: la curva per k = 0…7
 
@@ -400,7 +405,7 @@ Le misure della revisione 4 sostituiscono quelle della revisione 3 in `sim/run.j
 - **Che cosa cambia:** esperta, configurazione completa; per ogni k, la vittoria è la media su **tutti** gli insiemi di k Frammenti incastonati dal menu (128 insiemi in tutto), con un'assegnazione fissa Frammento → eroe scritta negli scenari. Si riportano per ogni k vittorie, durata della Fase 1 e quota di sconfitte in Fase 2. Condizioni: (a) fra il punto più alto e il più basso della curva al massimo 12 punti; (b) a k = 7 la Fase 1 dura il 15–30 % in meno che a k = 0; (c) la quota di sconfitte in Fase 2 non cala al crescere di k (pendenza della regressione non negativa entro l'intervallo).
 - **File e funzioni:** `sim/scenarios.js` (griglia generata); `sim/run.js` (curva e tre condizioni); volume: 400 battaglie per insieme (51.200 in tutto), con i worker già presenti.
 - **Verifica:** SIM; la curva si scrive anche come tabella in BILANCIAMENTO.
-- **Rischio:** tempo di calcolo. Se serve, 200 battaglie per insieme per la taratura e 400 per la misura finale.
+- **Rischio:** tempo di calcolo. **In taratura** si usa una griglia ridotta (gli 8 insiemi «primi k Frammenti» più 24 insiemi estratti con un seme fisso, 200 battaglie ciascuno); la griglia completa a 400 battaglie per insieme si lancia **solo per la misura finale** (§8).
 
 ### S15 · M6: la strategia del rinvio non domina
 
@@ -419,7 +424,7 @@ Le misure della revisione 4 sostituiscono quelle della revisione 3 in `sim/run.j
 ### S17 · M8: le tre risposte all'Eclissi
 
 - **Fonte:** M8, D-20.
-- **Che cosa cambia:** tre scenari con una sola risposta disponibile in Fase 2 (S2: solo Àncore, solo Vampata, solo Controcanto). Vittorie della Fase 2 sui tentativi che la raggiungono, partendo dallo stato reale di fine Fase 1: 70–90 % per ciascuna.
+- **Che cosa cambia:** configurazione completa con la ricetta (3 incastonati, quindi 4 Àncore e al più 3 Vampate, una per eroe), stato d'ingresso di S1. Tre scenari con una sola risposta disponibile in Fase 2 (S2: solo Àncore, solo Vampata, solo Controcanto). Vittorie della Fase 2 sui tentativi che la raggiungono, partendo dallo stato reale di fine Fase 1 della stessa partita, dopo il rialzo al cambio di fase (1b-18): 70–90 % per ciascuna.
 - **Verifica:** SIM con replica; si riporta anche quanti tentativi arrivano alla Fase 2.
 - **Rischio:** le tre risposte si tarano con leve diverse (numero di Àncore, `vampata.cura`, potenza del Controcanto); il rischio è inseguirle a vicenda. Ordine di taratura in §5.
 
@@ -442,16 +447,20 @@ Le misure della revisione 4 sostituiscono quelle della revisione 3 in `sim/run.j
 I documenti di progetto non li decidono; il motore deve. Il piano adotta questi valori e li segnala alla narrativa e alla produzione.
 
 1. **Chi decide su F1 alla caduta:** l'eroe la cui azione ha causato l'Infranto; «Incastona» è la sua Vampata (1b-04).
-2. **Che cosa fa l'Eco del Corista** («la seconda gli torna indietro»): reazione immediata senza casella, che dimezza l'effetto e ferisce chi ripete, come la Confutazione; il bersaglio non conta (1b-16).
+2. **Che cosa fa il Canone del Corista** («la seconda gli torna indietro»): reazione immediata senza casella, che dimezza l'effetto e ferisce chi ripete, come la Confutazione; **la chiave è la stessa del Registro** (eroe, abilità, bersaglio), così E3 insegna la regola che il boss applica (1b-16).
 3. **L'incastono in battaglia non è una riga del Registro**, come le altre azioni che non spendono un turno (1b-16).
 4. **Dopo il Controcanto** lo stadio sciolto torna al secondo turno di Malakor, annunciato sull'Ordito (1b-11).
-5. **Le Sordine di cristallo oscurano solo in E2;** in E3 sono accoliti senza oscuramento (1b-02, 1b-07).
+5. **Le Sordine di cristallo oscurano in E2 e in E3,** con la stessa regola (caselle 1 e 2 dal loro primo turno, leggibili le prime *n*): stesso nemico, stessa regola (1b-02, 1b-07).
 6. **Il Controcanto non costa Cadenza** e non cambia la postura di Kaelen (1b-11).
 7. **L'Indugio si misura in caselle**, non in tempo (1b-13).
 8. **La Vampata non cambia il calore di NOVE** (1b-05).
 9. **Il tetto della Vampata** è per scontro, quindi per tutto il boss (1b-05, D-08).
 10. **Nell'Eclissi le debolezze restano visibili:** la tabella di NARRATIVA §6.5 non le elenca fra ciò che si toglie (1b-08). Oggi il motore le nasconde dal secondo stadio.
 11. **Il Controcanto richiede i tre eroi in vita**, perché la sua casella contiene un'azione di ciascuno (1b-11).
+12. **Il party è rimesso in forze prima del confronto con Malakor:** vita piena per i tre eroi all'ingresso del boss, qualunque cosa sia successa in E3 e nella discesa. È lo stato d'ingresso di TARGET §0 e toglie l'effetto della catena dalle misure del boss. Da segnalare alla narrativa (una riga nella scena prima del confronto).
+13. **Rialzo al cambio di fase:** in III.05 gli eroi a terra si rialzano con un quinto della vita (valore di partenza 0,2, leva dichiarata), come la narrativa ha scritto in §8.4; il punto di ripresa della Fase 2 si scrive dopo il rialzo (1b-18).
+14. **Regola unica dell'ottava casella:** buia dall'Ombra alla caduta di Malakor, in ogni stato, Vampata e tregua comprese (1b-06, C13).
+15. **La scelta su un Frammento si fa solo al ritrovamento:** in battaglia per F1, fuori dalla battaglia per F2–F7 con i tre nomi; dopo, un Frammento custodito si brucia solo in battaglia (1b-04, D-18).
 
 ## 5. Ordine di lavoro
 
@@ -478,10 +487,43 @@ Ogni passo chiude con `npm test` verde; le misure SIM si lanciano solo dal passo
 | Lyra senza barriere, niente Scintilla, due Tonici in tutto | Il party regge meno; C3 al 97 % difficile | Cura e recupero fra gli scontri come leve dichiarate (1b-19) |
 | Controcanto senza costo | Accorcia la Fase 1 e aiuta la cieca (C4) | Potenza dei colpi, poi un costo in Cadenza (1b-11) |
 | Tempo di calcolo della griglia M2 | Misure lente durante la taratura | Volume ridotto in taratura, pieno nella misura finale (S14) |
-| I margini di tempo del beat sheet (pochi secondi sul tetto di 25:00 con un tentativo in più e sul massimo dell'Atto III) | Una Fase 2 più lunga in turni fa sforare T1 e T2 | La durata del boss in turni si riporta accanto a C9; la Fase 2 non sale oltre i valori di `beats.json` senza rifare `beats.py` |
+| I margini di tempo del beat sheet: pochi secondi sul tetto di 25:00 con un tentativo in più, ai centri delle bande; lo scenario prudente di `beats.py` lo supera (blocco generato del one-pager) | Una Fase 2 più lunga in turni, o un rialzo che allunga il boss, fa sforare T1 | La durata del boss in turni si riporta accanto a C9; la Fase 2 resta al centro della banda di C9 (2:45); ogni leva che allunga il boss si annota e si rifà `beats.py`; la regola di D-10 decide al Gate 2b |
+| Stato d'ingresso al boss diverso da quello giocato | C3 e M1 passano in laboratorio ma non in partita | C3 in catena riportato accanto (S5); rimessa in forze prima del confronto (§4 punto 12) |
 
 ## 7. Fuori dal Gate 1b
 
 - Interfaccia di battaglia, etichette di una riga alla prima comparsa, aiuti senza testo del tutorial, opzione d'accessibilità con le icone al posto di «———»: Gate 2b, sulla vista definita in 1b-20.
 - Salvataggio v2, punto `riprova` su disco, «minuti di NOVE» (`minutiNove`), T6: Gate 2b (PERSISTENZA §8).
 - Durate umane (C8, C9, C10), comprensione (C14), difficoltà percepita (C15): Gate 2 e Gate 5.
+
+## 8. Stime
+
+Stime in giorni-persona di una persona che conosce il motore, per ogni voce, scritte prima di cominciare. Servono a dare una data al Gate 1b nel piano del one-pager (`../gate0/ONE_PAGER.md`, «Piano»); a fine Gate si confrontano con il consuntivo e si ricalibrano le stime dei gate successivi.
+
+| Voce | Giorni | Voce | Giorni |
+|---|---|---|---|
+| 1b-01 rinomine | 1 | 1b-12 kit di Kaelen | 0,5 |
+| 1b-02 quattro incontri | 0,5 | 1b-13 kit di Lyra | 1 |
+| 1b-03 E1 in quattro tempi | 1 | 1b-14 kit di NOVE | 0,5 |
+| 1b-04 F1 dentro E1 | 0,5 | 1b-15 Nozioni e sfumature | 1 |
+| 1b-05 Vampata | 0,5 | 1b-16 Registro e Corista | 1,5 |
+| 1b-06 Ordito a otto caselle | 0,5 | 1b-17 oggetti | 0,25 |
+| 1b-07 Ordito oscurato in E2 ed E3 | 0,5 | 1b-18 riprova e rialzo | 0,75 |
+| 1b-08 Eclissi a soglie | 1,5 | 1b-19 recupero (solo leva) | 0 |
+| 1b-09 eroe cancellato | 1 | 1b-20 vista `observe` | 1 |
+| 1b-10 Chiamare | 0,5 | 1b-21 eventi | 0,5 |
+| 1b-11 Controcanto | 1,5 | **Motore, totale** | **16** |
+
+| Simulatore | Giorni |
+|---|---|
+| S1 configurazioni, ricetta, stato d'ingresso | 0,5 |
+| S2 politiche (media nuova) e congelamento | 2 |
+| S3 oracolo di C1 riscritto | 1 |
+| S4 determinismo | 0,25 |
+| S5–S18 misure e righe del rapporto | 2 |
+| S12 invarianti di C13 | 0,5 |
+| Taratura (§5, passo 9), con la griglia ridotta di M2 | 4–6 |
+| S19 rapporto e documenti | 1 |
+| **Simulatore, totale** | **circa 12** |
+
+**Totale del Gate 1b: circa 28 giorni-persona.** La parte incerta è la taratura: se M8 non converge in sei giorni, la decisione passa al cliente con i numeri (quale risposta all'Eclissi indebolire), non si allunga la taratura in silenzio.

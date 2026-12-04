@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 584" width="960" height="584" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
 <title id="t">Curva d'intensità di Solaris Fracta: percorso completo e percorso minimo</title>
-<desc id="d">Due pannelli con la stessa scala dei tempi (0–25 minuti): sopra il percorso completo, sotto il percorso minimo. Ogni beat è un gradino che tiene la sua intensità (0–10) per tutta la durata; le fasce chiare sono gli atti di quel percorso. Percorso completo (finale B, 22:00; atti I 5:10 · II 8:30 · III 8:20): picchi a 2:24 I.06 (7), 5:10 II.01 (6), 7:37 II.03 (7), 11:00 II.07 (8), 17:01 III.06 (10), 19:48 III.08 (8); valli a 4:59 I.11 (2), 6:44 II.02 (3), 9:48 II.05 (2), 13:25 II.08 (3), 19:46 III.07 (2); intensità massima 10 a 17:01 (III.06). Percorso minimo (finale B, 20:00; atti I 4:20 · II 7:27 · III 8:13): picchi a 2:24 I.06 (7), 4:20 II.01 (6), 6:47 II.03 (7), 9:06 II.07 (8), 15:00 III.06 (10), 17:47 III.08 (8); valli a 4:01 I.08 (3), 5:54 II.02 (3), 8:58 II.05 (2), 11:32 II.08 (3), 17:45 III.07 (2); intensità massima 10 a 15:00 (III.06). Valle ≤ 3 fra il primo e l'ultimo picco ≥ 7 sul minimo con il finale A: presente, II.05 «Brace d'Eco: i tre si siedono» (8:58, 2) fra I.06 (2:24, 7) e III.08 (17:47, 8). Valle ≤ 3 fra il primo e l'ultimo picco ≥ 7 sul minimo con il finale B: presente, II.05 «Brace d'Eco: i tre si siedono» (8:58, 2) fra I.06 (2:24, 7) e III.08 (17:47, 8). Picchi e valli sono calcolati da beats.json: un picco o una valle è un beat (o una serie di beat con la stessa intensità) più alto o più basso dei due vicini; il primo e l'ultimo beat non contano. La tabella completa è in ONE_PAGER.md.</desc>
+<desc id="d">Due pannelli con la stessa scala dei tempi (0–25 minuti): sopra il percorso completo, sotto il percorso minimo. Ogni beat è un gradino che tiene la sua intensità (0–10) per tutta la durata; le fasce chiare sono gli atti di quel percorso. Sul completo, oltre al tetto di 23:00, una linea punteggiata segna il tetto efficace di 22:05: 25:00 meno la fase più lunga del boss e la ripresa di T6. Percorso completo (finale C, 21:50; atti I 4:40 · II 8:53 · III 8:17): picchi a 2:09 I.06 (7), 4:40 II.01 (6), 7:19 II.03 (7), 10:50 II.07 (8), 16:53 III.06 (10), 19:40 III.08 (8); valli a 4:32 I.11 (2), 6:10 II.02 (3), 9:49 II.05 (2), 13:18 II.08 (3), 19:38 III.07 (2); intensità massima 10 a 16:53 (III.06). Percorso minimo (finale B, 19:57; atti I 3:46 · II 8:04 · III 8:08): picchi a 2:09 I.06 (7), 3:46 II.01 (6), 6:24 II.03 (7), 9:06 II.07 (8), 15:03 III.06 (10), 17:50 III.08 (8); valli a 3:29 I.08 (3), 5:16 II.02 (3), 8:55 II.05 (2), 11:34 II.08 (3), 17:48 III.07 (2); intensità massima 10 a 15:03 (III.06). Valle ≤ 3 fra il primo e l'ultimo picco ≥ 7 sul minimo con il finale A: presente, II.05 «Brace d'Eco: i tre si siedono» (8:55, 2) fra I.06 (2:09, 7) e III.08 (17:50, 8). Valle ≤ 3 fra il primo e l'ultimo picco ≥ 7 sul minimo con il finale B: presente, II.05 «Brace d'Eco: i tre si siedono» (8:55, 2) fra I.06 (2:09, 7) e III.08 (17:50, 8). Picchi e valli sono calcolati da beats.json: un picco o una valle è un beat (o una serie di beat con la stessa intensità) più alto o più basso dei due vicini; il primo e l'ultimo beat non contano. La tabella completa è in ONE_PAGER.md.</desc>
 <style>
   .surface{fill:#ffffff} .band{fill:#f2f2f2} .grid{stroke:#e7e7e7;stroke-width:1}
   .axis{stroke:#b5b5b5;stroke-width:1} .cap{stroke:#8a8a8a;stroke-width:1;stroke-dasharray:4 3}
+  .cap2{stroke:#5e5e5e;stroke-width:1.5;stroke-dasharray:1 3}
   .t1{fill:#191919} .t2{fill:#5e5e5e}
   .s1 .line{stroke:#257de0} .s2 .line{stroke:#f47230}
   .line{fill:none;stroke-width:2.25;stroke-linejoin:round;stroke-linecap:butt}
@@ -11,6 +12,7 @@
   .s1 .hollow{fill:#ffffff;stroke:#257de0;stroke-width:2}
   @media (prefers-color-scheme: dark){
     .surface{fill:#191919} .band{fill:#222222} .grid{stroke:#303030} .axis{stroke:#4d4d4d} .cap{stroke:#7a7a7a}
+    .cap2{stroke:#a3a3a3}
     .t1{fill:#efefef} .t2{fill:#a3a3a3}
     .s1 .line{stroke:#338ced} .s2 .line{stroke:#e76624} .s1 .mk{fill:#338ced} .s2 .mk{fill:#e76624}
     .mk{stroke:#191919} .s1 .hollow{fill:#191919;stroke:#338ced}
@@ -18,17 +20,17 @@
 </style>
 <rect class="surface" x="0" y="0" width="960" height="584"/>
 <text class="t1" x="64" y="28" font-size="17" font-weight="600">Curva d'intensità — percorso completo e percorso minimo</text>
-<text class="t2" x="64" y="50" font-size="13">Intensità 0–10 di ogni beat per tutta la sua durata, tempi ai valori centrali; caso peggiore sui tempi: finale B su entrambi i percorsi.</text>
+<text class="t2" x="64" y="50" font-size="13">Intensità 0–10 di ogni beat per tutta la sua durata, tempi ai valori centrali; caso peggiore sui tempi: completo con il finale C, minimo con il finale B.</text>
 <g class="s1"><path class="line" d="M64,82 H76 V72 H90"/></g><text class="t2" x="98" y="82" font-size="12">un gradino per beat</text>
 <g class="s1"><circle class="hollow" cx="240" cy="77" r="4"/></g><text class="t2" x="250" y="82" font-size="12">beat opzionale (solo sul completo)</text>
 <line class="cap" x1="480" y1="68" x2="480" y2="86"/><text class="t2" x="488" y="82" font-size="12">tetto di durata del percorso (D-32)</text>
 <rect class="band" x="724" y="70" width="18" height="14"/><text class="t2" x="748" y="82" font-size="12">atti I e III</text>
-<g class="s1"><line class="line" x1="64" y1="112" x2="82" y2="112"/></g><text class="t1" x="90" y="116" font-size="13" font-weight="600">Percorso completo · finale B · 22:00 (tetto 23:00)</text>
-<rect class="band" x="64.0" y="144" width="176.9" height="150"/>
-<text class="t2" x="152.5" y="136" font-size="12" text-anchor="middle">Atto I · 5:10</text>
-<text class="t2" x="386.5" y="136" font-size="12" text-anchor="middle">Atto II · 8:30</text>
-<rect class="band" x="532.1" y="144" width="285.3" height="150"/>
-<text class="t2" x="674.8" y="136" font-size="12" text-anchor="middle">Atto III · 8:20</text>
+<g class="s1"><line class="line" x1="64" y1="112" x2="82" y2="112"/></g><text class="t1" x="90" y="116" font-size="13" font-weight="600">Percorso completo · finale C · 21:50 (tetto 23:00; tetto efficace 22:05)</text>
+<rect class="band" x="64.0" y="144" width="159.8" height="150"/>
+<text class="t2" x="143.9" y="136" font-size="12" text-anchor="middle">Atto I · 4:40</text>
+<text class="t2" x="376.0" y="136" font-size="12" text-anchor="middle">Atto II · 8:53</text>
+<rect class="band" x="528.1" y="144" width="283.6" height="150"/>
+<text class="t2" x="670.0" y="136" font-size="12" text-anchor="middle">Atto III · 8:17</text>
 <line class="grid" x1="64.0" x2="64.0" y1="144" y2="294"/>
 <text class="t2" x="64.0" y="312" font-size="12" text-anchor="middle">0:00</text>
 <line class="grid" x1="235.2" x2="235.2" y1="144" y2="294"/>
@@ -54,18 +56,20 @@
 <line class="grid" x1="64" x2="920" y1="144.0" y2="144.0"/>
 <text class="t2" x="54" y="148.0" font-size="12" text-anchor="end">10</text>
 <line class="cap" x1="851.5" x2="851.5" y1="144" y2="294"/>
-<g class="s1"><path class="line" d="M64.0,264.0 H72.6 V264.0 H80.5 V234.0 H100.5 V219.0 H123.3 V204.0 H146.2 V189.0 H174.7 V219.0 H201.3 V249.0 H207.8 V249.0 H220.0 V249.0 H234.6 V264.0 H236.3 V234.0 H240.9 V204.0 H294.4 V249.0 H325.0 V189.0 H384.0 V234.0 H399.4 V264.0 H404.3 V264.0 H440.4 V174.0 H523.6 V249.0 H532.1 V219.0 H540.9 V219.0 H554.8 V189.0 H571.7 V174.0 H640.2 V159.0 H646.5 V144.0 H740.6 V264.0 H742.0 V174.0 H792.7 V219.0 H817.5 V279.0 H817.5"/>
-<circle class="hollow" cx="213.9" cy="249.0" r="4"><title>I.09 «Brenn, seconda domanda: la tavola» (opzionale), inizio 4:12, durata 0:21, intensità 3</title></circle>
-<circle class="hollow" cx="227.3" cy="249.0" r="4"><title>I.10 «Il parapetto: F2» (opzionale), inizio 4:33, durata 0:26, intensità 3</title></circle>
-<circle class="hollow" cx="235.5" cy="264.0" r="4"><title>I.11 «La campana senza batacchio» (opzionale), inizio 4:59, durata 0:03, intensità 2</title></circle>
-<circle class="hollow" cx="422.4" cy="264.0" r="4"><title>II.06 «Falò: tre confidenze, F6, il patto» (opzionale), inizio 9:56, durata 1:03, intensità 2</title></circle>
+<line class="cap2" x1="820.1" x2="820.1" y1="144" y2="294"/>
+<text class="t2" x="816.1" y="158" font-size="11" text-anchor="end">tetto efficace 22:05</text>
+<g class="s1"><path class="line" d="M64.0,264.0 H72.6 V264.0 H80.5 V234.0 H97.7 V219.0 H117.6 V204.0 H137.6 V189.0 H161.6 V219.0 H183.5 V249.0 H189.9 V249.0 H202.9 V249.0 H219.2 V264.0 H220.9 V234.0 H223.8 V204.0 H275.1 V249.0 H314.3 V189.0 H384.7 V234.0 H400.1 V264.0 H406.8 V264.0 H435.1 V174.0 H519.6 V249.0 H528.1 V219.0 H536.3 V219.0 H550.4 V189.0 H567.3 V174.0 H635.8 V159.0 H642.1 V144.0 H736.2 V264.0 H737.6 V174.0 H786.8 V219.0 H811.8 V279.0 H811.8"/>
+<circle class="hollow" cx="196.4" cy="249.0" r="4"><title>I.09 «Brenn, seconda domanda: la tavola» (opzionale), inizio 3:41, durata 0:23, intensità 3</title></circle>
+<circle class="hollow" cx="211.0" cy="249.0" r="4"><title>I.10 «Il parapetto: F2» (opzionale), inizio 4:03, durata 0:29, intensità 3</title></circle>
+<circle class="hollow" cx="220.1" cy="264.0" r="4"><title>I.11 «La campana senza batacchio» (opzionale), inizio 4:32, durata 0:03, intensità 2</title></circle>
+<circle class="hollow" cx="421.0" cy="264.0" r="4"><title>II.06 «Falò: tre confidenze, F6, il patto» (opzionale), inizio 10:01, durata 0:50, intensità 2</title></circle>
 </g>
-<g class="s2"><line class="line" x1="64" y1="340" x2="82" y2="340"/></g><text class="t1" x="90" y="344" font-size="13" font-weight="600">Percorso minimo · finale B · 20:00 (banda 17:00–21:00)</text>
-<rect class="band" x="64.0" y="372" width="148.4" height="150"/>
-<text class="t2" x="138.2" y="364" font-size="12" text-anchor="middle">Atto I · 4:20</text>
-<text class="t2" x="339.9" y="364" font-size="12" text-anchor="middle">Atto II · 7:27</text>
-<rect class="band" x="467.5" y="372" width="281.1" height="150"/>
-<text class="t2" x="608.0" y="364" font-size="12" text-anchor="middle">Atto III · 8:13</text>
+<g class="s2"><line class="line" x1="64" y1="340" x2="82" y2="340"/></g><text class="t1" x="90" y="344" font-size="13" font-weight="600">Percorso minimo · finale B · 19:57 (banda 17:00–21:00)</text>
+<rect class="band" x="64.0" y="372" width="128.8" height="150"/>
+<text class="t2" x="128.4" y="364" font-size="12" text-anchor="middle">Atto I · 3:46</text>
+<text class="t2" x="330.8" y="364" font-size="12" text-anchor="middle">Atto II · 8:04</text>
+<rect class="band" x="468.8" y="372" width="278.3" height="150"/>
+<text class="t2" x="607.9" y="364" font-size="12" text-anchor="middle">Atto III · 8:08</text>
 <line class="grid" x1="64.0" x2="64.0" y1="372" y2="522"/>
 <text class="t2" x="64.0" y="540" font-size="12" text-anchor="middle">0:00</text>
 <line class="grid" x1="235.2" x2="235.2" y1="372" y2="522"/>
@@ -91,10 +95,10 @@
 <line class="grid" x1="64" x2="920" y1="372.0" y2="372.0"/>
 <text class="t2" x="54" y="376.0" font-size="12" text-anchor="end">10</text>
 <line class="cap" x1="783.0" x2="783.0" y1="372" y2="522"/>
-<g class="s2"><path class="line" d="M64.0,492.0 H72.6 V492.0 H80.5 V462.0 H100.5 V447.0 H123.3 V432.0 H146.2 V417.0 H174.7 V447.0 H201.3 V477.0 H207.8 V462.0 H212.4 V432.0 H265.8 V477.0 H296.5 V417.0 H355.4 V462.0 H370.8 V492.0 H375.8 V402.0 H458.9 V477.0 H467.5 V447.0 H472.0 V447.0 H485.9 V417.0 H502.8 V402.0 H571.3 V387.0 H577.6 V372.0 H671.8 V492.0 H673.1 V402.0 H723.9 V447.0 H748.6 V507.0 H748.6"/>
+<g class="s2"><path class="line" d="M64.0,492.0 H72.6 V492.0 H80.5 V462.0 H97.7 V447.0 H117.6 V432.0 H137.6 V417.0 H161.6 V447.0 H183.5 V477.0 H189.9 V462.0 H192.8 V432.0 H244.1 V477.0 H283.3 V417.0 H353.7 V462.0 H369.1 V492.0 H375.8 V402.0 H460.2 V477.0 H468.8 V447.0 H473.4 V447.0 H487.4 V417.0 H504.4 V402.0 H572.8 V387.0 H579.1 V372.0 H673.3 V492.0 H674.6 V402.0 H723.9 V447.0 H747.1 V507.0 H747.1"/>
 </g>
-<g class="s2"><circle class="mk" cx="373.3" cy="492.0" r="4"/></g>
-<text class="t2" x="373.3" y="510.0" font-size="12" text-anchor="middle">valle: II.05 Brace d'Eco: i tre si siedono (2)</text>
+<g class="s2"><circle class="mk" cx="372.4" cy="492.0" r="4"/></g>
+<text class="t2" x="372.4" y="510.0" font-size="12" text-anchor="middle">valle: II.05 Brace d'Eco: i tre si siedono (2)</text>
 <text class="t2" x="54" y="136" font-size="12" text-anchor="end">int.</text>
 <text class="t2" x="492.0" y="572" font-size="12" text-anchor="middle">minuto di gioco</text>
 </svg>

@@ -48,11 +48,15 @@
       "decisioni_frammento": 0,
       "scelta_finale": false,
       "intensita": 2,
-      "insegna": [],
+      "insegna": [
+        "Canto",
+        "Accensione",
+        "Cantario"
+      ],
       "verifica": [],
       "frammenti": [],
       "salvataggio": false,
-      "note": "Lyra dice la meta e la posta; Kaelen, guardiano del Ponte, le apre la strada. Si pianta la credenza: il rito brucerà il Cantario."
+      "note": "Lyra dice la meta e la posta; Kaelen, guardiano del Ponte, le apre la strada. Si pianta la credenza: il rito brucerà il Cantario. «Accensione» qui è ancora «il rito»."
     },
     {
       "id": "I.03",
@@ -65,7 +69,7 @@
       "parole_interfaccia_bloccante": 0,
       "parole_battaglia": 6,
       "incontro": "E1",
-      "combattimento_s": 35,
+      "combattimento_s": 30,
       "fase_boss": null,
       "puzzle_s": 0,
       "attraversamento_s": 0,
@@ -91,7 +95,7 @@
       "parole_interfaccia_bloccante": 0,
       "parole_battaglia": 10,
       "incontro": "E1",
-      "combattimento_s": 40,
+      "combattimento_s": 35,
       "fase_boss": null,
       "puzzle_s": 0,
       "attraversamento_s": 0,
@@ -118,7 +122,7 @@
       "parole_interfaccia_bloccante": 0,
       "parole_battaglia": 22,
       "incontro": "E1",
-      "combattimento_s": 40,
+      "combattimento_s": 35,
       "fase_boss": null,
       "puzzle_s": 0,
       "attraversamento_s": 0,
@@ -134,7 +138,7 @@
       ],
       "frammenti": [],
       "salvataggio": false,
-      "note": "Svegliato dalla canzone, cade dal campanile. Colpo enorme, poi lo Sfiato (una nota); Kaelen lo copre."
+      "note": "Svegliato dalla canzone, cade dal campanile. Colpo enorme, poi il calore al La: Kaelen in Egida prende i colpi, NOVE scoperto sfiata e perde il turno (una nota)."
     },
     {
       "id": "I.06",
@@ -147,7 +151,7 @@
       "parole_interfaccia_bloccante": 0,
       "parole_battaglia": 18,
       "incontro": "E1",
-      "combattimento_s": 50,
+      "combattimento_s": 42,
       "fase_boss": null,
       "puzzle_s": 0,
       "attraversamento_s": 0,
@@ -168,7 +172,7 @@
       ],
       "frammenti": [],
       "salvataggio": false,
-      "note": "Corazzato: Affondo sulla Risonanza, Infranto, poi la catena con lo Sprone."
+      "note": "Corazzato: Affondo sulla Risonanza, Infranto, poi la catena con lo Sprone. Spronato, NOVE non perde il turno anche se è al La."
     },
     {
       "id": "I.07",
@@ -178,10 +182,10 @@
       "percorso": "obbligatorio",
       "parole_obbligatorie": 20,
       "parole_opzionali": 0,
-      "parole_interfaccia_bloccante": 30,
+      "parole_interfaccia_bloccante": 35,
       "parole_battaglia": 14,
       "incontro": "E1",
-      "combattimento_s": 15,
+      "combattimento_s": 5,
       "fase_boss": null,
       "puzzle_s": 0,
       "attraversamento_s": 0,
@@ -190,9 +194,7 @@
       "intensita": 5,
       "insegna": [
         "Frammento",
-        "Cantario",
-        "Incastona",
-        "Custodisci",
+        "Incastona o custodisci",
         "Vampata"
       ],
       "verifica": [],
@@ -200,7 +202,7 @@
         "F1"
       ],
       "salvataggio": false,
-      "note": "All'Infranto cade F1. Il Rintocco finale su tutti è annunciato sull'Ordito. Etichette esplicite; NOVE dichiara il costo."
+      "note": "All'Infranto cade F1. Il Rintocco finale su tutti è annunciato sull'Ordito; «Dietro di me» compare evidenziato. Le etichette dicono a chi va il Frammento e che cosa dà ciascun lato. La lettura e la decisione stanno dentro la banda di E1: i cinque beat di E1 fanno 3:00 in tutto."
     },
     {
       "id": "I.08",
@@ -224,7 +226,7 @@
       "verifica": [],
       "frammenti": [],
       "salvataggio": true,
-      "note": "Valle. La gente brucia le tavole dei rintocchi per scaldarsi: undici morti di freddo stanotte. Brenn dà i Tonici."
+      "note": "Valle. La bancarella è sotto l'ultima campana, dove è caduto il Campanaro: nessun cammino. La gente brucia le tavole dei rintocchi per scaldarsi: undici morti di freddo stanotte. Brenn dà i due Tonici."
     },
     {
       "id": "I.09",
@@ -233,7 +235,7 @@
       "luogo": "Ponte delle Campane Sospese",
       "percorso": "opzionale",
       "parole_obbligatorie": 0,
-      "parole_opzionali": 19,
+      "parole_opzionali": 23,
       "parole_interfaccia_bloccante": 0,
       "parole_battaglia": 0,
       "incontro": null,
@@ -250,7 +252,7 @@
         "F3"
       ],
       "salvataggio": false,
-      "note": "Domanda segnata con l'icona a campana. F3 è illeggibile finché non si arriva all'Archivio."
+      "note": "Domanda segnata con l'icona a campana. F3 ha sei righe e una settima a metà; è illeggibile finché non si arriva all'Archivio."
     },
     {
       "id": "I.10",
@@ -266,7 +268,7 @@
       "combattimento_s": 0,
       "fase_boss": null,
       "puzzle_s": 0,
-      "attraversamento_s": 0,
+      "attraversamento_s": 3,
       "decisioni_frammento": 1,
       "scelta_finale": false,
       "intensita": 3,
@@ -276,7 +278,7 @@
         "F2"
       ],
       "salvataggio": false,
-      "note": "In vista, un passo fuori strada. NOVE ha contato i passi del Ponte."
+      "note": "In vista, un passo fuori strada (3 secondi). NOVE ha contato i passi del Ponte."
     },
     {
       "id": "I.11",
@@ -300,7 +302,7 @@
       "verifica": [],
       "frammenti": [],
       "salvataggio": false,
-      "note": "Ispezione. La stessa campana torna nel finale B."
+      "note": "Ispezione: è la campana sopra la bancarella di Brenn, nessun cammino in più. La stessa campana torna nel finale B."
     },
     {
       "id": "I.12",
@@ -316,7 +318,7 @@
       "combattimento_s": 0,
       "fase_boss": null,
       "puzzle_s": 0,
-      "attraversamento_s": 8,
+      "attraversamento_s": 5,
       "decisioni_frammento": 0,
       "scelta_finale": false,
       "intensita": 4,
@@ -324,7 +326,7 @@
       "verifica": [],
       "frammenti": [],
       "salvataggio": true,
-      "note": "La Cattedrale affiora dal quarzo. Se manca un Frammento, NOVE lo dice e nomina il luogo (variante)."
+      "note": "Dal Ponte al sagrato: la Cattedrale affiora dal quarzo. Se manca un Frammento, NOVE lo dice e nomina il luogo (variante)."
     },
     {
       "id": "II.01",
@@ -332,10 +334,10 @@
       "titolo": "E2: le Sordine di cristallo",
       "luogo": "Cattedrale Sommersa",
       "percorso": "obbligatorio",
-      "parole_obbligatorie": 11,
+      "parole_obbligatorie": 0,
       "parole_opzionali": 0,
       "parole_interfaccia_bloccante": 0,
-      "parole_battaglia": 32,
+      "parole_battaglia": 43,
       "incontro": "E2",
       "combattimento_s": 90,
       "fase_boss": null,
@@ -345,9 +347,8 @@
       "scelta_finale": false,
       "intensita": 6,
       "insegna": [
-        "Elementi",
-        "Àncora",
-        "Cadenza"
+        "Elementi e debolezze",
+        "Àncora"
       ],
       "verifica": [
         "Egida",
@@ -362,7 +363,7 @@
       ],
       "frammenti": [],
       "salvataggio": true,
-      "note": "Ognuna assorbe un elemento e insieme oscurano due caselle dell'Ordito: ogni Frammento custodito ne tiene leggibile una. Sfiato a due note."
+      "note": "Ognuna assorbe un elemento. Al loro primo turno oscurano le prime due caselle dell'Ordito; ogni Frammento custodito ne riaccende una, con la sua icona. Le due battute d'apertura sono battute di battaglia. Sfiato a due note."
     },
     {
       "id": "II.02",
@@ -377,8 +378,8 @@
       "incontro": null,
       "combattimento_s": 0,
       "fase_boss": null,
-      "puzzle_s": 50,
-      "attraversamento_s": 0,
+      "puzzle_s": 60,
+      "attraversamento_s": 5,
       "decisioni_frammento": 0,
       "scelta_finale": false,
       "intensita": 3,
@@ -388,7 +389,7 @@
       "verifica": [],
       "frammenti": [],
       "salvataggio": true,
-      "note": "Tre lezioni in una stanza: un colore, la somma, il vicino quieto."
+      "note": "Dal sagrato all'anticamera, 5 secondi. Tre lezioni in una stanza: un colore, la somma, il vicino quieto."
     },
     {
       "id": "II.03",
@@ -403,7 +404,7 @@
       "incontro": null,
       "combattimento_s": 0,
       "fase_boss": null,
-      "puzzle_s": 100,
+      "puzzle_s": 120,
       "attraversamento_s": 0,
       "decisioni_frammento": 0,
       "scelta_finale": false,
@@ -414,7 +415,7 @@
       ],
       "frammenti": [],
       "salvataggio": false,
-      "note": "Tre cristalli, tre vetrate. Soluzione unica: rosso, giallo, quieto. Aiuti a 90, 180 e 300 secondi (varianti)."
+      "note": "Tre cristalli, tre vetrate. Soluzione unica: rosso, giallo, quieto. Aiuti a 90, 180 e 300 secondi (varianti). Anticamera e navata fanno insieme 3:00, il centro di T4; il passaggio fra le due stanze sta dentro quel tempo."
     },
     {
       "id": "II.04",
@@ -436,8 +437,7 @@
       "intensita": 4,
       "insegna": [],
       "verifica": [
-        "Incastona",
-        "Custodisci"
+        "Incastona o custodisci"
       ],
       "frammenti": [
         "F4"
@@ -451,7 +451,7 @@
       "titolo": "Brace d'Eco: i tre si siedono",
       "luogo": "Cattedrale Sommersa",
       "percorso": "obbligatorio",
-      "parole_obbligatorie": 26,
+      "parole_obbligatorie": 20,
       "parole_opzionali": 0,
       "parole_interfaccia_bloccante": 0,
       "parole_battaglia": 0,
@@ -459,7 +459,7 @@
       "combattimento_s": 0,
       "fase_boss": null,
       "puzzle_s": 0,
-      "attraversamento_s": 0,
+      "attraversamento_s": 5,
       "decisioni_frammento": 0,
       "scelta_finale": false,
       "intensita": 2,
@@ -467,7 +467,7 @@
       "verifica": [],
       "frammenti": [],
       "salvataggio": true,
-      "note": "Valle obbligatoria. La Brace salva e rimette in forze quando i tre sono seduti. Preavviso sul Cantario; i diciannove passi di Kaelen."
+      "note": "Dalla navata all'abside, 5 secondi. Valle obbligatoria. La Brace sta in un incastro uguale a quello dell'Ottavo; salva e rimette in forze quando i tre sono seduti. Preavviso sul Cantario; i diciannove passi di Kaelen."
     },
     {
       "id": "II.06",
@@ -476,7 +476,7 @@
       "luogo": "Cattedrale Sommersa",
       "percorso": "opzionale",
       "parole_obbligatorie": 0,
-      "parole_opzionali": 145,
+      "parole_opzionali": 104,
       "parole_interfaccia_bloccante": 0,
       "parole_battaglia": 0,
       "incontro": null,
@@ -503,27 +503,28 @@
       "titolo": "E3: il Corista",
       "luogo": "Cattedrale Sommersa",
       "percorso": "obbligatorio",
-      "parole_obbligatorie": 32,
+      "parole_obbligatorie": 24,
       "parole_opzionali": 0,
       "parole_interfaccia_bloccante": 0,
-      "parole_battaglia": 32,
+      "parole_battaglia": 39,
       "incontro": "E3",
       "combattimento_s": 120,
       "fase_boss": null,
       "puzzle_s": 0,
-      "attraversamento_s": 0,
+      "attraversamento_s": 5,
       "decisioni_frammento": 1,
       "scelta_finale": false,
       "intensita": 8,
       "insegna": [
-        "Registro"
+        "Segnalibro",
+        "Cadenza"
       ],
       "verifica": [
-        "Elementi",
+        "Elementi e debolezze",
+        "Àncora",
         "Fuorigiri",
         "Affondo",
         "Infranto",
-        "Cadenza",
         "Controcanto",
         "Vampata"
       ],
@@ -531,7 +532,7 @@
         "F5"
       ],
       "salvataggio": true,
-      "note": "Picco dell'Atto II. Segna e rimanda la mossa ripetuta: il Registro in piccolo. Chi ha il patto prova il Controcanto. Alla caduta, F5."
+      "note": "Dall'abside al retro, 5 secondi. Picco dell'Atto II. Il segnalibro segna la mossa che ripeterebbe l'ultima (stesso eroe, stessa abilità, stesso bersaglio); la Cadenza è la mossa che il canone non può rimandare. Le due Sordine di cristallo oscurano come in E2. Chi ha il patto prova il Controcanto. Alla caduta, F5."
     },
     {
       "id": "II.08",
@@ -555,7 +556,7 @@
       "verifica": [],
       "frammenti": [],
       "salvataggio": true,
-      "note": "Valle obbligatoria, nessuno parla. Quartieri al buio; uno scoglio spento cade a strappi e si spacca sul quarzo. Ultimo punto da cui si torna indietro."
+      "note": "Valle obbligatoria, nessuno parla. Quartieri al buio; uno scoglio spento cade a strappi e si spacca sul quarzo; accanto, uno scoglio che canta ancora basso scende adagio e si posa intero. Ultimo punto da cui si torna indietro."
     },
     {
       "id": "III.01",
@@ -564,7 +565,7 @@
       "luogo": "Guglia del Vespro",
       "percorso": "obbligatorio",
       "parole_obbligatorie": 0,
-      "parole_opzionali": 22,
+      "parole_opzionali": 19,
       "parole_interfaccia_bloccante": 0,
       "parole_battaglia": 0,
       "incontro": null,
@@ -579,7 +580,7 @@
       "verifica": [],
       "frammenti": [],
       "salvataggio": true,
-      "note": "Scaffali di titoli con il testo bruciato, nella grafica del Cantario: sette sezioni sempre più corte, l'ottava vuota. Chi ha custodito F3 ora la legge (parole opzionali)."
+      "note": "Otto secondi dal montacarichi al leggio. Scaffali di titoli con il testo bruciato, nella grafica del Cantario: sette file sempre più corte, l'ottava vuota. Chi ha custodito F3 ora la legge (parole opzionali)."
     },
     {
       "id": "III.02",
@@ -587,7 +588,7 @@
       "titolo": "F7 sul leggio",
       "luogo": "Guglia del Vespro",
       "percorso": "obbligatorio",
-      "parole_obbligatorie": 28,
+      "parole_obbligatorie": 29,
       "parole_opzionali": 0,
       "parole_interfaccia_bloccante": 0,
       "parole_battaglia": 0,
@@ -605,7 +606,7 @@
         "F7"
       ],
       "salvataggio": false,
-      "note": "Inevitabile: la pagina chiude il passaggio all'altare. Porta la regola «ciò che è chiuso in una cosa sola non brucia»."
+      "note": "Inevitabile: il leggio sta sulla soglia dell'altare e chiude il passaggio. La pagina porta la regola «l'Accensione non tocca ciò che è chiuso in una cosa sola»."
     },
     {
       "id": "III.03",
@@ -650,13 +651,14 @@
       "scelta_finale": false,
       "intensita": 8,
       "insegna": [
-        "Rallentamento del Registro"
+        "Registro"
       ],
       "verifica": [
-        "Registro",
+        "Segnalibro",
+        "Cadenza",
         "Affondo",
         "Infranto",
-        "Elementi",
+        "Elementi e debolezze",
         "Fuorigiri",
         "Sprone",
         "Indugio",
@@ -664,7 +666,7 @@
       ],
       "frammenti": [],
       "salvataggio": true,
-      "note": "Punisce la ripetizione identica; ogni riga nuova lo appesantisce."
+      "note": "Tre righe a vista; punisce la copia identica; ogni sei righe nuove scivola indietro di una casella."
     },
     {
       "id": "III.05",
@@ -688,7 +690,7 @@
       "verifica": [],
       "frammenti": [],
       "salvataggio": true,
-      "note": "Stesso sprite che si sfoglia, stessa arena, il cielo si apre. Punto di ripresa della fase 2."
+      "note": "Stesso sprite che si sfoglia, stessa arena, il cielo si apre. Alla luce gli eroi a terra si rialzano con poca vita. Punto di ripresa della fase 2."
     },
     {
       "id": "III.06",
@@ -699,7 +701,7 @@
       "parole_obbligatorie": 0,
       "parole_opzionali": 0,
       "parole_interfaccia_bloccante": 0,
-      "parole_battaglia": 40,
+      "parole_battaglia": 44,
       "incontro": "E4",
       "combattimento_s": 165,
       "fase_boss": 2,
@@ -720,7 +722,7 @@
       ],
       "frammenti": [],
       "salvataggio": false,
-      "note": "Due stadi a soglie annunciate. L'eroe cancellato agisce senza volto finché un compagno non lo chiama."
+      "note": "Due stadi a soglie annunciate; gli annunci si vedono anche sulle sagome. L'eroe cancellato agisce senza volto finché un compagno non lo chiama: alla prima cancellazione il comando Chiama compare evidenziato, con una battuta."
     },
     {
       "id": "III.07",
@@ -752,9 +754,9 @@
       "titolo": "La scelta",
       "luogo": "Guglia del Vespro",
       "percorso": "obbligatorio",
-      "parole_obbligatorie": 84,
+      "parole_obbligatorie": 71,
       "parole_opzionali": 0,
-      "parole_interfaccia_bloccante": 3,
+      "parole_interfaccia_bloccante": 8,
       "parole_battaglia": 0,
       "incontro": null,
       "combattimento_s": 0,
@@ -768,7 +770,7 @@
       "verifica": [],
       "frammenti": [],
       "salvataggio": true,
-      "note": "Nessuna musica, nessun conto alla rovescia. Una riga di conseguenza per opzione, detta dai personaggi; la terza opzione è sempre visibile."
+      "note": "Nessuna musica, nessun conto alla rovescia. Una riga di conseguenza per opzione, detta da chi la pagherà; la terza opzione è sempre visibile. Sotto le etichette: «La scelta chiude la partita.»"
     },
     {
       "id": "III.09A",
@@ -776,9 +778,9 @@
       "titolo": "Finale A «Mattino»",
       "luogo": "Guglia del Vespro",
       "percorso": "finale:A",
-      "parole_obbligatorie": 46,
+      "parole_obbligatorie": 42,
       "parole_opzionali": 0,
-      "parole_interfaccia_bloccante": 43,
+      "parole_interfaccia_bloccante": 47,
       "parole_battaglia": 0,
       "incontro": null,
       "combattimento_s": 0,
@@ -800,7 +802,7 @@
       "titolo": "Finale B «Veglia»",
       "luogo": "Guglia del Vespro",
       "percorso": "finale:B",
-      "parole_obbligatorie": 34,
+      "parole_obbligatorie": 32,
       "parole_opzionali": 0,
       "parole_interfaccia_bloccante": 0,
       "parole_battaglia": 0,
@@ -808,7 +810,7 @@
       "combattimento_s": 0,
       "fase_boss": null,
       "puzzle_s": 0,
-      "attraversamento_s": 32,
+      "attraversamento_s": 30,
       "decisioni_frammento": 0,
       "scelta_finale": false,
       "intensita": 5,
@@ -816,7 +818,7 @@
       "verifica": [],
       "frammenti": [],
       "salvataggio": false,
-      "note": "Ultimo menu di battaglia, poi l'interfaccia si spegne. Discesa giocabile al buio, 32 secondi."
+      "note": "Ultimo menu di battaglia, poi l'interfaccia si spegne. Discesa giocabile al buio, 30 secondi; a ogni rintocco un riflesso sui gradini indica la direzione."
     },
     {
       "id": "III.09C",
@@ -824,9 +826,9 @@
       "titolo": "Finale C «Controcanto»",
       "luogo": "Guglia del Vespro",
       "percorso": "finale:C",
-      "parole_obbligatorie": 72,
+      "parole_obbligatorie": 73,
       "parole_opzionali": 0,
-      "parole_interfaccia_bloccante": 0,
+      "parole_interfaccia_bloccante": 28,
       "parole_battaglia": 0,
       "incontro": null,
       "combattimento_s": 0,
@@ -840,7 +842,7 @@
       "verifica": [],
       "frammenti": [],
       "salvataggio": false,
-      "note": "Prima brucia il Registro, poi si racconta. NOVE dice il nome e perde le tre note."
+      "note": "Avviso fuori dalla storia, poi «Adesso». Prima brucia il Registro, poi si racconta. NOVE dice il nome e perde le tre note."
     },
     {
       "id": "III.10",
@@ -870,8 +872,8 @@
   "varianti": [
     {
       "id": "V.01",
-      "parole": 28,
-      "nota": "Avvisi di NOVE alle uscite d'atto (I.12 e II.08), uno per Frammento mancante, con il luogo."
+      "parole": 36,
+      "nota": "Avvisi di NOVE alle uscite d'atto (I.12 e II.08): uno per Frammento mancante, con il luogo, e uno se manca il patto."
     },
     {
       "id": "V.02",
@@ -927,6 +929,11 @@
       "id": "V.12",
       "parole": 72,
       "nota": "Note sui nemici nel Cantario (sei, 12 parole l'una), leggibili solo dal menu."
+    },
+    {
+      "id": "V.13",
+      "parole": 8,
+      "nota": "Fase 2: la battuta di chi chiama per la prima volta, nelle varianti per gli altri due eroi."
     }
   ]
 }

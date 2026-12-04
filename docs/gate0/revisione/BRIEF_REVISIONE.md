@@ -1,6 +1,6 @@
 # Gate 0 — Revisione dopo la critica: brief del produttore
 
-> Scritto dal produttore (Opus) il 4 dicembre 2026, dopo la critica a quattro lenti (`docs/gate0/critica/critiche.json`, leggibile in `docs/gate0/critica/CRITICA.md`): produttore, designer JRPG, giocatore nuovo, originalità e coerenza. Tre lenti su quattro hanno dato «non pronto».
+> Scritto dal produttore il 4 dicembre 2026, dopo la critica a quattro lenti (`docs/gate0/critica/critiche.json`, leggibile in `docs/gate0/critica/CRITICA.md`): produttore, designer JRPG, giocatore nuovo, originalità e coerenza. Tre lenti su quattro hanno dato «non pronto».
 >
 > Questo brief contiene le **decisioni trasversali** che tutti i revisori devono condividere, così che narrativa, target e one-pager non divergano. Le decisioni sono **provvisorie** (D-00): entrano in `docs/DECISIONI.md` come D-17…D-32 e, dove serve un giudizio del cliente, in `docs/REVISIONE_CLIENTE.md`.
 >
@@ -201,12 +201,12 @@ Niente doppia conferma; NOVE non ha battute in più nella nuova partita. Il gioc
 
 ## 4. Chi scrive che cosa (per non pestarsi i piedi)
 
-- **Narrativa** (Fable): `docs/gate0/NARRATIVA_STRUTTURA.md` (riscritta: v2), `docs/gate0/beats.json`, `docs/gate0/revisione/REGISTRO_NARRATIVA.md`.
-- **Produzione** (Opus):
+- **Narrativa** (autore della narrativa): `docs/gate0/NARRATIVA_STRUTTURA.md` (riscritta: v2), `docs/gate0/beats.json`, `docs/gate0/revisione/REGISTRO_NARRATIVA.md`.
+- **Produzione** (produttore):
   - `docs/gate0/TARGET.md` (rev. 4), `docs/DECISIONI.md` (colonne nuove e D-17…D-32), `docs/gate0/PERSISTENZA.md` (nuovo);
   - `docs/gate0/ONE_PAGER.md`: tutto, tranne la tabella dei beat e la curva, che genera lo strumento fra i marcatori `<!-- beats:inizio -->` e `<!-- beats:fine -->`;
   - `tools/gate0/beats.py`, che sostituisce `curva_intensita.py`;
   - `docs/REVISIONE_CLIENTE.md` (firme e obiezioni da girare al cliente), `README.md` (via «HD-2D» come descrittore), `docs/gate0/revisione/REGISTRO_PRODUZIONE.md`.
-- **Integrazione** (Opus, dopo i due precedenti): esegue lo strumento, riallinea i numeri fra i documenti, scrive `docs/gate1/PIANO_1B.md` (le modifiche al motore di combattimento che la revisione implica).
+- **Integrazione** (produttore, dopo i due precedenti): esegue lo strumento, riallinea i numeri fra i documenti, scrive `docs/gate1/PIANO_1B.md` (le modifiche al motore di combattimento che la revisione implica).
 - **Non toccare**: `src/`, `sim/`, `test/`, `docs/gate1/` (salvo il nuovo PIANO_1B.md), `docs/gate2/`, `assets/`, `tools/assets/`, `tools/audio/`, `e2e/`. Due altri lavori sono in corso su quei file: la correzione del Gate 1 e la fase 2a del Gate 2.
 - Nessuno fa commit: li fa il produttore.
