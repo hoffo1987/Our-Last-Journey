@@ -5,7 +5,7 @@
 ## 0. Principi
 
 1. **Il bus è l'unico canale fra sistemi.** La battaglia non chiama l'audio: emette `combat:damage`, e l'audio decide che suono fare. Un modulo che manca, o che fallisce, non blocca il gioco (il bus isola gli errori, `src/core/bus.js`).
-2. **Il motore di combattimento è la verità** (`src/combat/index.js`, specifica in `docs/gate1/COMBAT_SPEC.md`). L'interfaccia mostra nomi, numeri e Timeline **solo** da `observe()` e `observePreview()`, mai dagli eventi grezzi (COMBAT_SPEC §11): durante l'Eclissi gli eventi contengono informazioni che il giocatore non deve vedere.
+2. **Il motore di combattimento è la verità** (`src/combat/index.js`, specifica in `docs/gate1/COMBAT_SPEC.md`, cambiata dal Gate 1b secondo `docs/gate1/PIANO_1B.md`). L'interfaccia mostra nomi, numeri e Ordito **solo** da `observe()` e `observePreview()`, mai dagli eventi grezzi (COMBAT_SPEC §11): durante l'Eclissi gli eventi contengono informazioni che il giocatore non deve vedere. Il contratto della vista è in §5.1.
 3. **Ogni modulo si installa** con una funzione `install(ctx)` registrata in `src/scenes/index.js` (`INSTALLERS`) e mette la propria interfaccia in `ctx.<nome>`. Il contesto è descritto in `src/main.js`.
 4. **Niente DOM nei moduli logici.** Storia (adattatore), audio (grafo) e renderer si possono provare senza interfaccia; il DOM sta in `src/ui/` e nelle scene.
 5. **Impostazioni** (`ctx.settings`, evento `settings:changed`): `musicVolume`, `sfxVolume`, `reduceFlash`, `reduceMotion`, `textSpeed`. Ogni modulo le rispetta (P5).
@@ -34,7 +34,7 @@
 
 Campi aggiunti ai carichi della storia (Gate 2b, quelli elencati sopra restano): `story:line` porta anche `meta` (i tag letti come oggetto: `chi`, `beat`, `cat`, `frammento`, `titolo`); ogni scelta di `story:choice` porta anche `tags`, `meta`, `disabled` (scelta spenta) e `inspect` (id dell'ispezione, oppure `null`); `story:command` porta `waiting: true` e `labels` quando il comando aspetta un esito (§4).
 
-`<tipo>` è il valore di `EV` in `src/combat/events.js` (es. `combat:damage`, `combat:broken`, `combat:phase_change`, `combat:eclipse_stage`).
+`<tipo>` è il valore di `EV` in `src/combat/events.js` (es. `combat:damage`, `combat:infranto`, `combat:phase_change`, `combat:eclipse_stage`). I tipi nuovi o cambiati dal Gate 1b sono in §5.2.
 
 ## 2. Audio — `ctx.audio` (`src/audio/`)
 
@@ -128,9 +128,42 @@ Funzioni esterne aggiunte (motivi in STORIA_CONVENZIONI §5):
 ## 5. Battaglia — scena `battaglia` (`src/scenes/battle.js`, `src/ui/battle/`)
 
 - Entrata: `scenes.go('battaglia', { encounterId, party, seed, onEnd })`.
-- Ciclo: `createBattle` → finché `!isOver(state)`: se tocca a un eroe, il giocatore sceglie fra `getLegalActions`; passando sopra un'azione l'interfaccia mostra `previewTimeline(state, azione)` filtrata da `observePreview`; altrimenti `runEnemyTurn`. Gli eventi si riproducono in coda, con tempi propri, ed escono sul bus come `combat:<tipo>`.
+- Ciclo: `createBattle` → finché `!isOver(state)`: se tocca a un eroe, il giocatore sceglie fra `observe(state).legalActions` (le azioni di `getLegalActions`, nello stesso ordine, con etichette e segni); passando sopra un'azione l'interfaccia mostra `observePreview(state, azione)` (§5.1); altrimenti `runEnemyTurn`. Gli eventi si riproducono in coda, con tempi propri, ed escono sul bus come `combat:<tipo>`. `previewOrdito(state, azione)` (era `previewTimeline`) è la verità grezza del motore, senza maschere: la usano i test e l'oracolo di C1, non l'interfaccia.
 - Uscita: `onEnd({ result, party: exportParty(state) })`.
-- Interfaccia: Timeline di 8 caselle (più quelle date dalle Nozioni) sempre visibile, menu dei comandi da tastiera e mouse, bersagli, numeri dei danni, Risonanza e Infranto, calore di NOVE, Cadenza. Tutto ciò che è visibile viene da `observe()`.
+- Interfaccia: Ordito di 8 caselle sempre visibile (sempre otto: nessuna Nozione ne aggiunge), menu dei comandi da tastiera e mouse, bersagli, numeri dei danni, Risonanza e Infranto, calore di NOVE, Cadenza. Tutto ciò che è visibile viene da `observe()`.
+
+### 5.1 Vista e anteprima (voce 1b-20)
+
+Il contratto campo per campo è scritto in testa a `src/combat/observe.js` («Che cosa il giocatore vede», «Che cosa non vede») e `test/observe.vista.test.js` lo tiene fermo: la vista ha esattamente quei campi. Qui le parti che l'interfaccia del Gate 2b deve leggere oltre a quelle del Gate 1.
+
+- **`observe(state)`**: `tempo` (in E1, 1…4), `diTurno` e `ordito[8]` (per casella `slot`, `side`, `masked`, `unitId`, `telegraph`, `targets`, `lucchetto`, `ancora`; una sagoma ha `unitId` e `telegraph` a `null` ma porta lato, lucchetto e bersagli di F2), `heroes[]` (con `vampataUsata` e `incastonati`), `enemies[]` (con `known`, `lucchetto`, `telegraph`/`telegraphHidden`, `telegraphTargets`, `prossimoColpo`), `legalActions[]` (con `name`, `free`, `support`, `riceve`, `notion`, `evidenziata`, `flagged`), `decisione`, `caduta`, `fragments`, `notions`, `ancore { tenute, max }`, `items`, `eclipse`, `registro`, `controcanto`, `ripresa`. Stadi dell'Eclissi, Àncora, Nozione e Vampata sono codici, non testo (D-27).
+- **`observePreview(state, azione)` → `{ after, rivela }`.**
+  - `after`: le otto caselle dopo l'azione, con la stessa maschera e la stessa forma di `ordito`. Dopo un'azione gratuita (postura, incastono) l'unità di turno è ancora la stessa: le otto caselle sono quelle che la seguono.
+  - `rivela`: solo per «Custodisci» nella decisione su un Frammento caduto (voce 1b-15). È ciò che la Nozione renderebbe visibile ORA, se lo si custodisse: `{ fragment, notion, notionText, enemies: [{ id, …campi che cambiano }] }`, dove i campi possibili sono `known` (F1), `telegraphTargets` (F2), `hp` e `maxHp` dei boss (F3), `prossimoColpo` (F7). Un nemico di cui non cambia niente non compare; F4, F5 e F6 danno `enemies: []`. Per ogni altra azione `rivela` è `null`. Esempio, alla caduta di F1 col Campanaro: la vista ha `known.weak = ['lightning']`, `rivela.enemies = [{ id, known: { weak: ['lightning', 'ice'], … } }]`, e dopo «Custodisci» la vista è quella.
+- **La decisione su F1 (voce 1b-04, I.07).** Al primo Infranto del Campanaro `decisione` vale `{ fragment, title, heroId, heroName, notion, notionText }` e le sole azioni lecite sono due, dell'eroe che ha causato l'Infranto (è ancora di turno): `{ type: 'decisione', id: 'incastona', fragment, name: 'Incastona in <nome>', riceve, notion }` e `{ type: 'decisione', id: 'custodisci', fragment, name: 'Custodisci', notion }`. Mentre la decisione è aperta il tempo non avanza e lo scontro non finisce (nemmeno se il colpo ha abbattuto l'ultimo nemico: la vittoria arriva dopo la scelta). La frase delle etichette e il pronome («Lo/La rimette in forze ora») li compone l'interfaccia da `heroName`. Da lì in poi `caduta` vale `{ fragment, heroId }`, il prossimo colpo del Campanaro è il Rintocco finale su tutti (annunciato sulla sua prossima casella), e «Dietro di me» compare fra le azioni di Kaelen con `evidenziata: true`.
+- **Riprova (voce 1b-18).** `ripresa { kind, tempo }` dice da dove ripartirebbe: `'scontro'` (inizio dello scontro) o, in E1, `'tempo'` (inizio del tempo in corso). `retryPoint(state, 'corrente' | 'scontro')` dà il punto (oggetto serializzabile `{ kind, encounterId, wave, tempo, turnCount, now, json, base? }`, da salvare nelle chiavi `riprova` e `riprovaScontro` di PERSISTENZA §8); `retry(punto)` restituisce lo stato di allora, Frammenti, Tonici, vita, usi della Vampata e PRNG compresi. **Rinviato con il boss:** il punto della Fase 2, il rialzo al cambio di fase (`RULES.cambioFase`) e la scelta «Dalla Fase 2 / Dall'inizio dello scontro» (PIANO_1B 1b-18; dipendono da 1b-19 e dal boss; `test/retry.test.js` blocca lo stato di oggi, così il rinvio non passa inosservato).
+- **Esiti.** `over`: `'victory' | 'defeat'`; `overReason`: `'enemies' | 'party' | 'stallo' | 'turn_limit'`. **Stallo**: ogni nemico in vita ha la Risonanza intatta e un guscio da cui i colpi rimbalzano (`guard: 0`), e nessun eroe in piedi la può intaccare con le azioni che il tempo gli concede (nella postura in cui è o in cui può passare). In E1 è Lyra sola davanti al Campanaro non Infranto: lo scontro è perso subito invece che al limite dei turni, ed è una sconfitta come le altre (`attempt_lost`, poi «Riprova» dal tempo 4).
+
+### 5.2 Eventi del motore cambiati dal Gate 1b
+
+Rispetto al Gate 2a (commit 4b01e8d). Ogni tipo ha una voce nella mappa dell'audio, anche solo «nessun suono» (`test/audio.map.test.js`); il renderer reagisce ai tipi che disegna (`reazioni` in `src/render/index.js`).
+
+| Tipo (`combat:<tipo>`) | Carico | Che cosa cambia |
+|---|---|---|
+| `infranto` | `{ targetId, cancelled }` | era `broken` |
+| `indugio` | `{ targetId, slots }` | era `timeline_delay { targetId, amount }`: ora in caselle |
+| `sprone` | `{ targetId }` | era `timeline_haste` |
+| `indugio_lucchetto` | `{ targetId, on, cause: 'indugio' \| 'infranto' \| null }` | nuovo: il lucchetto dell'Indugio si mette (Indugio, Infranto) e cade (quando il nemico agisce) |
+| `fragment_found` | `{ fragment, heroId, unitId }` | nuovo: cade un Frammento dentro lo scontro (F1, dal Campanaro); lo scontro aspetta la decisione di `heroId`. Nello stesso passo, subito dopo: `telegraph` del Rintocco finale (`c_rintocco_finale`) sul nemico ancora Infranto |
+| `fragment_decision` | `{ fragment, heroId, scelta: 'incastona' \| 'custodisci' }` | nuovo; con «incastona» seguono `fragment_embedded { inBattle: true }` e `vampata` |
+| `vampata` | `{ heroId, fragment, cura, clarityTurns }` | era `{ heroId, clarityTurns }`: in più il Frammento bruciato e `cura`, i punti di vita resi |
+| `retry_point` | `{ kind: 'scontro' \| 'tempo', encounterId, wave, tempo, turnCount, now }` | nuovo: scritto un punto di ripresa (inizio dello scontro, inizio di ogni tempo di E1), a turno chiuso |
+| `attempt_lost` | `{ kind, encounterId, wave, tempo, turni, istanti }` | nuovo, prima di `battle_end` in ogni sconfitta: quanto è durato il tentativo dal punto di ripresa, in turni e istanti dell'Ordito (i secondi veri li misura il gioco, che toglie il tentativo perso dai «minuti di NOVE») |
+| `battle_end` | `{ result, reason }` | `reason` può valere anche `'stallo'` (§5.1) |
+| `damage` | `{ sourceId, targetId, amount, element, crit, relation, reaction, scripted }` | via `absorbedByBarrier`; un colpo che rimbalza sul guscio del Campanaro ha `amount: 0` |
+| `revive`, `cracked`, `barrier`, `brace`, `registro_burn`, `eclipse_fed` | — | tolti (voci 1b-05, 1b-12, 1b-13, 1b-17) |
+
+Ordine alla caduta di F1, in un solo passo: `action`, `resonance_reduced`, `infranto`, `indugio_lucchetto`, `fragment_found`, `telegraph`, `damage` (a 0), e nessun `turn_start`. Il passo dopo è la decisione: `fragment_decision` (con le eventuali `fragment_embedded` e `vampata`), poi `turn_start` di chi segue.
 
 ## 6. Manifesto degli asset — `assets/manifest.json`
 
