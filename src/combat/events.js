@@ -33,15 +33,19 @@ export const EV = Object.freeze({
   REGISTRO_NOTE: 'registro_note', // { heroId, key } — Malakor scheda la mossa
   REGISTRO_PUNISH: 'registro_punish', // { heroId, key, notes } — mossa ripetuta: dimezzata, confutata, +1 Nota
   ESCALATION: 'escalation', // { unitId, rage } — il nemico si accanisce (moltiplicatore di danno)
-  REGISTRO_BURN: 'registro_burn', // { fragment, notes } — il Frammento bruciato in battaglia entra nel Registro
-  ECLIPSE_FED: 'eclipse_fed', // { fragment, counter, rage } — la Vampata nutre l'Eclissi
   PHASE_CHANGE: 'phase_change', // { unitId, phase, name }
   ECLIPSE_STAGE: 'eclipse_stage', // { stage }
   ECLIPSE_DISSOLVED: 'eclipse_dissolved', // { from }
   HERO_ERASED: 'hero_erased', // { heroId }
   HERO_CALLED: 'hero_called', // { heroId, by }
+  FRAGMENT_FOUND: 'fragment_found', // { fragment, heroId, unitId } — cade un Frammento dentro lo scontro (F1, dal Campanaro): lo scontro aspetta la decisione di heroId
+  FRAGMENT_DECISION: 'fragment_decision', // { fragment, heroId, scelta: 'incastona' | 'custodisci' }
   FRAGMENT_EMBEDDED: 'fragment_embedded', // { fragment, heroId, inBattle }
-  VAMPATA: 'vampata', // { heroId, clarityTurns }
+  VAMPATA: 'vampata', // { heroId, fragment, cura, clarityTurns } — cura: i punti di vita resi
+  // Riprova dopo una sconfitta (voce 1b-18, D-26). Le durate sono nelle unità del motore (turni e istanti
+  // dell'Ordito): i secondi veri li misura il gioco, che toglie il tentativo perso dai «minuti di NOVE».
+  RETRY_POINT: 'retry_point', // { kind: 'scontro' | 'tempo', encounterId, wave, tempo, turnCount, now } — scritto un punto di ripresa
+  ATTEMPT_LOST: 'attempt_lost', // { kind, encounterId, wave, tempo, turni, istanti } — sconfitta: quanto è durato il tentativo dal punto di ripresa
   BATTLE_END: 'battle_end', // { result: 'victory' | 'defeat', reason }
 });
 

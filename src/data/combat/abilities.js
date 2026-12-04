@@ -36,9 +36,10 @@ export const ABILITIES = {
   // ---------- Nemici (tutte a rango standard: l'anteprima resta esatta) ----------
   s_hit: { id: 's_hit', name: 'Stridio', target: 'single', element: 'physical', power: 1.0 },
   s_toll: { id: 's_toll', name: 'Rintocco Sordo', target: 'single', element: 'physical', power: 2.0, heavy: true },
-  s_first_toll: { id: 's_first_toll', name: 'Rintocco Sordo', target: 'single', element: 'physical', scripted: 'leaveAtFraction', fraction: 0.15, exhaust: true, heavy: true },
   c_swing: { id: 'c_swing', name: 'Batacchio', target: 'single', element: 'physical', power: 1.2 },
   c_peal: { id: 'c_peal', name: 'Scampanata', target: 'all', element: 'physical', power: 1.3, heavy: true },
+  // Il Rintocco finale (voce 1b-04; I.07): su tutti, annunciato alla caduta di F1. Si attutisce, non si annulla.
+  c_rintocco_finale: { id: 'c_rintocco_finale', name: 'Rintocco finale', target: 'all', element: 'physical', power: 1.6, heavy: true },
   x_fire: { id: 'x_fire', name: 'Scheggia rossa', target: 'single', element: 'fire', power: 1.0 },
   x_ice: { id: 'x_ice', name: 'Scheggia azzurra', target: 'single', element: 'ice', power: 1.0 },
   x_bolt: { id: 'x_bolt', name: 'Scheggia gialla', target: 'single', element: 'lightning', power: 1.0 },

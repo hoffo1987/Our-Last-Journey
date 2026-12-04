@@ -4,19 +4,25 @@
 // resisteIndugio: caselle che l'Indugio perde su questo nemico (ne sposta comunque almeno una).
 
 export const ENEMIES = {
-  sordina_prima: {
+  // --- E1 (tutorial). Le Sordine dei tempi 1–3 non hanno Risonanza (shield 0): la barra compare con il
+  // Campanaro, nel tempo 4, dove la si insegna (un'idea per tempo, D-24). Vita e Risonanza dei nemici
+  // di E1 sono le leve della sua taratura (C6: la politica cieca vince E1 almeno nel 95 % dei casi).
+  sordina_prima: { // tempo 1: entra che sta già caricando (encounters.js), poi alterna
     id: 'sordina_prima', name: 'Sordina', family: 'sordina', maxHp: 60, atk: 20, def: 10, speed: 9,
-    shield: 3, weak: ['ice', 'fire'], hpFloorUntilExhaust: true,
-    pattern: [{ charge: 's_first_toll' }, { use: 's_hit' }],
+    shield: 0, weak: ['ice', 'fire'],
+    pattern: [{ use: 's_hit' }, { charge: 's_toll' }],
   },
-  sordina: {
-    id: 'sordina', name: 'Sordina', family: 'sordina', maxHp: 150, atk: 34, def: 10, speed: 9,
-    shield: 3, guard: 0.4, weak: ['ice', 'fire'],
+  sordina: { // tempi 2 e 3
+    id: 'sordina', name: 'Sordina', family: 'sordina', maxHp: 80, atk: 30, def: 10, speed: 9,
+    shield: 0, weak: ['ice', 'fire'],
     pattern: [{ use: 's_hit' }, { use: 's_hit' }, { charge: 's_toll' }],
   },
+  // tempo 4. cadeSoloInfranto: finché la sua Risonanza non è mai andata in pezzi non scende sotto 1 PV
+  // («i colpi rimbalzano finché la Risonanza regge», I.06): così F1, che cade al suo primo Infranto,
+  // cade in ogni partita.
   campanaro: {
-    id: 'campanaro', name: 'Campanaro Sordo', family: 'sordina', maxHp: 400, atk: 40, def: 60, speed: 8,
-    shield: 4, guard: 0.5, weak: ['lightning', 'ice'],
+    id: 'campanaro', name: 'Campanaro Sordo', family: 'sordina', maxHp: 300, atk: 40, def: 60, speed: 8,
+    shield: 4, guard: 0.5, weak: ['lightning', 'ice'], cadeSoloInfranto: true,
     pattern: [{ use: 'c_swing' }, { charge: 'c_peal' }],
   },
   cristallo_rosso: {

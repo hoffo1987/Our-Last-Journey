@@ -5,7 +5,7 @@
 import { ABILITIES } from '../data/combat/abilities.js';
 import { EV, emit } from './events.js';
 import { currentUnit, aliveHeroes, phaseDef, unitById } from './state.js';
-import { dealDamage, scriptedLeaveAt, counterAttack } from './damage.js';
+import { dealDamage } from './damage.js';
 import { endTurn } from './flow.js';
 
 /** Cosa farà il nemico in questo turno (funzione pura dello stato). */
@@ -42,13 +42,7 @@ export function resolveEnemyTurn(state, ctx) {
     emit(ctx, EV.ENEMY_ACTION, { unitId: u.id, abilityId: ab.id, name: ab.name, targets: targets.map((t) => t.id), provoked });
     for (const t of targets) {
       if (state.over || !u.alive) break;
-      if (ab.scripted === 'leaveAtFraction') {
-        scriptedLeaveAt(state, u, t, ab.fraction, ctx);
-        if (ab.exhaust) { u.hpFloor = false; u.hp = 1; }
-        counterAttack(state, t, u, ctx);
-      } else {
-        dealDamage(state, u, t, { element: ab.element, power: ab.power }, ctx);
-      }
+      dealDamage(state, u, t, { element: ab.element, power: ab.power }, ctx);
     }
     if (ab.rageGain && u.alive) {
       // Ogni colpo pesante andato a segno rende i successivi più forti (va annullato con l'Infranto).

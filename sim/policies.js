@@ -13,9 +13,21 @@ import { HEROES } from '../src/data/combat/heroes.js';
 
 const FREE = (a) => a.type === 'stance' || a.type === 'embed';
 const hpPct = (u) => u.hp / u.maxHp;
+// L'unità di turno (sempre visibile, a parte) seguita dalle otto caselle dell'Ordito: indice 0 = chi agisce ora.
+const fila = (view) => [{ slot: -1, masked: false, unitId: view.diTurno?.unitId ?? null, side: view.diTurno?.side ?? null, telegraph: null }, ...view.ordito];
 const rankVal = (r) => RULES.rank[r ?? 'standard'];
 // Ordine in cui bruciare i Frammenti: prima quelli la cui Nozione serve meno contro il boss.
 const BURN_ORDER = ['F7', 'F1', 'F5', 'F6', 'F4', 'F2', 'F3'];
+
+/**
+ * La decisione su un Frammento caduto dentro lo scontro (F1 in E1, voce 1b-04): quando la vista la
+ * chiede, le sole azioni lecite sono «Incastona» e «Custodisci». Regola scritta, uguale per tutte le
+ * politiche non casuali (TARGET §0, «ricetta»): si custodisce, salvo opts.f1 = 'incastona'.
+ */
+function decisioneSulFrammento(view, f1 = 'custodisci') {
+  if (!view.decisione) return null;
+  return view.legalActions.find((a) => a.type === 'decisione' && a.id === f1) ?? view.legalActions[0];
+}
 
 // ---------------------------------------------------------------- casuale
 export function randomPolicy() {
@@ -75,11 +87,13 @@ function expectedControcanto(view, memory, enemy) {
  *   - legge il Registro (`flagged`): non ripete la mossa segnata se ha un altro attacco o un'altra cura.
  * opts.vampata: 'never' (scenario primario) | 'emergency' (riga di robustezza: stessa regola dell'esperta).
  */
-export function greedyPolicy({ healBelow = 0.35, vampata = 'never' } = {}) {
+export function greedyPolicy({ healBelow = 0.35, vampata = 'never', f1 = 'custodisci' } = {}) {
   return {
     name: 'ignora Ordito e Infranto',
     decide(view, ctx) {
       remember(view, ctx.memory);
+      const scelta = decisioneSulFrammento(view, f1);
+      if (scelta) return scelta;
       const me = view.heroes.find((h) => h.id === view.actorId);
       if (vampata === 'emergency' && hpPct(me) < 0.28) {
         const embeds = view.legalActions.filter((a) => a.type === 'embed');
@@ -123,18 +137,19 @@ export function greedyPolicy({ healBelow = 0.35, vampata = 'never' } = {}) {
  * opts:
  *   eps        probabilità di una mossa casuale (esperta imperfetta: 0,2)
  *   vampata    'never' | 'emergency' | 'burn'  (incastonare in battaglia)
+ *   f1         'custodisci' | 'incastona'      (la decisione su F1, dentro E1)
  *   noPosture, noOrdito, noFuorigiri, noInfranto, noControcanto   ablazioni
  */
 export function expertPolicy(opts = {}) {
-  const o = { eps: 0, vampata: 'never', healLow: 0.25, healMid: 0.42, finishBelow: 0.25, ...opts };
+  const o = { eps: 0, vampata: 'never', f1: 'custodisci', healLow: 0.25, healMid: 0.42, finishBelow: 0.25, ...opts };
 
   function threatInfo(view, me) {
     // Colpi annunciati visibili che cadono prima del mio prossimo turno.
-    const myNext = view.ordito.findIndex((s, i) => i > 0 && s.unitId === me.id);
+    const myNext = fila(view).findIndex((s, i) => i > 0 && s.unitId === me.id);
     const out = [];
     for (const e of view.enemies) {
       if (!e.telegraph) continue;
-      const j = view.ordito.findIndex((s) => s.unitId === e.id);
+      const j = fila(view).findIndex((s) => s.unitId === e.id);
       out.push({ enemy: e, area: e.telegraph.area, soon: j >= 0 && (myNext < 0 || j < myNext), slot: j });
     }
     return out;
@@ -176,7 +191,7 @@ export function expertPolicy(opts = {}) {
     let potential = bestCrack(memory, me, e, allowAffondo);
     const helpers = [];
     for (let i = 1; i < th.slot; i++) {
-      const sl = view.ordito[i];
+      const sl = fila(view)[i];
       if (sl.masked || sl.side !== 'hero' || sl.unitId === me.id) continue;
       const h = view.heroes.find((x) => x.id === sl.unitId);
       const c = bestCrack(memory, h, e, allowAffondo);
@@ -199,8 +214,8 @@ export function expertPolicy(opts = {}) {
     if (!foe.boss) return 'affondo'; // scontri normali: incrinare i gusci conta più che incassare
     // Boss: Affondo solo se avrò un turno fra i suoi prossimi due: se annuncia, torno in Egida.
     const idx = [];
-    view.ordito.forEach((sl, i) => { if (i > 0 && sl.unitId === foe.id) idx.push(i); });
-    const mine = view.ordito.findIndex((sl, i) => i > 0 && sl.unitId === me.id);
+    fila(view).forEach((sl, i) => { if (i > 0 && sl.unitId === foe.id) idx.push(i); });
+    const mine = fila(view).findIndex((sl, i) => i > 0 && sl.unitId === me.id);
     if (foe.infranto) return 'affondo';
     if (idx.length >= 2 && mine > 0 && mine < idx[1]) return 'affondo';
     return 'egida';
@@ -220,8 +235,8 @@ export function expertPolicy(opts = {}) {
       if (target.erased) b += 90;
       if (target.overheated && !target.sustained) {
         // Se Lyra agisce comunque prima di NOVE, Kaelen le lascia il compito.
-        const iN = view.ordito.findIndex((x) => x.unitId === target.id);
-        const iL = view.ordito.findIndex((x, i) => i > 0 && x.unitId === 'lyra');
+        const iN = fila(view).findIndex((x) => x.unitId === target.id);
+        const iL = fila(view).findIndex((x, i) => i > 0 && x.unitId === 'lyra');
         const lyraWill = me.id !== 'lyra' && iL >= 0 && iN >= 0 && iL < iN && allies.some((h) => h.id === 'lyra' && !h.erased);
         b += o.noFuorigiri ? 0 : lyraWill ? 8 : 45;
       }
@@ -294,7 +309,7 @@ export function expertPolicy(opts = {}) {
           if (o.noOrdito) return -1000;
           const best = target.id === 'nove' ? target.atk * 1.1 * (1 + Math.min(target.heat, RULES.heat.sustainedClamp) * RULES.heat.multPerPoint)
             : target.atk * (target.posture === 'affondo' ? 1.5 * RULES.affondo.dealtMult : 1.0);
-          const next = view.ordito[1]?.unitId === target.id;
+          const next = fila(view)[1]?.unitId === target.id;
           s = (next ? 0.25 : 0.85) * best + supportBonus(target);
           if (plan && !o.noInfranto && !next) {
             // Dare il turno a chi incrina di più, se serve a mandare in Infranto prima del colpo.
@@ -334,6 +349,8 @@ export function expertPolicy(opts = {}) {
     decide(view, ctx) {
       remember(view, ctx.memory);
       const me = view.heroes.find((h) => h.id === view.actorId);
+      const scelta = decisioneSulFrammento(view, o.f1);
+      if (scelta) return scelta;
       const legal = view.legalActions;
       const mains = legal.filter((a) => !FREE(a));
       // --- mossa casuale (errore del giocatore medio): mai un'incastonatura per sbaglio ---

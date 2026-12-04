@@ -6,6 +6,7 @@ export const ELEMENTS = ['physical', 'fire', 'ice', 'lightning', 'light'];
 export const RULES = {
   // --- Ordito (CTB deterministico) ---
   orditoSlots: 8, // caselle dell'Ordito: i prossimi otto turni dopo quello in corso. Sempre otto (D-19)
+  ancoreMax: 7, // le Àncore sono i Frammenti custoditi: al massimo sette, l'ottava casella non la tiene nessuno
   indugioMin: 1, // l'Indugio sposta sempre almeno di una casella, anche su chi gli resiste
   timeBase: 1000, // tick(velocità) = round(timeBase / velocità)
   rank: { rapid: 2, standard: 3, heavy: 4 }, // ritardo = rango × tick
@@ -59,17 +60,20 @@ export const RULES = {
   },
 
   // --- Registro di Malakor (Fase 1) ---
-  registro: { effectMult: 0.5, reaction: 'm_confutazione', notePower: 0.12, maxNotes: 12, vampataNotes: 1 },
+  registro: { effectMult: 0.5, reaction: 'm_confutazione', notePower: 0.12, maxNotes: 12 },
 
   // --- Eclissi di Memoria (Fase 2) ---
   eclipse: {
     stageAt: [1, 3, 5], // turni di Malakor (contatore) a cui scattano Penombra, Ombra, Totalità
     eraseEvery: 3, // in Totalità, ogni N turni di Malakor cancella un eroe se nessuno lo è
-    clarityTurns: 2, // la Vampata fa vedere chiaro per due turni dell'eroe
-    vampataAdvance: 4, // ogni Vampata in Fase 2 fa avanzare l'Eclissi di quattro passi…
-    vampataRage: 0.45, // …e rende più forti i colpi di Malakor (moltiplicatore di danno, permanente)
+    clarityTurns: 1, // chi incastona vede chiaro (caselle 1–7) per un suo turno (voce 1b-05)
     dissolveRespite: 2, // dopo il Controcanto: turni di Malakor a cielo limpido prima che la Penombra ritorni
   },
+
+  // --- Vampata (voce 1b-05, D-18): incastonare in battaglia rimette in forze il solo eroe che incastona.
+  // cura: quota della vita massima resa (1 = vita piena; leva della taratura, fino a 0,5).
+  // Una volta per eroe per scontro; il potenziamento vale dallo scontro successivo; il calore non cambia.
+  vampata: { cura: 1 },
 
   // --- Tra gli scontri ---
   betweenFights: { recoverRatio: 0.3, reviveRatio: 0.3 },

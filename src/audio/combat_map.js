@@ -21,12 +21,18 @@ export const COMBAT_MAP = Object.freeze({
   [EV.INFRANTO]: () => one('infranto'),
   // La Risonanza che si crepa (NARRATIVA I.06): «la barra si crepa, con un suono».
   [EV.RESONANCE_REDUCED]: () => one('risonanza-incrinata'),
+  // F1 si stacca dalla campana del Campanaro (NARRATIVA I.07): un rintocco piccolo, sotto il suono dell'Infranto.
+  [EV.FRAGMENT_FOUND]: () => one('campana-ponte', { gain: 0.6, delayMs: 180 }),
   [EV.SFIATO]: () => one('sfiato'),
   [EV.INDUGIO]: () => one('ritardo'),
   [EV.SPRONE]: () => one('anticipo'),
   [EV.CADENZA]: () => ({ sfx: [{ id: 'cadenza' }], duck: { db: CADENZA_DUCK_DB, ms: CADENZA_MS } }),
 });
 
+// Senza suono proprio, per scelta (voce 1b-21): FRAGMENT_DECISION (la conferma la suona l'interfaccia),
+// VAMPATA e FRAGMENT_EMBEDDED (manca un effetto dedicato fra i 20 della fase 2a: va nell'inventario del
+// Gate 3), INDUGIO_LUCCHETTO (lo dice l'icona sull'Ordito), TELEGRAPH (anche del Rintocco finale: lo
+// annuncia l'Ordito), RETRY_POINT e ATTEMPT_LOST (eventi di ripresa e di telemetria).
 /** Gli eventi del motore che in questa fase restano senza suono proprio (elenco esplicito, non una svista). */
 export const SILENT_EVENTS = Object.freeze(Object.values(EV).filter((t) => !(t in COMBAT_MAP)));
 

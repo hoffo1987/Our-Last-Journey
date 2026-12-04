@@ -45,7 +45,7 @@ test('C1: anteprima = ordine eseguito su 10.100 battaglie seedate, 0 discrepanze
   assert.ok(battles >= 10000, `battaglie: ${battles}`);
   assert.deepEqual(mismatches, [], 'discrepanze fra anteprima ed esecuzione');
   // Copertura: ogni fenomeno che potrebbe far mentire l’Ordito è davvero accaduto.
-  const need = ['indugio', 'sprone', 'infranto', 'ko', 'revive', 'sfiato', 'heat_held', 'cadenza', 'controcanto',
+  const need = ['indugio', 'sprone', 'infranto', 'ko', 'sfiato', 'heat_held', 'cadenza', 'controcanto',
     'phase_change', 'eclipse_stage', 'eclipse_dissolved', 'hero_erased', 'hero_called', 'turn_skipped', 'vampata', 'wave_start',
     'counter', 'registro_punish', 'posture_change', 'telegraph', 'item_used'];
   for (const k of need) assert.ok((counts[k] ?? 0) > 0, `fenomeno mai osservato: ${k}`);

@@ -1,14 +1,17 @@
 // Azioni degli eroi: mosse legali e loro risoluzione.
-// Azione = { type: 'ability' | 'item' | 'controcanto' | 'stance' | 'embed' | 'pass', id?, target?, fragment? }
-// 'stance' ed 'embed' sono azioni gratuite (non chiudono il turno), al massimo una per tipo a turno.
+// Azione = { type: 'ability' | 'item' | 'controcanto' | 'stance' | 'embed' | 'decisione' | 'pass', id?, target?, fragment? }
+// 'stance' ed 'embed' sono azioni gratuite (non chiudono il turno): la postura una volta a turno,
+// l'incastono (la Vampata) una volta per eroe per scontro.
+// 'decisione' (id: 'incastona' | 'custodisci') risponde a un Frammento caduto dentro lo scontro: finché
+// è aperta è la sola azione lecita, e chiude il turno che l'azione dell'Infranto aveva lasciato sospeso.
 
 import { HEROES, HERO_IDS } from '../data/combat/heroes.js';
 import { ABILITIES, ITEMS } from '../data/combat/abilities.js';
 import { FRAGMENT_IDS } from '../data/combat/fragments.js';
 import { RULES } from '../data/combat/rules.js';
 import { EV, emit } from './events.js';
-import { unitById, currentUnit, aliveHeroes, aliveEnemies, currentWave, heroStats, notionActive, phaseDef } from './state.js';
-import { bringToFront } from './ordito.js';
+import { unitById, currentUnit, aliveHeroes, aliveEnemies, currentWave, notionActive, phaseDef } from './state.js';
+import { bringToFront, ritarda } from './ordito.js';
 import { dealDamage, heal, addGauge } from './damage.js';
 import { endTurn, dissolveEclipse, checkOutcome } from './flow.js';
 
@@ -41,15 +44,22 @@ export function getLegalActions(state, actorId) {
   if (state.over || state.current !== actorId) return [];
   const u = unitById(state, actorId);
   if (!u || u.side !== 'hero') return [];
+  // Un Frammento è caduto (F1, voce 1b-04): lo scontro aspetta. Solo «Incastona» e «Custodisci».
+  if (state.decisione) {
+    return [{ type: 'decisione', id: 'incastona', fragment: state.decisione.fragment }, { type: 'decisione', id: 'custodisci', fragment: state.decisione.fragment }];
+  }
   const out = [];
   const wave = currentWave(state);
-  // Totalità: l'eroe cancellato può solo lasciar passare il turno (e non brucia Frammenti).
-  if (u.erased) return [{ type: 'pass' }];
-  if (!state.turnFlags.vampata) for (const f of FRAGMENT_IDS) if (state.party.fragments[f] === 'kept') out.push({ type: 'embed', fragment: f });
+  // Vampata: una per eroe per scontro (voce 1b-05). Anche l'eroe senza volto può incastonare.
+  if (!u.vampataUsata) for (const f of FRAGMENT_IDS) if (state.party.fragments[f] === 'kept') out.push({ type: 'embed', fragment: f });
+  // Totalità: l'eroe cancellato, per il resto, può solo lasciar passare il turno.
+  if (u.erased) { out.push({ type: 'pass' }); return out; }
   // Surriscaldato e non sostenuto: l'unica azione di turno è lo Sfiato.
   if (u.overheated) { out.push({ type: 'ability', id: 'n_vent', target: null }); return out; }
   if (u.posture && !state.turnFlags.stance && !wave.noStance) out.push({ type: 'stance' });
-  const allowed = wave.allowed?.[u.id];
+  // Il tempo in corso (E1) elenca le azioni lecite; dopo la caduta del Frammento se ne aggiungono altre.
+  const sbloccate = state.caduta ? wave.caduta?.sblocca?.[u.id] : null;
+  const allowed = wave.allowed?.[u.id] ? [...wave.allowed[u.id], ...(sbloccate ?? [])] : null;
   const ids = [...HEROES[u.id].abilities];
   if (u.gauge >= RULES.cadenza.max) ids.push(HEROES[u.id].cadenza);
   for (const id of ids) {
@@ -106,42 +116,48 @@ export function caselleIndugio(state, ab, target, mult = 1) {
   return Math.floor(piene * mult);
 }
 
-function embed(state, u, fragment, ctx) {
+/**
+ * Incastonare in battaglia: la Vampata (voce 1b-05, D-18). Non spende il turno. Rimette in forze il
+ * solo eroe che incastona (RULES.vampata.cura); il calore di NOVE non cambia. Nel Cantario il Frammento
+ * risulta incastonato da subito (Nozione e Àncora spente), ma vita massima, attacco e difesa NON si
+ * ricalcolano: il potenziamento vale dallo scontro successivo (makeHero). Nessun prezzo di Registro
+ * o di Eclissi: il prezzo è il Frammento. Nell'Eclissi chi incastona vede chiaro per un suo turno
+ * (l'ottava casella resta buia: regola unica, observe.js) e, se era senza volto, lo ritrova da solo.
+ */
+function vampata(state, u, fragment, ctx) {
   state.party.fragments[fragment] = u.id;
-  const st = heroStats(u.id, state.party.fragments);
-  u.maxHp = st.maxHp; u.atk = st.atk; u.def = st.def; u.speed = st.speed; u.crit = st.crit; u.cadGain = st.cadGain;
+  u.vampataUsata = true;
   emit(ctx, EV.FRAGMENT_EMBEDDED, { fragment, heroId: u.id, inBattle: true });
-  // Vampata: ripristino completo, e l'eroe vede chiaro per due turni.
-  u.hp = u.maxHp;
-  u.heat = 0; u.overheated = false; u.sustained = false;
+  const prima = u.hp;
+  if (!ctx.preview) u.hp = Math.min(u.maxHp, u.hp + Math.round(u.maxHp * RULES.vampata.cura));
   u.clarity = RULES.eclipse.clarityTurns;
-  state.turnFlags.vampata = true;
-  emit(ctx, EV.VAMPATA, { heroId: u.id, clarityTurns: u.clarity });
-  // Il prezzo: ciò che brucia davanti all'Archivista finisce nel suo Registro (Fase 1: Note);
-  // davanti a Colui che non ha ieri nutre l'Eclissi (Fase 2: avanza di due passi).
-  for (const e of state.units) {
-    if (e.side !== 'enemy' || !e.alive) continue;
-    const ph = phaseDef(e);
-    if (ph.registro) {
-      e.notes = Math.min(RULES.registro.maxNotes, e.notes + RULES.registro.vampataNotes);
-      e.rage = 1 + e.notes * RULES.registro.notePower;
-      emit(ctx, EV.REGISTRO_BURN, { fragment, notes: e.notes });
-    } else if (ph.eclipse) {
-      state.eclipse.counter += RULES.eclipse.vampataAdvance;
-      e.rage = Math.round((e.rage + RULES.eclipse.vampataRage) * 100) / 100;
-      emit(ctx, EV.ECLIPSE_FED, { fragment, counter: state.eclipse.counter, rage: e.rage });
-    }
-  }
+  if (u.erased) { u.erased = false; emit(ctx, EV.HERO_CALLED, { heroId: u.id, by: u.id }); }
+  emit(ctx, EV.VAMPATA, { heroId: u.id, fragment, cura: u.hp - prima, clarityTurns: u.clarity });
+}
+
+/**
+ * La decisione su un Frammento caduto dentro lo scontro (F1, voce 1b-04). Spetta all'eroe la cui azione
+ * ha causato l'Infranto, che è ancora di turno. «Incastona» è la sua Vampata; «Custodisci» mette il
+ * Frammento nel Cantario (si potrà bruciare più avanti, in battaglia). Poi il turno sospeso si chiude
+ * con il rango dell'azione che l'aveva aperto: per l'Ordito è come se la pausa non ci fosse stata.
+ */
+function resolveFragmentDecision(state, u, action, ctx) {
+  const d = state.decisione;
+  state.decisione = null;
+  emit(ctx, EV.FRAGMENT_DECISION, { fragment: d.fragment, heroId: d.heroId, scelta: action.id });
+  if (action.id === 'incastona') vampata(state, u, d.fragment, ctx);
+  else state.party.fragments[d.fragment] = 'kept';
+  endTurn(state, u, d.rank ?? 'standard', ctx);
 }
 
 function applyEffect(state, u, ab, target, mult, ctx) {
   switch (ab.effect) {
     case 'delay': {
-      // In caselle, non in tempo: il bersaglio lascia passare `slots` turni altrui (ordito.js).
+      // In caselle, non in tempo: il bersaglio lascia passare i prossimi `slots` turni altrui (ordito.js).
       const slots = caselleIndugio(state, ab, target, mult);
-      target.attesa += slots;
-      emit(ctx, EV.INDUGIO, { targetId: target.id, slots });
-      if (slots > 0 && !target.lucchetto) { target.lucchetto = true; emit(ctx, EV.INDUGIO_LUCCHETTO, { targetId: target.id, on: true, cause: 'indugio' }); }
+      const mosse = ritarda(state, target, slots, ab.rank);
+      emit(ctx, EV.INDUGIO, { targetId: target.id, slots: mosse });
+      if (mosse > 0 && !target.lucchetto) { target.lucchetto = true; emit(ctx, EV.INDUGIO_LUCCHETTO, { targetId: target.id, on: true, cause: 'indugio' }); }
       break;
     }
     case 'haste':
@@ -224,7 +240,8 @@ export function resolveHeroAction(state, action, ctx) {
     emit(ctx, EV.POSTURE_CHANGE, { unitId: u.id, posture: u.posture });
     return;
   }
-  if (action.type === 'embed') return embed(state, u, action.fragment, ctx);
+  if (action.type === 'embed') return vampata(state, u, action.fragment, ctx);
+  if (action.type === 'decisione') return resolveFragmentDecision(state, u, action, ctx);
   if (action.type === 'pass') {
     emit(ctx, EV.TURN_SKIPPED, { unitId: u.id, reason: 'erased' });
     return endTurn(state, u, 'standard', ctx);
@@ -260,5 +277,8 @@ export function resolveHeroAction(state, action, ctx) {
     dealDamage(state, archivist, u, { element: r.element, power: r.power, reaction: true }, ctx);
   }
   if (!ctx.preview) checkOutcome(state, ctx);
+  // Un Frammento è caduto: lo scontro aspetta la decisione, il tempo non avanza. Il turno si chiude,
+  // con questo rango, quando la decisione arriva. L'anteprima non si ferma: mostra già l'Ordito di dopo.
+  if (state.decisione && !ctx.preview && !state.over) { state.decisione.rank = rank; return; }
   endTurn(state, u, rank, ctx);
 }

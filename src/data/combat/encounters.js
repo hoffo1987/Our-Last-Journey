@@ -3,23 +3,36 @@
 // test/encounters.test.js li confronta con il file dei beat.
 
 export const ENCOUNTERS = {
-  // E1 — Atto I, sequenza tutorial in quattro tempi (un'unica battaglia a ondate).
+  // E1 — Atto I, tutorial in quattro TEMPI dentro un'unica battaglia (voce 1b-03; NARRATIVA §8.2, I.03–I.07).
+  // Ogni tempo dichiara il beat che gioca, gli eroi che entrano e le sole azioni lecite (`allowed`):
+  // un'idea per tempo. `heroHpFloor` (nessun eroe cade) vale nei tempi 1–3, che sono lezioni di una
+  // meccanica sola; nel tempo 4 non c'è. All'inizio di ogni tempo il motore scrive un punto di ripresa.
+  // Nessun oggetto (i Tonici arrivano dopo, da Brenn), nessuna Cadenza (s'insegna in II.07).
   E1: {
     id: 'E1', name: 'Il Ponte delle Campane Sospese', kind: 'normal', fragmentsObtainable: [],
     waves: [
-      { // Introduzione: Kaelen solo, due comandi. Finisce quasi a terra per costruzione.
-        heroes: ['kaelen'], enemies: ['sordina_prima'],
+      { // Tempo 1 (I.03): Kaelen solo. Egida e contrattacco; il colpo pesante è annunciato.
+        tempo: 1, beat: 'I.03', heroes: ['kaelen'], enemies: ['sordina_prima'], startCharging: { 0: 's_toll' },
         allowed: { kaelen: ['k_strike'] }, noStance: true, noItems: true, heroHpFloor: 1,
       },
-      { // Sviluppo: entra Lyra, appare l’Ordito; una Sordina sta già caricando.
-        heroes: ['lyra'], enemies: ['sordina', 'sordina'], startCharging: { 1: 's_toll' },
+      { // Tempo 2 (I.04): entra Lyra, compare l'Ordito; una Sordina sta già caricando. Solo il ritardo.
+        tempo: 2, beat: 'I.04', heroes: ['lyra'], enemies: ['sordina', 'sordina'], startCharging: { 1: 's_toll' },
+        allowed: { kaelen: ['k_strike'], lyra: ['l_ray', 'l_indugio'] }, noStance: true, noItems: true, heroHpFloor: 1,
       },
-      { // Svolta: NOVE cade dal campanile. Colpo enorme, poi surriscaldamento.
-        heroes: ['nove'], enemies: ['sordina', 'sordina', 'sordina'],
+      { // Tempo 3 (I.05): NOVE cade dal campanile, spazza le Sordine ed entra con il calore al La.
+        // Kaelen lo copre con l'Egida che conosce già; NOVE sfiata. Fuorigiri e Sfiato, nient'altro.
+        tempo: 3, beat: 'I.05', heroes: ['nove'], enemies: ['sordina', 'sordina', 'sordina'],
         entrance: { hero: 'nove', damageRatio: 0.6, heat: 100 },
+        allowed: { kaelen: ['k_strike'], lyra: ['l_ray', 'l_indugio', 'l_heal'], nove: ['n_arc', 'n_vent'] },
+        noStance: true, noItems: true, heroHpFloor: 1,
       },
-      { // Conclusione: il Campanaro Sordo, corazzato.
-        heroes: [], enemies: ['campanaro'],
+      { // Tempo 4 (I.06): il Campanaro Sordo. Affondo, Risonanza, Infranto, poi Sprone → Scarica.
+        // Al suo primo Infranto cade F1 (I.07, voce 1b-04): lo scontro aspetta la decisione, il suo
+        // prossimo colpo diventa il Rintocco finale, e «Dietro di me» compare, evidenziato.
+        tempo: 4, beat: 'I.06', heroes: [], enemies: ['campanaro'],
+        allowed: { kaelen: ['k_strike'], lyra: ['l_ray', 'l_indugio', 'l_sprone', 'l_heal'], nove: ['n_arc', 'n_surge', 'n_vent'] },
+        noItems: true,
+        caduta: { fragment: 'F1', da: 'campanaro', beat: 'I.07', poi: 'c_rintocco_finale', sblocca: { kaelen: ['k_cover'] } },
       },
     ],
   },

@@ -6,7 +6,7 @@ import { ABILITIES } from '../data/combat/abilities.js';
 import { RULES } from '../data/combat/rules.js';
 import { EV, emit } from './events.js';
 import { makeEnemy, unitById, aliveHeroes, aliveEnemies, phaseDef } from './state.js';
-import { tick, nextUnit, consumaAttesa, schedule, bringToFront } from './ordito.js';
+import { tick, prendiTurno, schedule, bringToFront } from './ordito.js';
 
 /** Fa entrare l'ondata idx: eroi che si aggiungono, nemici nuovi, eventuale ingresso in scena. */
 export function spawnWave(state, idx, ctx) {
@@ -32,6 +32,9 @@ export function spawnWave(state, idx, ctx) {
     spawned.push(e);
   });
   emit(ctx, EV.WAVE_START, { wave: idx, heroes: joined, enemies: spawned.map((e) => e.id) });
+  // Punto di ripresa (voce 1b-18): all'inizio dello scontro e di ogni tempo di E1. Lo scrive index.js
+  // a turno chiuso, quando lo stato è di nuovo quello che il giocatore ha davanti.
+  if (first || wave.tempo != null) ctx.ripresa = { kind: first ? 'scontro' : 'tempo' };
   for (const e of spawned) if (e.charging) emit(ctx, EV.TELEGRAPH, { unitId: e.id, abilityId: e.charging, name: ABILITIES[e.charging].name });
   if (wave.entrance) {
     // Ingresso scritto (deterministico): danno fisso in quota di vita, poi surriscaldamento.
@@ -53,6 +56,10 @@ export function spawnWave(state, idx, ctx) {
 function finish(state, result, reason, ctx) {
   state.over = result;
   state.overReason = reason;
+  const p = state.ripresa?.corrente;
+  if (result === 'defeat' && p) {
+    emit(ctx, EV.ATTEMPT_LOST, { kind: p.kind, encounterId: p.encounterId, wave: p.wave, tempo: p.tempo, turni: state.turnCount - p.turnCount, istanti: state.now - p.now });
+  }
   emit(ctx, EV.BATTLE_END, { result, reason });
 }
 
@@ -100,6 +107,7 @@ export function eclipseTick(state, ctx) {
   let entered = false;
   if (stage > e.stage) {
     e.stage = stage;
+    if (stage >= 2) state.ottavaBuia = true; // dall'inizio dell'Ombra alla caduta di Malakor (voce 1b-06)
     entered = stage === 3;
     emit(ctx, EV.ECLIPSE_STAGE, { stage });
   }
@@ -126,7 +134,7 @@ export function dissolveEclipse(state, ctx) {
 
 /** Inizio del turno di un'unità: scadono gli effetti «fino al mio prossimo turno». */
 export function startTurn(state, unit, ctx) {
-  state.turnFlags = { stance: false, vampata: false };
+  state.turnFlags = { stance: false };
   if (unit.id === 'kaelen') for (const h of state.units) if (h.side === 'hero') h.covered = false;
   if (unit.side === 'enemy') {
     // Il nemico agisce: il lucchetto dell'Indugio cade (da qui lo si può ritardare di nuovo).
@@ -160,8 +168,7 @@ export function endTurn(state, unit, rank, ctx) {
 
 export function advance(state, ctx) {
   if (state.over) { state.current = null; return; }
-  const next = nextUnit(state);
-  consumaAttesa(state, next); // chi era in attesa (Indugio) ha lasciato passare questa casella
+  const next = prendiTurno(state); // chi era in attesa (Indugio) ha lasciato passare questa casella
   state.current = next.id;
   state.now = Math.max(state.now, next.at); // chi ha aspettato agisce all'istante di chi l'ha scavalcato
   next.at = state.now;

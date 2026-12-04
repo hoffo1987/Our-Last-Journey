@@ -81,11 +81,12 @@ test('vista: non dipende dal PRNG di battaglia né dai campi nascosti (stati gem
       if (unit(s, s.current).side !== 'hero') { s = runEnemyTurn(s).state; continue; }
       // Gemello: altro PRNG, debolezze nascoste diverse, ciclo del nemico spostato.
       const t = JSON.parse(JSON.stringify(s));
+      const vedeProssimo = observe(s).notions.includes('prossimoColpo');
       t.rng = [1, 2, 3, 4]; t.seed = 999;
       for (const u of t.units) if (u.side === 'enemy') {
-        u.step += 1;
+        if (!vedeProssimo) u.step += 1; // con F7 custodito il prossimo colpo è nella vista per Nozione
         const hidden = ['physical', 'fire', 'ice', 'lightning', 'light'].filter((el) => !(el in u.revealed));
-        if (!(t.party.fragments.F1 === 'kept' && (u.family === 'sordina' || u.family === 'cristallo'))) { u.weak = u.weak.filter((el) => !hidden.includes(el)); u.absorb = u.absorb.filter((el) => !hidden.includes(el)); }
+        if (t.party.fragments.F1 !== 'kept') { /* F1 custodito: le debolezze di ogni nemico sono nella vista */ u.weak = u.weak.filter((el) => !hidden.includes(el)); u.absorb = u.absorb.filter((el) => !hidden.includes(el)); }
       }
       const v1 = observe(s), v2 = observe(t);
       assert.deepEqual(v2, v1);
@@ -140,24 +141,30 @@ test('politica «ignora Ordito e Infranto»: handicap dichiarati — mai postura
     runBattle({ encounterId: i % 2 ? 'E4' : 'PROVA', party: i % 2 ? bossParty(i % 4 === 1 ? 'zero' : 'typical', true) : {}, seed: 300 + i, policy: recording(POLICIES.greedy(), log) });
   }
   const used = new Set(log.map((d) => d.action.id ?? d.action.type));
-  for (const id of ['l_indugio', 'l_sprone', 'k_cover', 'chiama', 'l_barrier', 'k_brace', 'stance', 'embed']) assert.ok(!used.has(id), `greedy ha usato ${id}`);
+  for (const id of ['l_indugio', 'l_sprone', 'k_cover', 'chiama', 'stance', 'embed']) assert.ok(!used.has(id), `greedy ha usato ${id}`);
   assert.ok(used.has('l_heal') && used.has('k_strike'));
 });
 
 test('politica «ignora Ordito e Infranto»: nessun handicap in più — usa il Controcanto quando è disponibile', () => {
+  // Decisione per decisione (non dipende dalla taratura del boss): se il Controcanto è legale e non
+  // segnato dal Registro, e nessuno è sotto la soglia di cura, la politica lo sceglie.
   let controcanti = 0, ready = 0;
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 40; i++) {
     const log = [];
     const r = runBattle({ encounterId: 'E4', party: bossParty('typical', true), seed: 900 + i, policy: recording(POLICIES.greedy(), log) });
     controcanti += r.metrics.controcanto;
-    ready += log.filter((d) => d.view.legalActions.some((a) => a.type === 'controcanto' && !a.flagged)).length;
+    for (const d of log) {
+      if (!d.view.legalActions.some((a) => a.type === 'controcanto' && !a.flagged)) continue;
+      ready++;
+      const daCurare = d.view.heroes.some((h) => h.alive && h.hp / h.maxHp < 0.35);
+      if (!daCurare) assert.equal(d.action.type, 'controcanto', `Controcanto disponibile e non usato da ${d.view.actorId}`);
+    }
   }
   assert.ok(ready > 0, 'il Controcanto è stato disponibile');
-  assert.ok(controcanti >= 20, `il Controcanto è un attacco: va usato (usato ${controcanti} volte in 20 battaglie)`);
+  assert.ok(controcanti > 0, 'il Controcanto è un attacco: va usato');
   // Senza il patto del falò non esiste: nessun Controcanto.
   assert.equal(runBattle({ encounterId: 'E4', party: bossParty('typical', false), seed: 900, policy: POLICIES.greedy() }).metrics.controcanto, 0);
 });
-
 test('politica «ignora Ordito e Infranto»: nessun handicap in più — le debolezze note contano nel danno', () => {
   let s = createBattle('E4', bossParty('typical', true), 11);
   while (s.current !== 'lyra') s = unit(s, s.current).side === 'hero' ? applyAction(s, getLegalActions(s, s.current).find((a) => a.type === 'ability' && ABILITIES[a.id].element)).state : runEnemyTurn(s).state;

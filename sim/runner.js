@@ -26,7 +26,7 @@ export function runBattle({ encounterId, party, seed, policy, collectEvents = fa
       ctx.preview = (a) => observePreview(s, a);
       const action = policy.decide(view, ctx);
       res = applyAction(state, action);
-      if (action.type !== 'stance' && action.type !== 'embed') m.heroTurns++;
+      if (action.type !== 'stance' && action.type !== 'embed' && action.type !== 'decisione') m.heroTurns++;
     } else {
       res = runEnemyTurn(state);
       m.enemyTurns++;

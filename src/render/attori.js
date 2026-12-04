@@ -4,6 +4,7 @@
 
 import * as THREE from 'three';
 import { creaQuadro, creaTexture } from './geometria.js';
+import { LAMPO_SPRITE_LIEVE, rampa } from './lampi.js';
 import { TENUTE, direzioneDi, fotogramma, risolviConSinonimi } from './anim.js';
 
 const VELOCITA_PASSO = 3.4; // metri al secondo
@@ -75,7 +76,7 @@ export function creaAttori({ figure, aria, macchia, allaRimozione = null }) {
       animNome: '', animDef: null, animRichiesta: '', animT: 0, specchio: false, fineAnim: null, animConclusa: false, tenuta: false,
       versoX: 0, versoZ: 0, velocita: 0, fineCammino: null,
       vy: 0, vx: 0, vz: 0, inCaduta: false, fineCaduta: null,
-      lampo: 0, sagoma: 0, sagomaBersaglio: 0, dissolvenza: 0, opacita: 1, fineDissolvenza: null,
+      lampo: 0, lampoLieve: false, sagoma: 0, sagomaBersaglio: 0, dissolvenza: 0, opacita: 1, fineDissolvenza: null,
       api: null,
     };
     imposta(a, 'idle');
@@ -143,6 +144,8 @@ export function creaAttori({ figure, aria, macchia, allaRimozione = null }) {
       position(out = [0, 0, 0]) { out[0] = a.x; out[1] = a.y; out[2] = a.z; return out; },
       get facing() { return a.dir; },
       get anim() { return a.animNome; },
+      /** Il nome con cui l'animazione in corso è stata chiesta (prima dei sinonimi): «hurt», «idle»… */
+      get richiesta() { return a.animRichiesta; },
       /** Altezza in metri della figura (per mirare effetti e primi piani). */
       get altezza() { return (a.atlante.anchor[1] + 1) / a.atlante.pxPerMetro; },
       /** Cade da (x, y, z) fino al tavolato in (ax, az): la promessa si risolve all'impatto. */
@@ -156,7 +159,16 @@ export function creaAttori({ figure, aria, macchia, allaRimozione = null }) {
         return new Promise((ok) => { a.fineCaduta = ok; });
       },
       /** Sbianca lo sprite per un istante (colpo ricevuto). `forza` in [0, 1]. */
-      flash(forza = 1) { a.lampo = Math.max(a.lampo, forza); },
+      /**
+       * Con `lieve` (impostazione «Meno lampi») la luce sale e cala a rampa fino a un picco basso: niente bianco.
+       * Chi chiama passa prima dal limitatore condiviso (creaLampiDiSprite in lampi.js): vedi effetto() in index.js.
+       */
+      flash(forza = 1, lieve = false) {
+        if (lieve) { a.lampoLieve = true; return; }
+        a.lampo = Math.max(a.lampo, forza);
+      },
+      /** Vero mentre la figura sta sbiancando (o salendo nella rampa lieve). */
+      get lampeggia() { return a.lampo > 0 || a.lampoLieve; },
       /** Sagoma nera (eroe cancellato dall'Eclissi) o ritorno alla figura. */
       silhouette(on) { a.sagomaBersaglio = on ? 1 : 0; },
       /** Dissolve la figura in `ms` e poi la nasconde (nemico sconfitto). La promessa si risolve a figura sparita. */
@@ -230,7 +242,12 @@ export function creaAttori({ figure, aria, macchia, allaRimozione = null }) {
         chiudi(a, 'fineAnim');
       }
       // Lampo del colpo, sagoma dell'Eclissi, dissolvenza.
-      if (a.lampo > 0) a.lampo = Math.max(0, a.lampo - dt * 7);
+      if (a.lampoLieve) {
+        a.lampo = rampa(a.lampo, LAMPO_SPRITE_LIEVE.picco, LAMPO_SPRITE_LIEVE.salitaAlSecondo, dt);
+        if (a.lampo >= LAMPO_SPRITE_LIEVE.picco) a.lampoLieve = false;
+      } else if (a.lampo > 0) {
+        a.lampo = a.lampo <= LAMPO_SPRITE_LIEVE.picco ? rampa(a.lampo, 0, LAMPO_SPRITE_LIEVE.caloAlSecondo, dt) : Math.max(0, a.lampo - dt * 7);
+      }
       if (a.sagoma !== a.sagomaBersaglio) a.sagoma += Math.sign(a.sagomaBersaglio - a.sagoma) * Math.min(Math.abs(a.sagomaBersaglio - a.sagoma), dt * 1.6);
       a.materiale.emissiveIntensity = (LUCE_PROPRIA + a.lampo * 2.6) * (1 - a.sagoma);
       a.materiale.color.setScalar(1 - a.sagoma * 0.97);

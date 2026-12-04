@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { direzioneDi, durata, fotogramma, risolviAnim, risolviConSinonimi } from '../src/render/anim.js';
 import { altezzaVisibile, dolce, interpola, pixelPerTexel, posaDa, posizioneCamera } from '../src/render/inquadratura.js';
 import { LATO_LUT, RICETTE, grada, mescolaTabelle, testoCube } from '../src/render/lut.js';
-import { creaBilancio, creaCaso, creaLimitatore, ondaScossa, rampa, variazioniBruscheAlSecondo } from '../src/render/lampi.js';
+import { LAMPO_SPRITE_LIEVE, creaBilancio, creaCaso, creaLampiDiSprite, creaLimitatore, ondaScossa, rampa, variazioniBruscheAlSecondo } from '../src/render/lampi.js';
 import { creaRenderMuto } from '../src/render/muto.js';
 
 const atlante = (nome) => JSON.parse(readFileSync(new URL(`../assets/sprites/${nome}.json`, import.meta.url), 'utf8'));
@@ -243,4 +243,40 @@ test('renderer muto: stessa interfaccia, promesse che si risolvono', async () =>
   a.remove();
   assert.equal(r.actor('kaelen'), null);
   assert.equal(r.stato().muto, true);
+});
+
+test('P5, lampi delle figure: un limitatore solo per tutti i bersagli; i colpi insieme sono un lampo; al più 2 al secondo', () => {
+  // Scenario H della verifica: quattro nemici colpiti insieme, 6 volte al secondo per 2,5 s.
+  const lampi = creaLampiDiSprite();
+  const partiti = [];
+  let fusi = 0, negati = 0;
+  for (let k = 0; k < 15; k++) {
+    const t = 100 + (k * 1000) / 6;
+    for (let bersaglio = 0; bersaglio < 4; bersaglio++) {
+      const e = lampi.chiedi(t);
+      if (e === 1) partiti.push(t); else if (e === 2) fusi++; else negati++;
+    }
+  }
+  // In nessuna finestra di un secondo partono più di due lampi, chiunque sia il bersaglio.
+  for (const a of partiti) assert.ok(partiti.filter((b) => b >= a && b < a + 1000).length <= 2, `finestra da ${a}`);
+  assert.ok(partiti.length >= 4 && partiti.length <= 6, `${partiti.length} lampi in 2,5 s`);
+  assert.equal(fusi, partiti.length * 3, 'gli altri tre bersagli dello stesso colpo si fondono nel lampo partito');
+  assert.equal(negati, (15 - partiti.length) * 4);
+  // La fusione vale entro 100 ms dall'inizio del lampo, non oltre.
+  const l = creaLampiDiSprite({ max: 3, finestraMs: 1000, fusioneMs: 100 });
+  assert.deepEqual([0, 60, 100, 101, 150, 202, 303, 400, 1000].map((t) => l.chiedi(t)), [1, 2, 2, 1, 2, 1, 0, 0, 1]);
+  l.azzera();
+  assert.equal(l.chiedi(1001), 1);
+  // «Meno lampi»: la luce della figura è una rampa che resta sotto 0,10 di luminanza (emissiva = lampo × 2,6).
+  assert.ok(LAMPO_SPRITE_LIEVE.picco * 2.6 < 0.1);
+  let v = 0, passi = 0;
+  while (v < LAMPO_SPRITE_LIEVE.picco) { const prima = v; v = rampa(v, LAMPO_SPRITE_LIEVE.picco, LAMPO_SPRITE_LIEVE.salitaAlSecondo, 1 / 60); assert.ok((v - prima) * 2.6 < 0.01); passi++; }
+  assert.ok(passi >= 10, 'la salita dura almeno un sesto di secondo');
+});
+
+test('P5, lampi delle figure: il renderer passa dal limitatore condiviso e non ricomincia la posa del colpo (statico)', () => {
+  const indice = readFileSync(new URL('../src/render/index.js', import.meta.url), 'utf8');
+  assert.equal((indice.match(/\.flash\(/g) ?? []).length, 1, 'un solo punto del renderer sbianca le figure');
+  assert.match(indice, /lampiSprite\.chiedi\(tempo \* 1000\)[\s\S]{0,160}a\.flash\(1, !!ctx\.settings\.reduceFlash\)/);
+  assert.match(indice, /if \(a\.richiesta !== 'hurt'\) a\.play\('hurt'\)/);
 });

@@ -62,7 +62,7 @@ export function notionActive(state, notion) {
 export function anchorCount(state) {
   let n = 0;
   for (const f of FRAGMENT_IDS) if (state.party.fragments[f] === 'kept') n++;
-  return n;
+  return Math.min(n, RULES.ancoreMax);
 }
 
 export function makeHero(heroId, party) {
@@ -77,6 +77,7 @@ export function makeHero(heroId, party) {
     heat: 0, overheated: false, sustained: false,
     gauge: Math.max(0, Math.min(RULES.cadenza.max, saved.gauge ?? 0)),
     covered: false, clarity: 0, erased: false,
+    vampataUsata: false, // una Vampata per eroe per scontro (il boss è uno scontro solo)
   };
 }
 
@@ -89,9 +90,9 @@ export function makeEnemy(state, defId) {
     at: 0, seq: 0, alive: true, present: true,
     shield: ph.shield, maxShield: ph.shield,
     weak: [...(ph.weak ?? [])], resist: [...(ph.resist ?? [])], absorb: [...(ph.absorb ?? [])],
-    infranto: false, charging: null, step: 0, revealed: {}, phase: 0,
-    attesa: 0, lucchetto: false, // Indugio: caselle ancora da lasciar passare; lucchetto finché non agisce
-    rage: 1, notes: 0, guard: def.guard ?? 1, hpFloor: !!def.hpFloorUntilExhaust, resisteIndugio: def.resisteIndugio ?? 0,
+    infranto: false, giaInfranto: false, charging: null, step: 0, revealed: {}, phase: 0,
+    dopo: [], lucchetto: false, // Indugio: chi, alla pari d'istante, deve agire prima; lucchetto finché non agisce
+    rage: 1, notes: 0, guard: def.guard ?? 1, resisteIndugio: def.resisteIndugio ?? 0,
   };
 }
 
@@ -119,9 +120,15 @@ export function initialState(encounterId, partyState, seed) {
     now: 0, seq: 0, turnCount: 0, current: null, enemyCount: 0,
     units: [], wave: -1,
     party: { fragments: party.fragments, flags: party.flags, items: party.items },
-    registro: {}, eclipse: { stage: 0, counter: 0, sinceErase: 0 }, controcantoUses: 0,
+    registro: {}, eclipse: { stage: 0, counter: 0, sinceErase: 0 }, ottavaBuia: false, controcantoUses: 0,
     lastHeroActor: null,
-    turnFlags: { stance: false, vampata: false },
+    turnFlags: { stance: false },
+    // F1 dentro E1 (voce 1b-04). caduta: il Frammento caduto in questo scontro e chi l'ha fatto cadere;
+    // decisione: lo scontro aspetta «Incastona» o «Custodisci» da heroId (rank: il rango dell'azione sospesa).
+    caduta: null, decisione: null,
+    // Punti di ripresa (voce 1b-18): { scontro, corrente }, scritti da index.js. Ogni punto porta lo stato
+    // serializzato in una stringa JSON, così clonare lo stato a ogni azione non lo ricopia.
+    ripresa: null,
     heroHpFloor: 0, over: null, overReason: null, openingEvents: [],
   };
   for (const h of HERO_IDS) state.units.push(makeHero(h, party));

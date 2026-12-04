@@ -6,6 +6,9 @@
 //     secondo ce ne sarebbero troppe, la variazione non parte (restano le particelle);
 //   - creaLimitatore: tetto a eventi per secondo (gli effetti a raffica si diradano);
 //   - ondaScossa: la scossa della telecamera come un solo andare e tornare;
+//   - creaLampiDiSprite: UN limitatore per i lampi di tutte le figure (lo sbiancarsi di chi prende
+//     un colpo): più figure colpite insieme fanno un lampo solo, e in un secondo ne partono al più
+//     `max`, chiunque sia il bersaglio (gli aloni di figure vicine si fondono in una zona ampia);
 //   - rampa: con «Meno lampi» i cambi di luminosità della regia diventano rampe.
 // La misura vera, pixel per pixel, è in tools/lampi/analisi.mjs.
 
@@ -109,6 +112,34 @@ export function creaLimitatore({ max = 3, finestraMs = 1000 } = {}) {
       return true;
     },
     azzera() { tempi.fill(-Infinity); i = 0; },
+  };
+}
+
+/** Con «Meno lampi» la figura colpita non sbianca: la sua luce sale e cala a rampa e resta sotto 0,10 di luminanza. */
+export const LAMPO_SPRITE_LIEVE = Object.freeze({ picco: 0.025, salitaAlSecondo: 0.125, caloAlSecondo: 0.0625 });
+
+/**
+ * Limitatore condiviso dei lampi delle figure. `chiedi(tMs)` risponde:
+ *   1  parte un lampo nuovo (ne sono partiti meno di `max` nell'ultima `finestraMs`);
+ *   2  la richiesta cade entro `fusioneMs` dall'inizio dell'ultimo lampo concesso: è lo stesso lampo
+ *      (un colpo ad area), e può accendere solo le figure che non stanno già sbiancando;
+ *   0  negato: la figura non sbianca (restano la posa del colpo e le particelle).
+ * I tempi devono essere non decrescenti. Vale per tutte le figure insieme, non per bersaglio.
+ * Il tetto è 2 al secondo, come per la luce del colpo in fx.js (stessi pixel): con 3 lo scenario I
+ * di e2e/p5.mjs (quattro nemici, 5 colpi al secondo, posa del colpo compresa) misura 25,76 % di
+ * copertura, sopra il limite del 25 %.
+ */
+export function creaLampiDiSprite({ max = 2, finestraMs = 1000, fusioneMs = 100 } = {}) {
+  const limite = creaLimitatore({ max, finestraMs });
+  let inizio = -Infinity;
+  return {
+    chiedi(tMs) {
+      if (tMs - inizio <= fusioneMs) return 2;
+      if (!limite.consenti(tMs)) return 0;
+      inizio = tMs;
+      return 1;
+    },
+    azzera() { limite.azzera(); inizio = -Infinity; },
   };
 }
 

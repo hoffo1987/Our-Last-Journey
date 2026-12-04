@@ -7,10 +7,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ENCOUNTERS } from '../src/data/combat/encounters.js';
 import { ENEMIES } from '../src/data/combat/enemies.js';
-import { ABILITIES } from '../src/data/combat/abilities.js';
+import { ABILITIES, ITEMS, DEFAULT_ITEMS, TONICI_DI_BRENN } from '../src/data/combat/abilities.js';
 import { HERO_IDS } from '../src/data/combat/heroes.js';
 import { FRAGMENT_IDS } from '../src/data/combat/fragments.js';
-import { createBattle } from '../src/combat/index.js';
+import {
+  createBattle, applyAction, runEnemyTurn, observe, getLegalActions, isOver, exportParty, recoverAfterFight, restAtBrace, riceviTonici, normalizeParty,
+} from '../src/combat/index.js';
+import { makeRng } from '../src/combat/rng.js';
 import { runChain } from '../sim/runner.js';
 import { CHAIN_FRAGMENT_PLAN } from '../sim/scenarios.js';
 import { POLICIES } from '../sim/policies.js';
@@ -100,4 +103,54 @@ test('1b-02: ogni incontro mette in campo i tre eroi entro la fine', () => {
   for (const id of Object.keys(ENCOUNTERS)) {
     assert.deepEqual([...new Set(ENCOUNTERS[id].waves.flatMap((w) => w.heroes))].sort(), [...HERO_IDS].sort(), id);
   }
+});
+
+// ---------------------------------------------------------------- Voce 1b-17: due Tonici in tutto
+test('1b-17: il solo oggetto è il Tonico; la partita parte senza oggetti e Brenn ne dà due dopo E1', () => {
+  assert.deepEqual(Object.keys(ITEMS), ['tonic']);
+  assert.deepEqual(DEFAULT_ITEMS, { tonic: 0 });
+  assert.equal(TONICI_DI_BRENN, 2);
+  assert.deepEqual(normalizeParty({}).items, { tonic: 0 });
+  assert.deepEqual(riceviTonici({}).items, { tonic: 2 });
+  // In E1 nessun oggetto: nessuna azione di tipo oggetto è mai lecita, in nessuno dei due tempi.
+  const policy = POLICIES.random();
+  for (let i = 0; i < 40; i++) {
+    let s = createBattle('E1', {}, 100 + i);
+    const ctx = { rng: makeRng(i), memory: {}, preview: null };
+    for (let k = 0; k < 300 && !isOver(s); k++) {
+      if (s.units.find((u) => u.id === s.current).side !== 'hero') { s = runEnemyTurn(s).state; continue; }
+      assert.ok(!getLegalActions(s, s.current).some((a) => a.type === 'item'), 'oggetto lecito in E1');
+      s = applyAction(s, policy.decide(observe(s), ctx)).state;
+    }
+  }
+});
+
+test('1b-17: né il recupero fra gli scontri né la Brace ricaricano i Tonici', () => {
+  for (const n of [0, 1, 2]) {
+    const p = { items: { tonic: n }, heroes: { kaelen: { hp: 10, gauge: 0 } } };
+    assert.equal(recoverAfterFight(p).items.tonic, n);
+    assert.equal(restAtBrace(p, { pact: true, vigil: 'nove' }).items.tonic, n);
+    assert.equal(restAtBrace(recoverAfterFight(p), { pact: false }).items.tonic, n);
+  }
+  // Un Tonico usato in battaglia esce dalle scorte che la battaglia restituisce.
+  let s = createBattle('E2', { items: { tonic: 2 } }, 3);
+  s = applyAction(s, getLegalActions(s, s.current).find((a) => a.type === 'item')).state;
+  assert.equal(exportParty(s).items.tonic, 1);
+  assert.equal(restAtBrace(recoverAfterFight(exportParty(s))).items.tonic, 1);
+});
+
+test('1b-17: in una catena E1→E4 i Tonici usati non superano mai 2 (300 catene, tre politiche)', () => {
+  let usati = 0, catene = 0, conDue = 0;
+  for (const [nome, mk] of [['esperta', () => POLICIES.expert()], ['imperfetta', () => POLICIES.imperfect()], ['ignora Ordito e Infranto', () => POLICIES.greedy()], ['casuale', () => POLICIES.random()]]) {
+    for (let i = 0; i < 75; i++) {
+      const res = runChain({ seed: 9000 + i, policy: mk(), fragmentPlan: CHAIN_FRAGMENT_PLAN });
+      const tot = res.reduce((t, r) => t + r.metrics.tonici, 0);
+      assert.ok(tot <= TONICI_DI_BRENN, `${nome}, seme ${9000 + i}: ${tot} Tonici usati in una catena`);
+      assert.equal(res[0].metrics.tonici, 0, 'in E1 nessun oggetto');
+      usati += tot; catene++;
+      if (tot === TONICI_DI_BRENN) conDue++;
+    }
+  }
+  assert.equal(catene, 300);
+  assert.ok(usati > 0 && conDue > 0, `Tonici usati: ${usati}; catene che li finiscono: ${conDue}`);
 });

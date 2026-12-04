@@ -60,6 +60,12 @@ const SCENARI = [
       { t: 1.0, fx: 'sfiato', opts: { su: 'nove' } }, { t: 1.2, fx: 'infranto', opts: { su: 'e4' } }, { t: 1.5, fx: 'cadenza', opts: {} }, { t: 1.9, fx: 'eclissi:3' },
     ],
     poi: [{ fx: 'eclissi:0' }] },
+  // H e I (verifica del Gate 2): colpi a raffica su PIÙ bersagli vicini. Lo sbiancarsi delle figure passa da un
+  // limitatore solo (creaLampiDiSprite in src/render/lampi.js), e chi è già nella posa del colpo non la ricomincia.
+  { nome: 'H: colpo su quattro nemici insieme, 6 volte al secondo per 2,5 s', secondi: 3.5,
+    eventi: Array.from({ length: 15 }, (_, k) => ['e1', 'e2', 'e3', 'e4'].map((su) => ({ t: 0.1 + k / 6, fx: 'colpo', opts: { su } }))).flat() },
+  { nome: 'I: danno dal motore su quattro nemici insieme, 5 volte al secondo per 2,5 s', secondi: 3.5,
+    eventi: Array.from({ length: 13 }, (_, k) => ['e1', 'e2', 'e3', 'e4'].map((targetId) => ({ t: 0.1 + k / 5, ev: 'damage', carico: { targetId, element: 'physical', crit: false, amount: 20 } }))).flat() },
 ];
 
 const server = await startServer(0);

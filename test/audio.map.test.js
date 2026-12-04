@@ -45,6 +45,22 @@ test('nessuna voce per eventi che il motore non emette più (Saldo, Incrinato, b
   }
 });
 
+test('voce 1b-21: gli eventi nuovi del motore per l’Atto I hanno una sorte dichiarata; quelli tolti non hanno voce', () => {
+  // Nuovi: caduta e decisione su F1, ripresa, tentativo perso, lucchetto dell'Indugio.
+  for (const nome of ['FRAGMENT_FOUND', 'FRAGMENT_DECISION', 'RETRY_POINT', 'ATTEMPT_LOST', 'INDUGIO_LUCCHETTO', 'VAMPATA', 'FRAGMENT_EMBEDDED']) {
+    assert.equal(typeof EV[nome], 'string', nome);
+    assert.ok((EV[nome] in COMBAT_MAP) !== SILENT_EVENTS.includes(EV[nome]), nome);
+  }
+  // F1 si stacca dalla campana: un rintocco, più piano dell'Infranto che lo precede.
+  const r = soundsFor(EV.FRAGMENT_FOUND, { fragment: 'F1', heroId: 'kaelen', unitId: 'e7' });
+  assert.deepEqual(r.sfx.map((s) => s.id), ['campana-ponte']);
+  assert.ok(r.sfx[0].gain < 1 && r.sfx[0].delayMs > 0);
+  for (const nome of ['FRAGMENT_DECISION', 'RETRY_POINT', 'ATTEMPT_LOST', 'INDUGIO_LUCCHETTO', 'VAMPATA']) assert.equal(soundsFor(EV[nome], {}), null, `${nome} è silenzioso per scelta`);
+  // Tolti dalla voce 1b-05: la Vampata non ha più prezzo di Registro o di Eclissi.
+  for (const nome of ['REGISTRO_BURN', 'ECLIPSE_FED']) assert.equal(EV[nome], undefined, nome);
+  for (const tipo of ['registro_burn', 'eclipse_fed']) { assert.ok(!(tipo in COMBAT_MAP), tipo); assert.equal(soundsFor(tipo, {}), null); }
+});
+
 test('le meccaniche-firma hanno ciascuna il suo suono', () => {
   const atteso = {
     [EV.INFRANTO]: 'infranto', [EV.RESONANCE_REDUCED]: 'risonanza-incrinata', [EV.COUNTER]: 'contrattacco',

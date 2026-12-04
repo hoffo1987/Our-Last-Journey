@@ -10,14 +10,20 @@ import { ABILITIES, ITEMS } from '../../src/data/combat/abilities.js';
 import { RULES } from '../../src/data/combat/rules.js';
 import { FRAGMENT_IDS } from '../../src/data/combat/fragments.js';
 import { ENCOUNTERS } from '../../src/data/combat/encounters.js';
+import { ENEMIES } from '../../src/data/combat/enemies.js';
 
 // Incontro di PROVA, solo per i test (non è nei dati del gioco): i tre eroi contro tre Sordine,
 // senza regole d'incontro. Serve ai test di meccanica che vogliono un nemico semplice e il party
 // intero dal primo turno; i quattro incontri veri sono E1–E4 (test/encounters.test.js non lo vede:
 // ogni file di test gira in un processo suo).
+ENEMIES.sordina_prova = {
+  id: 'sordina_prova', name: 'Sordina', family: 'sordina', maxHp: 150, atk: 34, def: 10, speed: 9,
+  shield: 3, guard: 0.4, weak: ['ice', 'fire'],
+  pattern: [{ use: 's_hit' }, { use: 's_hit' }, { charge: 's_toll' }],
+};
 ENCOUNTERS.PROVA = {
   id: 'PROVA', name: 'Tre Sordine (fixture dei test)', kind: 'normal', fragmentsObtainable: ['F1', 'F2', 'F3'],
-  waves: [{ heroes: ['kaelen', 'lyra', 'nove'], enemies: ['sordina', 'sordina', 'sordina'] }],
+  waves: [{ heroes: ['kaelen', 'lyra', 'nove'], enemies: ['sordina_prova', 'sordina_prova', 'sordina_prova'] }],
 };
 
 export const KEPT = Object.fromEntries(FRAGMENT_IDS.map((f) => [f, 'kept']));
@@ -39,7 +45,7 @@ const rankOf = (a) => (a.type === 'controcanto' ? RULES.controcanto.rank
   : a.type === 'item' ? ITEMS[a.id].rank : a.type === 'ability' ? ABILITIES[a.id].rank : 'standard') ?? 'standard';
 // Eventi dopo i quali una previsione fatta PRIMA non è più tenuta a valere: sono proprio
 // le manipolazioni che l'anteprima dell'azione mostra, oppure uscite ed entrate di scena.
-const DISTURB = new Set(['indugio', 'sprone', 'infranto', 'ko', 'revive', 'wave_start', 'fragment_embedded']);
+const DISTURB = new Set(['indugio', 'sprone', 'infranto', 'ko', 'wave_start', 'fragment_embedded']);
 
 /** true se `a` è un prefisso di `b` o viceversa (liste di id). */
 function agree(a, b) {
@@ -65,6 +71,7 @@ export function playChecked({ encounterId, party, seed, policy, slots = 12, coll
   const count = (events) => { for (const e of events) out.counts[e.type] = (out.counts[e.type] ?? 0) + 1; };
   count(state.openingEvents);
   let pending = null; // previsione in corso di verifica: { list, idx }
+  let sospesa = null; // anteprima dell'azione che ha aperto una decisione su un Frammento
   let guard = 0;
   while (!isOver(state)) {
     if (++guard > 6000) throw new Error('battaglia non terminata');
@@ -78,7 +85,8 @@ export function playChecked({ encounterId, party, seed, policy, slots = 12, coll
       ctx.preview = (a) => observePreview(s, a);
       const action = policy.decide(observe(state), ctx);
       free = isFree(action);
-      rank = rankOf(action);
+      // La decisione su un Frammento chiude il turno sospeso, col rango dell'azione che l'aveva aperto.
+      rank = action.type === 'decisione' ? (state.decisione.rank ?? 'standard') : rankOf(action);
       expected = ids(previewOrdito(state, action, { slots }).after);
       res = applyAction(state, action);
     } else {
@@ -92,6 +100,15 @@ export function playChecked({ encounterId, party, seed, policy, slots = 12, coll
     out.steps++;
     if (!free) out.actors.push(actor.id);
     if (isOver(state)) break;
+    // Un Frammento è caduto: lo scontro aspetta la decisione e il turno non è chiuso. L'anteprima
+    // dell'azione mostrava già l'Ordito di DOPO: lo si confronta quando la decisione chiude il turno.
+    if (state.decisione) { sospesa = expected; out.actors.pop(); pending = null; continue; }
+    if (sospesa) {
+      // «il tempo non avanza, l'anteprima non cambia»: l'ordine dopo la decisione è quello annunciato
+      // dall'azione che ha fatto cadere il Frammento.
+      if (!agree(sospesa, expected)) out.mismatches.push({ kind: 'decisione', seed, turn: prev.turnCount, exp: sospesa, actual: expected });
+      sospesa = null;
+    }
 
     const existed = new Set(prev.units.filter((u) => u.present).map((u) => u.id));
     const alive = new Set(state.units.filter((u) => u.alive && u.present).map((u) => u.id));
@@ -131,10 +148,12 @@ export function invariantErrors(state) {
     if (u.side === 'hero') {
       if (!(u.heat >= 0 && u.heat <= RULES.heat.max)) errs.push(`${u.id}.heat fuori intervallo: ${u.heat}`);
       if (!(u.gauge >= 0 && u.gauge <= RULES.cadenza.max)) errs.push(`${u.id}.gauge fuori intervallo: ${u.gauge}`);
-      if (u.barrier && !(u.barrier.amount > 0)) errs.push(`${u.id}.barrier non positiva`);
+      for (const k of ['barrier', 'braced', 'cracked']) if (k in u) errs.push(`${u.id}.${k}: stato tolto dalle voci 1b-12/13`);
     } else {
       if (!Number.isInteger(u.shield) || u.shield < 0 || u.shield > u.maxShield) errs.push(`${u.id}.shield fuori intervallo: ${u.shield}/${u.maxShield}`);
-      if (u.infranto !== (u.shield === 0)) errs.push(`${u.id}: infranto=${u.infranto} con shield=${u.shield}`);
+      if (u.infranto !== (u.maxShield > 0 && u.shield === 0)) errs.push(`${u.id}: infranto=${u.infranto} con shield=${u.shield}`);
+      if (!Array.isArray(u.dopo) || typeof u.lucchetto !== 'boolean') errs.push(`${u.id}: stato dell'Indugio malformato`);
+      if (u.dopo.includes(u.id)) errs.push(`${u.id} aspetta sé stesso`);
       if (!(u.rage >= 1) || !Number.isFinite(u.rage)) errs.push(`${u.id}.rage non valida: ${u.rage}`);
     }
   }

@@ -86,7 +86,7 @@ test('terminazione: una politica che non attacca mai finisce comunque (limite du
   const passive = {
     decide(view) {
       const l = view.legalActions.filter((a) => a.type !== 'embed' && a.type !== 'stance');
-      return l.find((a) => a.id === 'k_brace') ?? l.find((a) => a.id === 'l_heal' && a.target === 'kaelen') ?? l.find((a) => a.id === 'n_vent')
+      return l.find((a) => a.id === 'k_cover') ?? l.find((a) => a.id === 'l_heal' && a.target === 'kaelen') ?? l.find((a) => a.id === 'n_vent')
         ?? l.find((a) => a.type === 'ability' && !ABILITIES[a.id].element) ?? l[0];
     },
   };
@@ -96,14 +96,14 @@ test('terminazione: una politica che non attacca mai finisce comunque (limite du
     assert.ok(r.turns <= RULES.maxTurns);
     assert.ok(['party', 'turn_limit', 'enemies'].includes(r.reason));
   }
-  // Il limite scatta davvero: nessuno può cadere (pavimento di vita per eroi e nemici).
-  const immortal = (st) => { st.heroHpFloor = 1; for (const u of st.units) if (u.side === 'enemy') u.hpFloor = true; };
+  // Il limite scatta davvero: nessuno può cadere (pavimento di vita per gli eroi, vita rimessa ai nemici a ogni passo).
+  const immortal = (st) => { st.heroHpFloor = 1; for (const u of st.units) if (u.side === 'enemy' && u.alive) u.hp = u.maxHp; };
   let s = createBattle('PROVA', {}, 1);
   immortal(s);
   while (!isOver(s)) {
     if (unit(s, s.current).side === 'hero') {
       const l = getLegalActions(s, s.current);
-      s = applyAction(s, l.find((a) => a.id === 'k_brace') ?? l.find((a) => a.id === 'l_heal') ?? l.find((a) => a.id === 'chiama') ?? l[0]).state;
+      s = applyAction(s, l.find((a) => a.id === 'l_heal') ?? l.find((a) => a.id === 'chiama') ?? l[0]).state;
     } else s = runEnemyTurn(s).state;
     immortal(s);
   }

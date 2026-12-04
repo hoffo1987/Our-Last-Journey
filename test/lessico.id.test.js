@@ -48,24 +48,26 @@ const VIETATI = [
   // Voce 1b-02: quattro incontri, via la Sordina Grave.
   [/'E5'|\bE5:/, "'E4' (Malakor)"],
   [/sordina_grave|g_toll/, 'tolti (1b-02)'],
-];
-
-// Identificativi di §1 che restano finché non si esegue la loro voce.
-const RINVIATI = [
   // Voci 1b-12, 1b-13, 1b-17: fuori dal kit.
   [/k_brace|braceMult|selfBrace|\bBRACE\b|\bbraced\b/, 'tolto (1b-12: Saldo non è nel kit)'],
   [/applyCracked|crackedMult|crackedTurns|\bCRACKED\b|\bcracked\b/, 'tolto (1b-12: Incrinato non è nel kit)'],
   [/l_barrier|\bBARRIER\b|\bbarrier\b|absorbedByBarrier/, 'tolto (1b-13: Lyra non ha barriere)'],
   [/rimando/i, 'tolto (1b-13)'],
   [/\bember\b|\bREVIVE\b|'revive'|koAlly/, "tolto (1b-17: niente Scintilla d'Eco)"],
+  // Voci 1b-03, 1b-04: via il Rintocco scriptato e i pavimenti di vita dei nemici del tutorial.
+  [/s_first_toll|scriptedLeaveAt|leaveAtFraction|hpFloorUntilExhaust/, 'tolti (1b-04: entra c_rintocco_finale, nessuna vita imposta)'],
+  // Voce 1b-05: la Vampata non ha prezzo di Registro o di Eclissi, e non è più «una per turno».
+  [/vampataNotes|vampataAdvance|vampataRage|REGISTRO_BURN|ECLIPSE_FED|registro_burn|eclipse_fed|turnFlags\.vampata/, 'tolti (1b-05)'],
   // Voce 1b-06: F2 non aggiunge una casella; l'Ordito ha sempre RULES.orditoSlots caselle.
   [/orditoSlots\s*\(/, 'RULES.orditoSlots (costante)'],
-  [/s_first_toll/, '1b-04 (Rintocco finale annunciato: entra c_rintocco_finale)'],
+];
+
+// Identificativi di §1 che restano finché non si esegue la loro voce.
+const RINVIATI = [
   [/stageAt/, "1b-07 / 1b-08 (via la Penombra; stadi 'ombra' e 'totalita' al posto di 1, 2, 3)"],
   [/flags\.vigil|vigilGauge|\bvigil\b/, '1b-11 (la veglia senza effetto)'],
   [/controcantoUses|gaugeCost/, '1b-11 (Controcanto in una casella, senza costo in Cadenza)'],
   [/lastHeroActor/, '1b-09 (eroe cancellato: criterio deterministico)'],
-  [/vampataNotes|vampataAdvance|vampataRage|REGISTRO_BURN|ECLIPSE_FED/, '1b-05 (Vampata senza prezzo di Registro o di Eclissi)'],
   [/notePower|maxNotes|REGISTRO_NOTE\b/, '1b-16 (Registro a tre righe: via le Note)'],
 ];
 
