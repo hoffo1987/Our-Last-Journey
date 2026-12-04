@@ -22,7 +22,7 @@ const Z_FRONTE = LARGO; // bordo vicino (colonnini e fune)
 /** Le sette campane, da ovest a est. La seconda è quella senza batacchio (beat 0:40). */
 const X_CAMPANE = [-18, -12, -6, 0, 6, 12, 18];
 const Z_CAMPANA = -1.35;
-const Y_ANELLO = 4.45; // altezza dell'anello: la bocca resta a 2,6 m, sopra le teste
+const Y_ANELLO = 4.9; // altezza dell'anello: la bocca resta a 3 m, sopra le teste
 
 const CAMPANILE = {
   x: 0, z: -6.2, larghezza: 4.6, profondita: 5.0, altezza: 17.5,
@@ -93,12 +93,6 @@ function costruisciScatole() {
     s.push(scatola('pietra-chiara', x, 0.63, Z_FRONTE - 0.12, 0.34, 0.08, 0.34));
   }
 
-  // Guglie di quarzo lontane, a est: la Cattedrale che affiora (beat 6:40). Solo sagome.
-  const guglie = [[64, -58, 46, 9], [74, -70, 62, 12], [86, -62, 38, 8], [58, -84, 30, 7], [96, -90, 54, 13], [-70, -95, 26, 10], [-96, -70, 34, 12]];
-  for (const [x, z, h, w] of guglie) {
-    s.push(scatola('quarzo-lontano', x, h / 2 - 20, z, w, h, w));
-    s.push(scatola('quarzo-lontano', x + w * 0.15, h - 20 + h * 0.12, z, w * 0.5, h * 0.24, w * 0.5));
-  }
   return s;
 }
 
@@ -124,6 +118,10 @@ function costruisciFuni() {
   return funi;
 }
 
+/** Guglie di quarzo lontane: la Cattedrale che affiora a est (beat 6:40) e qualche scoglio a ovest. */
+const GUGLIE = [[62, -60, 50, 5.5], [70, -66, 72, 7], [78, -58, 44, 5], [56, -78, 34, 4.5], [92, -88, 60, 8], [104, -60, 38, 6], [-74, -92, 30, 6], [-98, -72, 40, 7], [-40, -120, 24, 5]]
+  .map(([x, z, altezza, raggio]) => Object.freeze({ mat: 'quarzo-lontano', x, z, base: -22, altezza: altezza + 22, raggio }));
+
 const X_LANTERNE = [-21, -15, -9, -3.4, 3.4, 9, 15, 21];
 
 export const PONTE = Object.freeze({
@@ -133,6 +131,8 @@ export const PONTE = Object.freeze({
   lut: 'atto1',
   /** Id nel manifesto dei metadati delle texture (assets/textures/ponte.json). */
   texture: 'ponte-texture',
+  /** Sprite che loadArea prepara per questo luogo (atlanti in assets/sprites/). */
+  sprite: Object.freeze(['kaelen', 'lyra', 'nove', 'campanaro', 'sordina', 'sordina_prima', 'sordina_grave']),
 
   /** Zona dove gli attori possono camminare (rettangolo sul tavolato e sulle teste di pietra). */
   camminabile: { x: [-27, 27], z: [-1.9, 1.7] },
@@ -151,19 +151,20 @@ export const PONTE = Object.freeze({
   ],
   scatole: costruisciScatole(),
   funi: costruisciFuni(),
+  guglie: GUGLIE,
 
   /** Colori dei materiali, dalla palette master (tools/assets/sprites/solaris_49.hex). */
   materiali: {
-    'legno-scuro': { colore: 0x4f3022 },
+    'legno-scuro': { colore: 0x8c7468, tex: 'assi' },
     'legno-ombra': { colore: 0x2b1a14 },
-    pietra: { colore: 0x566580 },
-    'pietra-chiara': { colore: 0x7a8aa3 },
-    'pietra-scura': { colore: 0x262f40 },
+    pietra: { colore: 0xc4c8d6, tex: 'pietra' },
+    'pietra-chiara': { colore: 0xffffff, tex: 'pietra' },
+    'pietra-scura': { colore: 0x5d5f72, tex: 'pietra' },
     rame: { colore: 0x145a5c },
     ottone: { colore: 0xb98e2e },
     fune: { colore: 0x2b1a14 },
     ombra: { colore: 0x0a0a10, senzaLuce: true },
-    'quarzo-lontano': { colore: 0x4d2d66, senzaLuce: true, nebbia: true },
+    'quarzo-lontano': { colore: 0x8a5fb0, sfaccettato: true },
   },
 
   /** Le sette campane: figure piatte appese all'anello, che dondolano piano. */
@@ -172,7 +173,7 @@ export const PONTE = Object.freeze({
   })),
   /** Lampioni lungo il parapetto lontano: figura, vetri accesi e una luce puntiforme calda. */
   lanterne: X_LANTERNE.map((x, i) => Object.freeze({ id: `lanterna-${i + 1}`, x, z: Z_FONDO + 0.45, yLuce: 2.62 })),
-  luceLanterna: { colore: 0xffb45e, intensita: 16, distanza: 11, decadimento: 1.6 },
+  luceLanterna: { colore: 0xffb45e, intensita: 8, distanza: 10, decadimento: 1.5 },
 
   campanile: Object.freeze({
     ...CAMPANILE,
@@ -222,9 +223,9 @@ export const PONTE = Object.freeze({
    * distanza lunga danno la prospettiva schiacciata del diorama.
    */
   camere: Object.freeze({
-    titolo: Object.freeze({ bersaglio: [-3.5, 4.4, 0], distanza: 50, inclinazione: 6.5, imbardata: -17, fov: 22, deriva: { imbardata: 9, x: 5, periodo: 96 }, apertura: 0.5 }),
+    titolo: Object.freeze({ bersaglio: [8, 5, 0], distanza: 50, inclinazione: -2, imbardata: -12, fov: 22, deriva: { imbardata: 6, x: 2.5, periodo: 96 }, apertura: 0.7, fascia: 14 }),
     esplorazione: Object.freeze({ bersaglio: [0, 1.25, 0], distanza: 23, inclinazione: 24, imbardata: 0, fov: 20, segue: true, apertura: 1 }),
-    battaglia: Object.freeze({ bersaglio: [0, 1.15, 0], distanza: 22, inclinazione: 19, imbardata: -5, fov: 20, apertura: 1 }),
+    battaglia: Object.freeze({ bersaglio: [0, 1.6, 0], distanza: 25.5, inclinazione: 19, imbardata: -5, fov: 20, apertura: 1 }),
     'primo-piano': Object.freeze({ bersaglio: [0, 1.0, 0], distanza: 11, inclinazione: 12, imbardata: 6, fov: 20, apertura: 1.6 }),
   }),
 
@@ -236,7 +237,7 @@ export const PONTE = Object.freeze({
     nebbia: { colore: 0x6b4a86, vicino: 60, lontano: 260 },
   }),
   luci: Object.freeze({
-    cielo: { alto: 0x7a9be0, basso: 0x5a3c12, intensita: 1.75 },
+    cielo: { alto: 0xa5b3c7, basso: 0x7d4f37, intensita: 1.9 },
     sole: { colore: 0xffb98a, intensita: 1.5 },
   }),
 });

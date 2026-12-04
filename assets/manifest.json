@@ -412,6 +412,36 @@
       "sha256": "9f395a02ba8b0268791191cb35efd318344e44672d38bfc4246e56388e3028dc"
     },
     {
+      "id": "lut-atto2",
+      "type": "text",
+      "url": "assets/textures/lut/atto2.cube",
+      "group": "atto2",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/render.json#lut-atti",
+      "bytes": 118103,
+      "sha256": "2fadce615fd731bdc1a42dc2ccd51e1d82d624409422652a6e2cde9a8af85fe9"
+    },
+    {
+      "id": "lut-atto3",
+      "type": "text",
+      "url": "assets/textures/lut/atto3.cube",
+      "group": "atto3",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/render.json#lut-atti",
+      "bytes": 118103,
+      "sha256": "2b0c1a7659bebd4f1f6e32064e74f03f89f2b07514724190c78195e45f472128"
+    },
+    {
+      "id": "lut-atto1",
+      "type": "text",
+      "url": "assets/textures/lut/atto1.cube",
+      "group": "avvio",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/render.json#lut-atti",
+      "bytes": 118103,
+      "sha256": "0541642e2efbea9e8300034f42be607f47efbbd9533d67080626ad6c2c879d17"
+    },
+    {
       "id": "musica-titolo",
       "type": "audio",
       "url": "assets/audio/musica/titolo.ogg",

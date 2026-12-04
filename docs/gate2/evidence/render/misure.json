@@ -1,0 +1,823 @@
+{
+ "ambiente": {
+  "avvisiDelDriverIgnorati": 4,
+  "motivo": "GPU stall due to ReadPixels: Chromium headless copia il canvas WebGL al compositore software; non dipende dal gioco",
+  "node": "v22.23.5",
+  "quando": "2026-12-04T05:41:14.465Z"
+ },
+ "prove": [
+  {
+   "nome": "il renderer è installato e ha caricato il ponte",
+   "ok": true,
+   "dettaglio": "LUT atto1"
+  },
+  {
+   "nome": "il canvas non è vuoto",
+   "ok": true,
+   "dettaglio": "438 colori distinti, luminanza media 0.079"
+  },
+  {
+   "nome": "il DOM del titolo è intatto sopra il diorama",
+   "ok": true,
+   "dettaglio": "4 pulsanti"
+  },
+  {
+   "nome": "sul titolo la telecamera deriva piano",
+   "ok": true,
+   "dettaglio": "0.39°/s di imbardata"
+  },
+  {
+   "nome": "walkTo porta l’attore a destinazione e risolve la promessa",
+   "ok": true,
+   "dettaglio": "2.8 s simulati, animazione walk_e"
+  },
+  {
+   "nome": "in cammino l’attore usa il passo nella direzione giusta",
+   "ok": true,
+   "dettaglio": "walk_e"
+  },
+  {
+   "nome": "play(«attack») finisce e l’attore torna fermo",
+   "ok": true,
+   "dettaglio": "550 ms, poi idle_n"
+  },
+  {
+   "nome": "errori chiari: attore doppio e animazione inesistente",
+   "ok": true,
+   "dettaglio": "Attore già presente: kaelen | L'attore «kaelen» (kaelen) non ha l'animazione «balla»"
+  },
+  {
+   "nome": "l’inquadratura d’esplorazione segue l’attore",
+   "ok": true,
+   "dettaglio": "bersaglio x -10.67, attore x -10.60"
+  },
+  {
+   "nome": "setCamera(«primo-piano:lyra») arriva e stringe",
+   "ok": true,
+   "dettaglio": "600 ms, distanza 11"
+  },
+  {
+   "nome": "un’inquadratura sconosciuta è rifiutata con un errore chiaro",
+   "ok": true,
+   "dettaglio": "Inquadratura sconosciuta: volo-d-uccello"
+  },
+  {
+   "nome": "battle.enter mette eroi e nemici nelle caselle della zona",
+   "ok": true,
+   "dettaglio": "kaelen -3,0,0.1, e2 4.2,0,-1.1"
+  },
+  {
+   "nome": "eroi a ovest rivolti a est, nemici a est rivolti a ovest",
+   "ok": true,
+   "dettaglio": "{\"kaelen\":\"e\",\"e2\":\"w\"}"
+  },
+  {
+   "nome": "l’inquadratura di battaglia è centrata sulla zona",
+   "ok": true,
+   "dettaglio": "bersaglio x 0.4"
+  },
+  {
+   "nome": "NOVE cade dalla cella del campanile e atterra nella sua casella",
+   "ok": true,
+   "dettaglio": "quota massima 12.6 m, 1333 ms"
+  },
+  {
+   "nome": "le ondate riusano le caselle libere: il Campanaro al posto grande, la Sordina nella prima libera",
+   "ok": true,
+   "dettaglio": "e4 5.7,0,0, e1 undefined"
+  },
+  {
+   "nome": "fx «colpo» parte e finisce",
+   "ok": true,
+   "dettaglio": "333 ms, 19 particelle al massimo"
+  },
+  {
+   "nome": "fx «infranto» parte e finisce",
+   "ok": true,
+   "dettaglio": "1100 ms, 55 particelle al massimo"
+  },
+  {
+   "nome": "fx «cadenza» parte e finisce",
+   "ok": true,
+   "dettaglio": "2100 ms, 70 particelle al massimo"
+  },
+  {
+   "nome": "fx «sfiato» parte e finisce",
+   "ok": true,
+   "dettaglio": "1500 ms, 40 particelle al massimo"
+  },
+  {
+   "nome": "fx «eclissi:1» parte e finisce",
+   "ok": true,
+   "dettaglio": "667 ms, 0 particelle al massimo"
+  },
+  {
+   "nome": "fx «eclissi:2» parte e finisce",
+   "ok": true,
+   "dettaglio": "367 ms, 0 particelle al massimo"
+  },
+  {
+   "nome": "fx «eclissi:3» parte e finisce",
+   "ok": true,
+   "dettaglio": "833 ms, 0 particelle al massimo"
+  },
+  {
+   "nome": "fx «eclissi:0» parte e finisce",
+   "ok": true,
+   "dettaglio": "1200 ms, 0 particelle al massimo"
+  },
+  {
+   "nome": "un effetto sconosciuto è rifiutato",
+   "ok": true,
+   "dettaglio": "Effetto sconosciuto: fuochi-d-artificio"
+  },
+  {
+   "nome": "«infranto» fa volare le schegge e accende il lampo",
+   "ok": true,
+   "dettaglio": "55 particelle, lampo 0.40"
+  },
+  {
+   "nome": "«eclissi:3» toglie il colore e lascia le sagome; «eclissi:0» lo restituisce",
+   "ok": true,
+   "dettaglio": "pixel caldi 47 % → 0 % → 46 %; colori distinti 490 → 55 → 491"
+  },
+  {
+   "nome": "P5: in ogni effetto al massimo 3 variazioni brusche di luminanza al secondo (soglia 10 %)",
+   "ok": true,
+   "dettaglio": "colpo 0, infranto 1, cadenza 1, sfiato 0, eclissi:1 0, eclissi:2 0, eclissi:3 0, eclissi:0 0"
+  },
+  {
+   "nome": "«Meno lampi»: nessun lampo a tutto schermo in nessun effetto",
+   "ok": true,
+   "dettaglio": "negati: infranto 1, cadenza 4"
+  },
+  {
+   "nome": "«Meno lampi»: al massimo 3 variazioni brusche al secondo anche con soglia 5 %",
+   "ok": true,
+   "dettaglio": "colpo 0 (salto max 0.1 %), infranto 0 (salto max 3.5 %), cadenza 0 (salto max 0.7 %), sfiato 0 (salto max 1.2 %), eclissi:3 0 (salto max 0.1 %), eclissi:0 0 (salto max 0.1 %)"
+  },
+  {
+   "nome": "«Meno lampi» cambia davvero i pixel: il salto di luminanza di «infranto» si riduce",
+   "ok": true,
+   "dettaglio": "30.6 % → 3.5 %"
+  },
+  {
+   "nome": "«Meno lampi»: gli effetti restano (particelle) e finiscono lo stesso",
+   "ok": true,
+   "dettaglio": "54 particelle"
+  },
+  {
+   "nome": "«Meno movimento»: la telecamera non trema",
+   "ok": true,
+   "dettaglio": "scossa 0.119 m → 0"
+  },
+  {
+   "nome": "nessun oggetto allocato per frame nel codice del renderer: residuo sotto 512 byte/frame (profilo di V8 su 240 frame)",
+   "ok": true,
+   "dettaglio": "238.0 byte/frame in src/render, 27637.3 byte/frame nelle funzioni chiamate (three.js, motore)"
+  },
+  {
+   "nome": "P2: la logica di frame del renderer sta sotto 6 ms al p95 con CPU 4×",
+   "ok": true,
+   "dettaglio": "logica p50 0.10 ms, p95 1.60 ms su 41 frame; composer.render (software) p50 5 ms, p95 9 ms"
+  },
+  {
+   "nome": "rientrando nel titolo il ponte è vuoto e l’inquadratura è quella del titolo",
+   "ok": true,
+   "dettaglio": "distanza 50"
+  },
+  {
+   "nome": "«Meno movimento»: il titolo non deriva",
+   "ok": true,
+   "dettaglio": "spostamento 0"
+  },
+  {
+   "nome": "nessun errore in console né richiesta fallita (P1)",
+   "ok": true,
+   "dettaglio": ""
+  }
+ ],
+ "titolo": {
+  "campione": {
+   "lum": 0.0787299107355791,
+   "sat": 0.5677408696753472,
+   "caldi": 0.3068576388888889,
+   "colori": 438
+  },
+  "deriva": {
+   "imb": 1.6205989516187227,
+   "x": 0.21750696754687304,
+   "perSecondo": 0.38552951514059597
+  }
+ },
+ "esplorazione": {
+  "pos": [
+   -10.6,
+   0,
+   0.3
+  ],
+  "t": 2800,
+  "animInCammino": "walk_e",
+  "dopo": "idle_n",
+  "ta": 550,
+  "doppio": "Attore già presente: kaelen",
+  "sconosciuta": "L'attore «kaelen» (kaelen) non ha l'animazione «balla»",
+  "camera": [
+   -10.67473861292353,
+   1.25,
+   0,
+   23,
+   24,
+   0,
+   20,
+   1
+  ],
+  "bersaglio": -10.6,
+  "ids": [
+   "kaelen",
+   "lyra"
+  ]
+ },
+ "battaglia": {
+  "zona": {
+   "centro": [
+    0.4,
+    0
+   ],
+   "eroi": [
+    [
+     -3,
+     0.1
+    ],
+    [
+     -4.3,
+     -1
+    ],
+    [
+     -4.5,
+     1.2
+    ]
+   ],
+   "nemici": [
+    [
+     2.9,
+     0
+    ],
+    [
+     4.2,
+     -1.1
+    ],
+    [
+     4.4,
+     1.1
+    ],
+    [
+     5.7,
+     0
+    ]
+   ],
+   "grande": [
+    3.9,
+    0
+   ]
+  },
+  "posizioni": {
+   "kaelen": [
+    -3,
+    0,
+    0.1
+   ],
+   "lyra": [
+    -4.3,
+    0,
+    -1
+   ],
+   "e2": [
+    4.2,
+    0,
+    -1.1
+   ],
+   "e3": [
+    4.4,
+    0,
+    1.1
+   ],
+   "nove": [
+    -4.5,
+    0,
+    1.2
+   ],
+   "e4": [
+    5.7,
+    0,
+    0
+   ]
+  },
+  "camera": [
+   0.4,
+   1.6,
+   0,
+   25.5,
+   19,
+   -5,
+   20,
+   1
+  ]
+ },
+ "fx": {
+  "normale": {
+   "colpo": {
+    "id": "colpo",
+    "finito": true,
+    "errore": null,
+    "durataMs": 333,
+    "frame": 10,
+    "max": {
+     "lampo": 0,
+     "scossa": 0.0333368199306773,
+     "particelle": 19,
+     "attivi": 1,
+     "buio": 0,
+     "luce": 0
+    },
+    "sat": 0.5496035630887677,
+    "lampiConcessi": 0,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.05730175923476498,
+    "lumMax": 0.0787299107355791,
+    "saltoMassimo": 0.0163121305785568,
+    "brusche10": 0,
+    "brusche05": 0,
+    "spostamento": 0
+   },
+   "infranto": {
+    "id": "infranto",
+    "finito": true,
+    "errore": null,
+    "durataMs": 1100,
+    "frame": 33,
+    "max": {
+     "lampo": 0.3959447831683908,
+     "scossa": 0.11853091530907486,
+     "particelle": 55,
+     "attivi": 1,
+     "buio": 0,
+     "luce": 53.92951388829653
+    },
+    "sat": 0.5472068888520982,
+    "lampiConcessi": 1,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.057286153795249324,
+    "lumMax": 0.36346411266910716,
+    "saltoMassimo": 0.30617795887385785,
+    "brusche10": 1,
+    "brusche05": 2,
+    "spostamento": 0
+   },
+   "cadenza": {
+    "id": "cadenza",
+    "finito": true,
+    "errore": null,
+    "durataMs": 2100,
+    "frame": 63,
+    "max": {
+     "lampo": 0.4093653765389909,
+     "scossa": 0.10371455089544052,
+     "particelle": 70,
+     "attivi": 1,
+     "buio": 1,
+     "luce": 64.1887893918036
+    },
+    "sat": 0.5068877192165444,
+    "lampiConcessi": 4,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.017583346528920955,
+    "lumMax": 0.3042411823534347,
+    "saltoMassimo": 0.28665783582451376,
+    "brusche10": 1,
+    "brusche05": 3,
+    "spostamento": 0
+   },
+   "sfiato": {
+    "id": "sfiato",
+    "finito": true,
+    "errore": null,
+    "durataMs": 1500,
+    "frame": 45,
+    "max": {
+     "lampo": 0,
+     "scossa": 0,
+     "particelle": 40,
+     "attivi": 1,
+     "buio": 0,
+     "luce": 43.75655352703284
+    },
+    "sat": 0.5384307971875476,
+    "lampiConcessi": 0,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.05928287638048196,
+    "lumMax": 0.0873643179298653,
+    "saltoMassimo": 0.02808144154938335,
+    "brusche10": 0,
+    "brusche05": 0,
+    "spostamento": 0
+   },
+   "eclissi:1": {
+    "id": "eclissi:1",
+    "finito": true,
+    "errore": null,
+    "durataMs": 667,
+    "frame": 20,
+    "max": {
+     "lampo": 0,
+     "scossa": 0,
+     "particelle": 0,
+     "attivi": 1,
+     "buio": 0,
+     "luce": 0.7623430684810174
+    },
+    "sat": 0.34017832513924806,
+    "lampiConcessi": 0,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.050065734675445825,
+    "lumMax": 0.05996547145029375,
+    "saltoMassimo": 0.0008734869942873327,
+    "brusche10": 0,
+    "brusche05": 0,
+    "spostamento": 0
+   },
+   "eclissi:2": {
+    "id": "eclissi:2",
+    "finito": true,
+    "errore": null,
+    "durataMs": 367,
+    "frame": 11,
+    "max": {
+     "lampo": 0,
+     "scossa": 0,
+     "particelle": 0,
+     "attivi": 1,
+     "buio": 0,
+     "luce": 0.2804503420137194
+    },
+    "sat": 0.2724215444158947,
+    "lampiConcessi": 0,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.04438726470612929,
+    "lumMax": 0.050065734675445825,
+    "saltoMassimo": 0.0008997634468503948,
+    "brusche10": 0,
+    "brusche05": 0,
+    "spostamento": 0
+   },
+   "eclissi:3": {
+    "id": "eclissi:3",
+    "finito": true,
+    "errore": null,
+    "durataMs": 833,
+    "frame": 25,
+    "max": {
+     "lampo": 0,
+     "scossa": 0,
+     "particelle": 0,
+     "attivi": 1,
+     "buio": 0,
+     "luce": 0.16180577164595802
+    },
+    "sat": 0.4176667221479847,
+    "lampiConcessi": 0,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.03755959495227756,
+    "lumMax": 0.04438726470612929,
+    "saltoMassimo": 0.0007788507996108196,
+    "brusche10": 0,
+    "brusche05": 0,
+    "spostamento": 0
+   },
+   "eclissi:0": {
+    "id": "eclissi:0",
+    "finito": true,
+    "errore": null,
+    "durataMs": 1200,
+    "frame": 36,
+    "max": {
+     "lampo": 0,
+     "scossa": 0,
+     "particelle": 0,
+     "attivi": 1,
+     "buio": 0,
+     "luce": 0
+    },
+    "sat": 0.5512964229315187,
+    "lampiConcessi": 0,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.037613779409153385,
+    "lumMax": 0.05963206742800472,
+    "saltoMassimo": 0.0009749428674996341,
+    "brusche10": 0,
+    "brusche05": 0,
+    "spostamento": 0
+   }
+  },
+  "menoLampi": {
+   "colpo": {
+    "id": "colpo",
+    "finito": true,
+    "errore": null,
+    "durataMs": 333,
+    "frame": 10,
+    "max": {
+     "lampo": 0,
+     "scossa": 0.0333368199306773,
+     "particelle": 11,
+     "attivi": 1,
+     "buio": 0,
+     "luce": 0
+    },
+    "sat": 0.5512640348408452,
+    "lampiConcessi": 0,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.05943892687001073,
+    "lumMax": 0.06087234385589825,
+    "saltoMassimo": 0.0013163261616463695,
+    "brusche10": 0,
+    "brusche05": 0,
+    "spostamento": 0
+   },
+   "infranto": {
+    "id": "infranto",
+    "finito": true,
+    "errore": null,
+    "durataMs": 1100,
+    "frame": 33,
+    "max": {
+     "lampo": 0,
+     "scossa": 0.11853091530907486,
+     "particelle": 54,
+     "attivi": 1,
+     "buio": 0,
+     "luce": 24.26828124973344
+    },
+    "sat": 0.5497918586349644,
+    "lampiConcessi": 0,
+    "lampiNegati": 1,
+    "attiviAllaFine": 0,
+    "lumMin": 0.0593492321155321,
+    "lumMax": 0.09469747730784546,
+    "saltoMassimo": 0.03534824519231336,
+    "brusche10": 0,
+    "brusche05": 0,
+    "spostamento": 0
+   },
+   "cadenza": {
+    "id": "cadenza",
+    "finito": true,
+    "errore": null,
+    "durataMs": 2133,
+    "frame": 64,
+    "max": {
+     "lampo": 0,
+     "scossa": 0.10371455089544052,
+     "particelle": 72,
+     "attivi": 1,
+     "buio": 1,
+     "luce": 28.88495522631162
+    },
+    "sat": 0.5592297109640251,
+    "lampiConcessi": 0,
+    "lampiNegati": 4,
+    "attiviAllaFine": 0,
+    "lumMin": 0.015177583563175619,
+    "lumMax": 0.06025505766043482,
+    "saltoMassimo": 0.006831714770080877,
+    "brusche10": 0,
+    "brusche05": 0,
+    "spostamento": 0
+   },
+   "sfiato": {
+    "id": "sfiato",
+    "finito": true,
+    "errore": null,
+    "durataMs": 1533,
+    "frame": 46,
+    "max": {
+     "lampo": 0,
+     "scossa": 0,
+     "particelle": 40,
+     "attivi": 1,
+     "buio": 0,
+     "luce": 19.69044908716478
+    },
+    "sat": 0.5456437200503057,
+    "lampiConcessi": 0,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.06058650238442499,
+    "lumMax": 0.07229740504416057,
+    "saltoMassimo": 0.01171090265973558,
+    "brusche10": 0,
+    "brusche05": 0,
+    "spostamento": 0
+   },
+   "eclissi:3": {
+    "id": "eclissi:3",
+    "finito": true,
+    "errore": null,
+    "durataMs": 2233,
+    "frame": 67,
+    "max": {
+     "lampo": 0,
+     "scossa": 0,
+     "particelle": 0,
+     "attivi": 1,
+     "buio": 0,
+     "luce": 0.32632342123648805
+    },
+    "sat": 0.4218205033584013,
+    "lampiConcessi": 0,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.037307553694284235,
+    "lumMax": 0.06103491896351169,
+    "saltoMassimo": 0.0006921533861199147,
+    "brusche10": 0,
+    "brusche05": 0,
+    "spostamento": 0
+   },
+   "eclissi:0": {
+    "id": "eclissi:0",
+    "finito": true,
+    "errore": null,
+    "durataMs": 2233,
+    "frame": 67,
+    "max": {
+     "lampo": 0,
+     "scossa": 0,
+     "particelle": 0,
+     "attivi": 1,
+     "buio": 0,
+     "luce": 0
+    },
+    "sat": 0.5527694044823709,
+    "lampiConcessi": 0,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.03736109141781186,
+    "lumMax": 0.0608412605605602,
+    "saltoMassimo": 0.0006160020146474127,
+    "brusche10": 0,
+    "brusche05": 0,
+    "spostamento": 0
+   }
+  },
+  "menoMovimento": {
+   "infranto": {
+    "id": "infranto",
+    "finito": true,
+    "errore": null,
+    "durataMs": 1133,
+    "frame": 34,
+    "max": {
+     "lampo": 0.3959447831683908,
+     "scossa": 0,
+     "particelle": 54,
+     "attivi": 1,
+     "buio": 0,
+     "luce": 53.92951388829653
+    },
+    "sat": 0.5494553228819146,
+    "lampiConcessi": 1,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.06067214651893268,
+    "lumMax": 0.36828315503816067,
+    "saltoMassimo": 0.307611008519228,
+    "brusche10": 1,
+    "brusche05": 2,
+    "spostamento": 0
+   },
+   "cadenza": {
+    "id": "cadenza",
+    "finito": true,
+    "errore": null,
+    "durataMs": 2133,
+    "frame": 64,
+    "max": {
+     "lampo": 0.4093653765389909,
+     "scossa": 0,
+     "particelle": 68,
+     "attivi": 1,
+     "buio": 1,
+     "luce": 64.1887893918036
+    },
+    "sat": 0.5165202166012117,
+    "lampiConcessi": 4,
+    "lampiNegati": 0,
+    "attiviAllaFine": 0,
+    "lumMin": 0.01813016594148227,
+    "lumMax": 0.3043117334178933,
+    "saltoMassimo": 0.28618156747641105,
+    "brusche10": 1,
+    "brusche05": 3,
+    "spostamento": 0
+   }
+  }
+ },
+ "allocazioni": {
+  "frame": 240,
+  "intervalloCampioni": 256,
+  "nostreBytePerFrame": 238,
+  "sottoDiNoiBytePerFrame": 27637.3,
+  "elenco": [
+   {
+    "dove": "vendor/three:setValueV3f",
+    "bytePerFrame": 10274.4
+   },
+   {
+    "dove": "vendor/three:setValueM4",
+    "bytePerFrame": 5821.9
+   },
+   {
+    "dove": "vendor/three:WebGLRenderer.render",
+    "bytePerFrame": 1814.2
+   },
+   {
+    "dove": "(motore JS):sort",
+    "bytePerFrame": 1696.2
+   },
+   {
+    "dove": "vendor/three:setProgram",
+    "bytePerFrame": 1610.5
+   },
+   {
+    "dove": "(motore JS):push",
+    "bytePerFrame": 1562.3
+   },
+   {
+    "dove": "vendor/three:setValueM3",
+    "bytePerFrame": 1431.3
+   },
+   {
+    "dove": "vendor/three:WebGLRenderer.renderBufferDirect",
+    "bytePerFrame": 875.6
+   },
+   {
+    "dove": "vendor/three:determinantAffine",
+    "bytePerFrame": 506.6
+   },
+   {
+    "dove": "vendor/three:projectObject",
+    "bytePerFrame": 420.2
+   },
+   {
+    "dove": "vendor/three:refreshUniformsCommon",
+    "bytePerFrame": 348.4
+   },
+   {
+    "dove": "vendor/three:setup",
+    "bytePerFrame": 328.6
+   }
+  ]
+ },
+ "prestazioni": {
+  "nota": "CPU rallentata 4× via CDP. WebGL in software (SwiftShader): composer.render qui non misura una GPU. «logica» è il JS del renderer per frame (attori, effetti, telecamera, luogo, LUT); «disegno» è composer.render sul thread principale; «ciclo» è la misura del ciclo di gioco (window.__SF__.perf), che li contiene entrambi.",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "risoluzione": [
+   1280,
+   720
+  ],
+  "chiamateDiDisegno": 92,
+  "attori": 7,
+  "frameAlSecondoQui": 1.73,
+  "caricoMacchina": [
+   2.4,
+   3.5,
+   5.3
+  ],
+  "logicaMs": {
+   "p50": 0.10000000149011612,
+   "p95": 1.600000023841858,
+   "max": 5
+  },
+  "disegnoMs": {
+   "p50": 5,
+   "p95": 8.600000381469727,
+   "max": 9
+  },
+  "cicloMs": {
+   "count": 41,
+   "p50": 5.900000000372529,
+   "p95": 8.900000000372529,
+   "max": 11.800000000745058
+  }
+ }
+}

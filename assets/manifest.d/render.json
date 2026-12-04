@@ -1,0 +1,28 @@
+{
+  "assets": [
+    {
+      "id": "lut-atto1",
+      "type": "text",
+      "url": "assets/textures/lut/atto1.cube",
+      "group": "avvio",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/render.json#lut-atti"
+    },
+    {
+      "id": "lut-atto2",
+      "type": "text",
+      "url": "assets/textures/lut/atto2.cube",
+      "group": "atto2",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/render.json#lut-atti"
+    },
+    {
+      "id": "lut-atto3",
+      "type": "text",
+      "url": "assets/textures/lut/atto3.cube",
+      "group": "atto3",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/render.json#lut-atti"
+    }
+  ]
+}

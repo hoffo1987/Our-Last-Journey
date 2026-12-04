@@ -1,0 +1,16 @@
+--- a/e2e/smoke.mjs
++++ b/e2e/smoke.mjs
+@@ -18,7 +18,12 @@
+ const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+ 
+ const problems = [];
+-page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`console.${m.type()}: ${m.text()}`); });
++// Chromium headless copia ogni canvas WebGL al compositore software e il driver lo segnala quattro
++// volte per processo: non è un errore del gioco (docs/gate2/evidence/render/avviso_driver/).
++const AVVISO_DRIVER = /GL Driver Message \(OpenGL, Performance, [^)]*\): GPU stall due to ReadPixels/;
++page.on('console', (m) => {
++  if ((m.type() === 'error' || m.type() === 'warning') && !AVVISO_DRIVER.test(m.text())) problems.push(`console.${m.type()}: ${m.text()}`);
++});
+ page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+ page.on('requestfailed', (r) => problems.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`));
+ page.on('response', (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });

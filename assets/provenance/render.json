@@ -1,0 +1,38 @@
+{
+ "voci": [
+  {
+   "id": "lut-atti",
+   "opera": "LUT di colore per atto (vespro, quarzo, archivio)",
+   "autori": "Solaris Fracta",
+   "licenza": "PROPRIO",
+   "fonte": "src/render/lut_build.mjs",
+   "note": "Tabelle 17×17×17 in formato .cube generate dalle ricette di src/render/lut.js (split toning, contrasto, saturazione). Nessun materiale esterno.",
+   "files": [
+    {
+     "path": "assets/textures/lut/atto1.cube",
+     "sha256": "0541642e2efbea9e8300034f42be607f47efbbd9533d67080626ad6c2c879d17",
+     "derivato_da": [
+      "src/render/lut.js",
+      "src/render/lut_build.mjs"
+     ]
+    },
+    {
+     "path": "assets/textures/lut/atto2.cube",
+     "sha256": "2fadce615fd731bdc1a42dc2ccd51e1d82d624409422652a6e2cde9a8af85fe9",
+     "derivato_da": [
+      "src/render/lut.js",
+      "src/render/lut_build.mjs"
+     ]
+    },
+    {
+     "path": "assets/textures/lut/atto3.cube",
+     "sha256": "2b0c1a7659bebd4f1f6e32064e74f03f89f2b07514724190c78195e45f472128",
+     "derivato_da": [
+      "src/render/lut.js",
+      "src/render/lut_build.mjs"
+     ]
+    }
+   ]
+  }
+ ]
+}

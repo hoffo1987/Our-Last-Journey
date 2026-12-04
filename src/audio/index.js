@@ -64,6 +64,9 @@ export function install(ctx, { createContext = browserContext, engineOptions = {
   // I file audio li carica e li decodifica questo modulo (serve l'AudioContext, che nasce al primo
   // input). Il caricatore del nucleo non ha un decodificatore audio e fallirebbe su un gruppo che
   // contiene brani: qui gli si fa saltare le voci di tipo «audio», senza toccare il resto.
+  // È un ripiego dichiarato: la strada pulita è un'opzione del caricatore (src/core, CONTRATTI §loader),
+  // che non è di questo modulo. Finché resta così, loader.get() di un asset audio dice «non caricato»
+  // e loader.bytesLoaded non conta l'audio.
   if (ctx.loader?.loadGroup) {
     const loadGroup = ctx.loader.loadGroup;
     ctx.loader.loadGroup = (manifest, group, onProgress) => loadGroup(

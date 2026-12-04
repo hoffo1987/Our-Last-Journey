@@ -12,6 +12,7 @@ Solaris Fracta usa soltanto materiale con licenza libera o in pubblico dominio. 
 | Action1 - Encounter With The Witches (JRPG Music Pack #5 [Action]) | Juhani Junkala (SubspaceAudio) | CC0-1.0 | https://opengameart.org/content/jrpg-pack-5-action |
 | Solaris Fracta — effetti sonori per sintesi modale (cristallo, campane, carillon, NOVE) | Solaris Fracta (sintesi con codice proprio) | PROPRIO | tools/audio/build_sfx.py |
 | Fantozzi's Footsteps (Grass/Sand & Stone) — passi su pietra | Fantozzi (registrazioni), qubodup (tagli) | CC0-1.0 | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone |
+| LUT di colore per atto (vespro, quarzo, archivio) | Solaris Fracta | PROPRIO | src/render/lut_build.mjs |
 | Liberated Pixel Cup (LPC) Base Assets: modelli dei personaggi | Stephen Challener (Redshrike) | CC-BY-SA-3.0 | https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles |
 | LPC Medieval fantasy character sprites (armatura a piastre, sopravveste, capelli, spadone) | Johannes Sjölund (wulax); corpo maschile di base di Stephen Challener (Redshrike) | CC-BY-SA-3.0 | https://opengameart.org/content/lpc-medieval-fantasy-character-sprites |
 | Female mage clothing set (veste femminile), via Universal LPC Spritesheet Character Generator | Luke Mehl | CC-BY-SA-3.0 | https://opengameart.org/content/female-mage-clothing-set |
