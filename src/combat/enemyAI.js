@@ -1,5 +1,5 @@
 // IA nemica: interamente deterministica (nessuna estrazione). Ogni nemico segue un ciclo
-// pubblico; i colpi pesanti sono annunciati un turno prima e visibili nella Timeline.
+// pubblico; i colpi pesanti sono annunciati un turno prima e visibili nell’Ordito.
 // Malakor aggiunge il Registro (Fase 1, in actions.js) e l'Eclissi (Fase 2, in flow.js).
 
 import { ABILITIES } from '../data/combat/abilities.js';

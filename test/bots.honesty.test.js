@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createBattle, applyAction, runEnemyTurn, observe, observePreview, isOver, actionKey, previewTimeline, getLegalActions } from '../src/combat/index.js';
+import { createBattle, applyAction, runEnemyTurn, observe, observePreview, isOver, actionKey, previewOrdito, getLegalActions } from '../src/combat/index.js';
 import { ABILITIES } from '../src/data/combat/abilities.js';
 import { makeRng } from '../src/combat/rng.js';
 import { POLICIES } from '../sim/policies.js';
@@ -21,7 +21,7 @@ test('politiche (statico): importano solo regole pubbliche; nessun accesso a sta
   assert.deepEqual(imports, ['../src/data/combat/abilities.js', '../src/data/combat/heroes.js', '../src/data/combat/rules.js']);
   assert.ok(!/\bimport\s*\(/.test(text), 'nessun import dinamico');
   const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-  for (const banned of ['ENEMIES', 'ENCOUNTERS', 'nextFloat', 'seedRng', 'cloneState', 'createBattle', 'applyAction', 'runEnemyTurn', 'previewTimeline',
+  for (const banned of ['ENEMIES', 'ENCOUNTERS', 'nextFloat', 'seedRng', 'cloneState', 'createBattle', 'applyAction', 'runEnemyTurn', 'previewOrdito',
     'Math.random', 'Date.now', 'globalThis', 'process.', '.units', '.rng.s', 'state.', 'revealed', '.pattern', '.charging', '.step']) {
     assert.ok(!code.includes(banned), `policies.js non deve contenere «${banned}»`);
   }
@@ -44,11 +44,11 @@ function keysDeep(v, out = new Set(), path = '') {
   return out;
 }
 
-test('vista: nessun campo nascosto (PRNG, ciclo del nemico, istanti della Timeline, contatore dell’Eclissi)', () => {
+test('vista: nessun campo nascosto (PRNG, ciclo del nemico, istanti dell’Ordito, contatore dell’Eclissi)', () => {
   const policy = POLICIES.imperfect({ vampata: 'emergency' });
   const seen = new Set();
   for (let i = 0; i < 40; i++) {
-    let s = createBattle(i % 2 ? 'E5' : 'E3', i % 2 ? bossParty('typical', true) : { fragments: KEPT }, 600 + i);
+    let s = createBattle(i % 2 ? 'E4' : 'E2', i % 2 ? bossParty('typical', true) : { fragments: KEPT }, 600 + i);
     const ctx = { rng: makeRng(i), memory: {}, preview: null };
     while (!isOver(s)) {
       const v = observe(s);
@@ -67,14 +67,14 @@ test('vista: nessun campo nascosto (PRNG, ciclo del nemico, istanti della Timeli
     const allowed = k.startsWith('enemies[].known.') || k === 'registro' || k === 'registro.active';
     assert.ok(allowed || !SECRET_KEYS.has(leaf), `campo sospetto nella vista: ${k}`);
   }
-  assert.ok(seen.has('timeline[].masked') && seen.has('enemies[].known.weak') && seen.has('preview.after[].unitId'));
+  assert.ok(seen.has('ordito[].masked') && seen.has('enemies[].known.weak') && seen.has('preview.after[].unitId'));
 });
 
 test('vista: non dipende dal PRNG di battaglia né dai campi nascosti (stati gemelli ⇒ stessa vista, stessa decisione)', () => {
   const policy = POLICIES.expert({ vampata: 'emergency' });
   for (let i = 0; i < 30; i++) {
-    const enc = ['E2', 'E3', 'E4', 'E5'][i % 4];
-    const party = enc === 'E5' ? bossParty('typical', true) : { fragments: KEPT };
+    const enc = ['PROVA', 'E2', 'E3', 'E4'][i % 4];
+    const party = enc === 'E4' ? bossParty('typical', true) : { fragments: KEPT };
     let s = createBattle(enc, party, 50 + i);
     const ctx = { rng: makeRng(i), memory: {}, preview: null };
     for (let k = 0; k < 25 && !isOver(s); k++) {
@@ -106,13 +106,13 @@ test('politiche: funzionano su una vista congelata (non la modificano) e non toc
       const p = mk();
       const frozen = { decide: (view, ctx) => p.decide(freeze(view), ctx) };
       const party = bossParty('zero', true);
-      const a = runBattle({ encounterId: 'E5', party, seed: 70 + i, policy: mk(), collectEvents: true });
-      const b = runBattle({ encounterId: 'E5', party, seed: 70 + i, policy: frozen, collectEvents: true });
+      const a = runBattle({ encounterId: 'E4', party, seed: 70 + i, policy: mk(), collectEvents: true });
+      const b = runBattle({ encounterId: 'E4', party, seed: 70 + i, policy: frozen, collectEvents: true });
       assert.equal(hashEvents(b.events), hashEvents(a.events), `${name} seed ${70 + i}`);
     }
   }
   // Decidere non consuma il PRNG di battaglia: lo stato resta identico dopo observe + decide + anteprime.
-  let s = createBattle('E5', bossParty('typical', true), 5);
+  let s = createBattle('E4', bossParty('typical', true), 5);
   const policy = POLICIES.expert();
   const ctx = { rng: makeRng(1), memory: {}, preview: null };
   for (let k = 0; k < 60 && !isOver(s); k++) {
@@ -121,45 +121,45 @@ test('politiche: funzionano su una vista congelata (non la modificano) e non toc
     const cur = s;
     ctx.preview = (a) => observePreview(cur, a);
     const a = policy.decide(observe(s), ctx);
-    previewTimeline(s, a);
+    previewOrdito(s, a);
     assert.equal(JSON.stringify(s), before);
     s = applyAction(s, a).state;
   }
 });
 
-// ---- «ignora Timeline e Break»: gli handicap sono SOLO quelli dichiarati (TARGET C4, COMBAT_SPEC §13) ----
+// ---- «ignora Ordito e Infranto»: gli handicap sono SOLO quelli dichiarati (TARGET C4, COMBAT_SPEC §13) ----
 const ELEMENT_ATTACK = (a) => a.type === 'controcanto' || (a.type === 'ability' && !!ABILITIES[a.id].element);
 /** Avvolge una politica e annota ogni decisione insieme alla vista da cui è stata presa. */
 function recording(policy, log) {
   return { decide(view, ctx) { const a = policy.decide(view, ctx); log.push({ view, action: a }); return a; } };
 }
 
-test('politica «ignora Timeline e Break»: handicap dichiarati — mai postura per scelta, mai Indugio/Sprone, mai supporto o difese, mai Vampata', () => {
+test('politica «ignora Ordito e Infranto»: handicap dichiarati — mai postura per scelta, mai Indugio/Sprone, mai supporto o difese, mai Vampata', () => {
   const log = [];
   for (let i = 0; i < 40; i++) {
-    runBattle({ encounterId: i % 2 ? 'E5' : 'E2', party: i % 2 ? bossParty(i % 4 === 1 ? 'zero' : 'typical', true) : {}, seed: 300 + i, policy: recording(POLICIES.greedy(), log) });
+    runBattle({ encounterId: i % 2 ? 'E4' : 'PROVA', party: i % 2 ? bossParty(i % 4 === 1 ? 'zero' : 'typical', true) : {}, seed: 300 + i, policy: recording(POLICIES.greedy(), log) });
   }
   const used = new Set(log.map((d) => d.action.id ?? d.action.type));
-  for (const id of ['l_delay', 'l_haste', 'k_cover', 'call', 'l_barrier', 'k_brace', 'stance', 'embed']) assert.ok(!used.has(id), `greedy ha usato ${id}`);
+  for (const id of ['l_indugio', 'l_sprone', 'k_cover', 'chiama', 'l_barrier', 'k_brace', 'stance', 'embed']) assert.ok(!used.has(id), `greedy ha usato ${id}`);
   assert.ok(used.has('l_heal') && used.has('k_strike'));
 });
 
-test('politica «ignora Timeline e Break»: nessun handicap in più — usa il Controcanto quando è disponibile', () => {
+test('politica «ignora Ordito e Infranto»: nessun handicap in più — usa il Controcanto quando è disponibile', () => {
   let controcanti = 0, ready = 0;
   for (let i = 0; i < 20; i++) {
     const log = [];
-    const r = runBattle({ encounterId: 'E5', party: bossParty('typical', true), seed: 900 + i, policy: recording(POLICIES.greedy(), log) });
+    const r = runBattle({ encounterId: 'E4', party: bossParty('typical', true), seed: 900 + i, policy: recording(POLICIES.greedy(), log) });
     controcanti += r.metrics.controcanto;
     ready += log.filter((d) => d.view.legalActions.some((a) => a.type === 'controcanto' && !a.flagged)).length;
   }
   assert.ok(ready > 0, 'il Controcanto è stato disponibile');
   assert.ok(controcanti >= 20, `il Controcanto è un attacco: va usato (usato ${controcanti} volte in 20 battaglie)`);
   // Senza il patto del falò non esiste: nessun Controcanto.
-  assert.equal(runBattle({ encounterId: 'E5', party: bossParty('typical', false), seed: 900, policy: POLICIES.greedy() }).metrics.controcanto, 0);
+  assert.equal(runBattle({ encounterId: 'E4', party: bossParty('typical', false), seed: 900, policy: POLICIES.greedy() }).metrics.controcanto, 0);
 });
 
-test('politica «ignora Timeline e Break»: nessun handicap in più — le debolezze note contano nel danno', () => {
-  let s = createBattle('E5', bossParty('typical', true), 11);
+test('politica «ignora Ordito e Infranto»: nessun handicap in più — le debolezze note contano nel danno', () => {
+  let s = createBattle('E4', bossParty('typical', true), 11);
   while (s.current !== 'lyra') s = unit(s, s.current).side === 'hero' ? applyAction(s, getLegalActions(s, s.current).find((a) => a.type === 'ability' && ABILITIES[a.id].element)).state : runEnemyTurn(s).state;
   const base = observe(s);
   const pick = (known) => {
@@ -174,9 +174,9 @@ test('politica «ignora Timeline e Break»: nessun handicap in più — le debol
   assert.equal(pick({ weak: ['ice'] }), 'l_frost');
 });
 
-test('politica «ignora Timeline e Break»: nessun handicap in più — legge il Registro e non ripete la mossa segnata se ha alternative', () => {
+test('politica «ignora Ordito e Infranto»: nessun handicap in più — legge il Registro e non ripete la mossa segnata se ha alternative', () => {
   // Decisione singola: Brina segnata ⇒ Raggio; cura segnata ⇒ niente cura dimezzata.
-  let s = createBattle('E5', bossParty('typical', true), 11);
+  let s = createBattle('E4', bossParty('typical', true), 11);
   while (s.current !== 'lyra') s = unit(s, s.current).side === 'hero' ? applyAction(s, getLegalActions(s, s.current).find((a) => a.type === 'ability' && ABILITIES[a.id].element)).state : runEnemyTurn(s).state;
   const view = JSON.parse(JSON.stringify(observe(s)));
   for (const a of view.legalActions) a.flagged = a.id === 'l_frost';
@@ -190,7 +190,7 @@ test('politica «ignora Timeline e Break»: nessun handicap in più — legge il
   let flaggedChosen = 0, decisions = 0, punished = 0;
   for (let i = 0; i < 30; i++) {
     const log = [];
-    const r = runBattle({ encounterId: 'E5', party: bossParty(i % 2 ? 'seven' : 'typical', true), seed: 1200 + i, policy: recording(POLICIES.greedy(), log) });
+    const r = runBattle({ encounterId: 'E4', party: bossParty(i % 2 ? 'seven' : 'typical', true), seed: 1200 + i, policy: recording(POLICIES.greedy(), log) });
     punished += r.metrics.punished;
     for (const d of log) {
       decisions++;
@@ -205,7 +205,7 @@ test('politica «ignora Timeline e Break»: nessun handicap in più — legge il
 });
 
 test('politica casuale: sceglie fra le sole mosse legali della vista, col proprio PRNG', () => {
-  const view = observe(createBattle('E2', {}, 1));
+  const view = observe(createBattle('PROVA', {}, 1));
   const picks = new Set();
   const rng = makeRng(123);
   for (let i = 0; i < 200; i++) picks.add(actionKey(POLICIES.random().decide(view, { rng })));

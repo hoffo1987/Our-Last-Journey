@@ -9,10 +9,10 @@ export function runScenario(sc, battles, baseSeed) {
   const policy = POLICIES[sc.policy](sc.opts);
   if (sc.kind === 'boss') {
     const out = { id: sc.id, wins: 0, n: battles, margins: [], turnsWin: [], turnsAll: [], heroTurnsWin: [], usage: {}, reasons: {}, phase2: 0, vampate: 0, p1Turns: [] };
-    const keys = ['posture', 'timeline', 'overheat', 'sustained', 'broken', 'cadenza', 'controcanto', 'vampata', 'punished'];
+    const keys = ['posture', 'ordito', 'overheat', 'sustained', 'infranto', 'cadenza', 'controcanto', 'vampata', 'punished'];
     for (const k of keys) out.usage[k] = 0;
     for (let i = 0; i < battles; i++) {
-      const r = runBattle({ encounterId: 'E5', party: bossParty(sc.set, sc.pact), seed: baseSeed + i, policy });
+      const r = runBattle({ encounterId: 'E4', party: bossParty(sc.set, sc.pact), seed: baseSeed + i, policy });
       out.turnsAll.push(r.turns);
       if (r.metrics.phase2Turn != null) out.phase2++;
       if (r.win) {
@@ -31,9 +31,9 @@ export function runScenario(sc, battles, baseSeed) {
   for (let i = 0; i < battles; i++) {
     const res = runChain({ seed: baseSeed + i, policy, fragmentPlan: CHAIN_FRAGMENT_PLAN });
     for (const r of res) {
-      const e = (out.enc[r.id] ??= { n: 0, wins: 0, turnsWin: [], margins: [], brokenWin: 0 });
+      const e = (out.enc[r.id] ??= { n: 0, wins: 0, turnsWin: [], margins: [], infrantoWin: 0 });
       e.n++;
-      if (r.win) { e.wins++; e.turnsWin.push(r.turns); e.margins.push(r.hpMargin); e.brokenWin += r.metrics.broken; }
+      if (r.win) { e.wins++; e.turnsWin.push(r.turns); e.margins.push(r.hpMargin); e.infrantoWin += r.metrics.infranto; }
     }
   }
   return out;

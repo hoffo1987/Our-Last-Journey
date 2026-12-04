@@ -140,7 +140,7 @@ const add = (id, metric, target, measured, interval, j, note = '', key = null) =
   T.push({ id, metric, target, measured, interval, pass: jj ? jj.pass : null, solid: jj ? jj.solid : null, verdict: verdictText(jj), seeds: st ? `${st.passes}/${st.blocks}` : '—', note, key });
 };
 
-add('C1', 'La Timeline non mente', '0 discrepanze su 10.000 battaglie', 'verificato da `npm test` (test/timeline.c1.test.js)', '—', null, 'INV: non è una misura del simulatore');
+add('C1', 'L’Ordito non mente', '0 discrepanze su 10.000 battaglie', 'verificato da `npm test` (test/timeline.c1.test.js)', '—', null, 'INV: non è una misura del simulatore');
 add('C2', "Determinismo dell'ordine", 'stesso seme + stessi input ⇒ stessa partita', 'verificato da `npm test` (test/determinism.c2.test.js)', '—', null, 'INV: non è una misura del simulatore');
 
 const c3 = boss.typ_pact_expert, c3v = boss.typ_pact_expert_v;
@@ -150,9 +150,9 @@ add('C3+V', "Boss, esperta con Vampata d'emergenza: vittorie (D-08)", '85–95 %
 add('C3+V', 'Boss, esperta con Vampata: margine HP mediano', '20–40 %', pct(c3v.margin.median), ci(c3v.margin), CK.c3v_margin, 'la Vampata è un ripristino completo: gonfia il margine per costruzione', 'c3v_margin');
 
 const lossRow = (id, label, scId, key, note) => { const l = loss(boss[scId].win); add(id, label, '≥ 70 %', pct(l.p), ci(l), CK[key], note, key); };
-lossRow('C4', 'Boss, ignora Timeline e Break: sconfitte (tipico, Controcanto, senza Vampata)', 'typ_pact_greedy', 'c4', 'scenario primario; la politica usa Controcanto, debolezze note e Registro (§1.2)');
-lossRow('C4+V', "Boss, ignora Timeline e Break con Vampata d'emergenza: sconfitte", 'typ_pact_greedy_v', 'c4_v', 'robustezza: TARGET.md non dice se la Vampata è esclusa');
-lossRow('C4/7', 'Boss, ignora Timeline e Break con 7 incastonati dal menu: sconfitte', 'seven_pact_greedy', 'c4_seven', "robustezza: TARGET.md non fissa l'insieme di Frammenti");
+lossRow('C4', 'Boss, ignora Ordito e Infranto: sconfitte (tipico, Controcanto, senza Vampata)', 'typ_pact_greedy', 'c4', 'scenario primario; la politica usa Controcanto, debolezze note e Registro (§1.2)');
+lossRow('C4+V', "Boss, ignora Ordito e Infranto con Vampata d'emergenza: sconfitte", 'typ_pact_greedy_v', 'c4_v', 'robustezza: TARGET.md non dice se la Vampata è esclusa');
+lossRow('C4/7', 'Boss, ignora Ordito e Infranto con 7 incastonati dal menu: sconfitte', 'seven_pact_greedy', 'c4_seven', "robustezza: TARGET.md non fissa l'insieme di Frammenti");
 { const l = loss(boss.typ_nopact_greedy.win); add('C4*', '  senza Controcanto (falò saltato)', '(informativo)', pct(l.p), ci(l), null); }
 const c5 = boss.typ_pact_random;
 add('C5', 'Boss, casuale: vittorie', '≤ 5 %', pct(c5.win.p), ci(c5.win), CK.c5, '', 'c5');
@@ -164,18 +164,19 @@ for (const id of ['E1', 'E2', 'E3']) {
   add('C6', `Scontro normale ${id}, greedy: vittorie`, '≥ 80 %', pct(e.win.p), ci(e.win), judge(e.win.p, e.win.lo, e.win.hi, 0.8, 1));
 }
 {
+  // Dal Gate 1b E4 è il boss (D-23): nella catena è informativo, le misure del boss stanno negli scenari isolati.
   const e = chain.chain_greedy.enc.E4;
-  add('C6*', 'Guardiano opzionale E4, greedy: vittorie (fuori target: non è uno scontro normale)', '(informativo)', pct(e.win.p), ci(e.win), null);
+  if (e) add('C6*', 'Boss in catena (E4), greedy: vittorie (informativo: stato lasciato da E3)', '(informativo)', pct(e.win.p), ci(e.win), null);
 }
 {
   // C7: scontri normali a mani libere (E2 + E3), esperta contro esperta che non cerca l'Infranto.
-  const a = raw.chain_expert.enc, b = raw.chain_expert_noBreak.enc;
+  const a = raw.chain_expert.enc, b = raw.chain_expert_noInfranto.enc;
   const pool = (x) => [...x.E2.turnsWin, ...x.E3.turnsWin];
   const r = sumRatioCI(pool(a), pool(b), rng);
-  const perFight = (x) => ((x.E2.brokenWin + x.E3.brokenWin) / (x.E2.wins + x.E3.wins)).toFixed(1);
-  add('C7', "Valore del Break: durata media E2+E3, esperta vs esperta che non cerca l'Infranto", '−25 % … −40 %', pct(r.ratio), ci(r), judge(-r.ratio, -r.hi, -r.lo, 0.25, 0.4),
+  const perFight = (x) => ((x.E2.infrantoWin + x.E3.infrantoWin) / (x.E2.wins + x.E3.wins)).toFixed(1);
+  add('C7', "Valore dell'Infranto: durata media E2+E3, esperta vs esperta che non cerca l'Infranto", '−25 % … −40 %', pct(r.ratio), ci(r), judge(-r.ratio, -r.hi, -r.lo, 0.25, 0.4),
     `Infranti per scontro: ${perFight(a)} (esperta) contro ${perFight(b)} (chi non lo cerca li ottiene comunque colpendo)`);
-  for (const id of ['E1', 'E2', 'E3', 'E4']) {
+  for (const id of ['E1', 'E2', 'E3']) {
     const rr = sumRatioCI(a[id].turnsWin, b[id].turnsWin, rng);
     add('C7*', `  dettaglio ${id}`, '(informativo)', pct(rr.ratio), ci(rr), null);
   }
@@ -191,11 +192,11 @@ add('C12', "Boss, esperta imperfetta ε=0,2 (tipico, Controcanto, Vampata d'emer
 add('C12*', '  senza Vampata', '(informativo)', pct(boss.typ_pact_imperfect.win.p), ci(boss.typ_pact_imperfect.win), null);
 add('C12*', '  senza Controcanto, con Vampata', '(informativo)', pct(boss.typ_nopact_imperfect_v.win.p), ci(boss.typ_nopact_imperfect_v.win), null);
 
-for (const [k, name] of [['posture', 'Postura (≥ 1 cambio)'], ['timeline', 'Timeline (≥ 1 ritardo o anticipo)'], ['overheat', 'Overclock (≥ 1 spinta oltre 80 %)']]) {
+for (const [k, name] of [['posture', 'Postura (≥ 1 cambio)'], ['ordito', 'Ordito (≥ 1 ritardo o anticipo)'], ['overheat', 'Fuorigiri (≥ 1 spinta oltre 80 %)']]) {
   const u = c3.usage[k];
   add('C11', `Uso nelle vittorie dell'esperta: ${name}`, '≥ 90 %', pct(u.p), ci(u), judge(u.p, u.lo, u.hi, 0.9, 1));
 }
-for (const [id, name] of [['abl_noPosture', 'senza postura'], ['abl_noTimeline', 'senza Timeline'], ['abl_noOverclock', 'senza Overclock'], ['abl_noBreak', 'senza cercare Infranto']]) {
+for (const [id, name] of [['abl_noPosture', 'senza postura'], ['abl_noOrdito', 'senza Ordito'], ['abl_noFuorigiri', 'senza Fuorigiri'], ['abl_noInfranto', 'senza cercare Infranto']]) {
   const d = diffProportions(boss[id].win, c3.win);
   add('C11*', `  necessità (ablazione ${name}): vittorie ${pct(boss[id].win.p)}`, '(informativo)', `${(d.d * 100).toFixed(1)} punti`, `[${(d.lo * 100).toFixed(1)}; ${(d.hi * 100).toFixed(1)}]`, null);
 }
@@ -260,7 +261,7 @@ if (REPLICAS > 0) {
   }
 } else L.push('Non calcolata (`--replicas 0`).');
 L.push('');
-L.push('### 1.2 Che cosa fa (e non fa) la politica «ignora Timeline e Break»');
+L.push('### 1.2 Che cosa fa (e non fa) la politica «ignora Ordito e Infranto»');
 L.push('');
 L.push('TARGET C4 la definisce «solo attacco/cura». Gli handicap sono **soltanto** questi: non cambia postura per scelta, non usa Indugio né Sprone, non usa supporto né difese (Barriera, Saldo, Dietro di me, Chiama), non pianifica l\'Infranto. Per il resto gioca in buona fede con ciò che la vista mostra: sceglie il colpo col danno atteso più alto **contando le debolezze e le resistenze già scoperte**, usa il **Controcanto** quando è il colpo migliore, cura sotto il 35 % di vita, e **legge il Registro**: non ripete la mossa segnata se ha un altro attacco o un\'altra cura (Kaelen in Egida ha un solo attacco, «Colpo»: lì la ripetizione è forzata dall\'handicap di postura).');
 L.push('');
@@ -281,12 +282,12 @@ for (const sc of BOSS_SCENARIOS) {
 L.push('');
 L.push('### Uso delle meccaniche nelle vittorie (quota di partite vinte in cui compare almeno una volta)');
 L.push('');
-L.push('| Scenario | Postura | Timeline | Overclock >80 % | Calore sostenuto | Infranto | Cadenza | Controcanto | Vampata | Punito dal Registro |');
+L.push('| Scenario | Postura | Ordito | Fuorigiri >80 % | Calore sostenuto | Infranto | Cadenza | Controcanto | Vampata | Punito dal Registro |');
 L.push('|---|---|---|---|---|---|---|---|---|---|');
 for (const sc of BOSS_SCENARIOS) {
   const u = boss[sc.id].usage;
   if (!boss[sc.id].win.k) continue;
-  L.push(`| ${boss[sc.id].label} | ${['posture', 'timeline', 'overheat', 'sustained', 'broken', 'cadenza', 'controcanto', 'vampata', 'punished'].map((k) => pct(u[k].p, 0)).join(' | ')} |`);
+  L.push(`| ${boss[sc.id].label} | ${['posture', 'ordito', 'overheat', 'sustained', 'infranto', 'cadenza', 'controcanto', 'vampata', 'punished'].map((k) => pct(u[k].p, 0)).join(' | ')} |`);
 }
 L.push('');
 L.push('## 3. Scontri normali (catena E1 → E2 → E3 → E4)');

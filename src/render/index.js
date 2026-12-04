@@ -381,7 +381,7 @@ export async function install(ctx) {
     [EV.TELEGRAPH]: ({ unitId }) => { actor(unitId)?.play('carica').catch(silenzio); },
     [EV.ENEMY_ACTION]: ({ unitId }) => { actor(unitId)?.play('attack').catch(silenzio); },
     [EV.ACTION]: ({ unitId }) => { actor(unitId)?.play('attack').catch(silenzio); },
-    [EV.BROKEN]: ({ targetId }) => {
+    [EV.INFRANTO]: ({ targetId }) => {
       if (!actor(targetId)) return;
       effetto('infranto', { su: targetId }).catch(silenzio);
       actor(targetId).play('infranto').catch(silenzio);
@@ -398,7 +398,6 @@ export async function install(ctx) {
       }
       a.play('down').then(() => (side === 'enemy' ? a.fadeOut().then(() => a.remove()) : null), silenzio);
     },
-    [EV.REVIVE]: ({ targetId }) => { actor(targetId)?.play('idle').catch(silenzio); },
     [EV.SFIATO]: ({ unitId }) => { if (actor(unitId)) effetto('sfiato', { su: unitId }).catch(silenzio); },
     [EV.CADENZA]: () => { effetto('cadenza').catch(silenzio); },
     [EV.ECLIPSE_STAGE]: ({ stage }) => { effetto(`eclissi:${Math.min(3, Math.max(0, stage | 0))}`).catch(silenzio); },

@@ -2,7 +2,7 @@
 // observe(state) e un contesto { rng, memory, preview } dove:
 //   - rng è un PRNG SEPARATO da quello di battaglia (seme diverso, stato proprio);
 //   - memory è il taccuino del bot (ciò che ha visto in passato tramite la vista);
-//   - preview(azione) è l'anteprima mascherata della Timeline (la stessa dell'hover).
+//   - preview(azione) è l'anteprima mascherata dell’Ordito (la stessa dell'hover).
 // Questo file importa soltanto regole pubbliche (abilità degli eroi, oggetti, costanti):
 // mai lo stato, mai i dati dei nemici, mai il PRNG di battaglia. I danni futuri sono stime
 // in valore atteso calcolate dalle regole pubbliche.
@@ -40,36 +40,35 @@ const relOf = (memory, e, element) => memory.rel?.[`${e.id}:${e.phase}`]?.[eleme
  */
 function expectedDamage(view, memory, hero, ab, enemy, { useRelations = true } = {}) {
   let d = hero.atk * ab.power;
-  if (ab.overclock) d *= 1 + (ab.heatAs ?? hero.heat) * RULES.heat.multPerPoint;
-  if (hero.posture === 'frattura') d *= RULES.frattura.dealtMult;
+  if (ab.fuorigiri) d *= 1 + (ab.heatAs ?? hero.heat) * RULES.heat.multPerPoint;
+  if (hero.posture === 'affondo') d *= RULES.affondo.dealtMult;
   const rel = relOf(memory, enemy, ab.element);
   if (rel === 'absorb') return -d * RULES.absorbHealRatio;
   if (useRelations) {
     if (rel === 'weak') d *= RULES.weakMult;
     if (rel === 'resist') d *= RULES.resistMult;
   }
-  if (enemy.broken) d *= RULES.brokenDamageMult;
+  if (enemy.infranto) d *= RULES.infrantoDamageMult;
   else if (enemy.shield == null || enemy.shield > 0) d *= enemy.guard ?? 1;
-  if (enemy.cracked > 0 && ab.element !== 'physical') d *= RULES.crackedMult;
   return d;
 }
 
-// ---------------------------------------------------------------- ignora Timeline e Break
-/** Danno atteso del Controcanto dalle regole pubbliche (tre colpi; Kaelen passa in Frattura). */
+// ---------------------------------------------------------------- ignora Ordito e Infranto
+/** Danno atteso del Controcanto dalle regole pubbliche (tre colpi; Kaelen passa in Affondo). */
 function expectedControcanto(view, memory, enemy) {
   let d = 0;
   for (const hit of RULES.controcanto.hits) {
     const h = view.heroes.find((x) => x.id === hit.hero);
-    const posture = hit.hero === 'kaelen' ? 'frattura' : h.posture;
-    d += expectedDamage(view, memory, { ...h, posture }, { element: hit.element, power: hit.power, overclock: hit.heatAs != null, heatAs: hit.heatAs }, enemy);
+    const posture = hit.hero === 'kaelen' ? 'affondo' : h.posture;
+    d += expectedDamage(view, memory, { ...h, posture }, { element: hit.element, power: hit.power, fuorigiri: hit.heatAs != null, heatAs: hit.heatAs }, enemy);
   }
   return d;
 }
 
 /**
  * «Solo attacco e cura» (TARGET C4): a ogni turno il colpo col danno atteso più alto, cura sotto soglia.
- * L'UNICO handicap è quello dichiarato: non cambia postura, non manipola la Timeline (Indugio,
- * Sprone), non usa supporto né difese (Barriera, Saldo, Dietro di me, Chiama), non pianifica
+ * L'UNICO handicap è quello dichiarato: non cambia postura, non manipola l’Ordito (Indugio,
+ * Sprone), non usa supporto né difese (Dietro di me, Chiama), non pianifica
  * l'Infranto. Per il resto gioca in buona fede con ciò che la vista mostra:
  *   - il Controcanto è un attacco (il più forte): lo usa quando è il colpo migliore;
  *   - le debolezze e le resistenze GIÀ SCOPERTE contano come moltiplicatore di danno;
@@ -78,7 +77,7 @@ function expectedControcanto(view, memory, enemy) {
  */
 export function greedyPolicy({ healBelow = 0.35, vampata = 'never' } = {}) {
   return {
-    name: 'ignora Timeline e Break',
+    name: 'ignora Ordito e Infranto',
     decide(view, ctx) {
       remember(view, ctx.memory);
       const me = view.heroes.find((h) => h.id === view.actorId);
@@ -89,8 +88,6 @@ export function greedyPolicy({ healBelow = 0.35, vampata = 'never' } = {}) {
       }
       const legal = view.legalActions.filter((a) => !FREE(a));
       if (legal.length === 1) return legal[0];
-      const revive = legal.find((a) => a.type === 'item' && a.id === 'ember');
-      if (revive) return revive;
       const hurt = view.heroes.filter((h) => h.alive && hpPct(h) < healBelow).sort((a, b) => hpPct(a) - hpPct(b))[0];
       if (hurt) {
         // Una cura segnata dal Registro è dimezzata e confutata: si usa l'altra, o si attacca.
@@ -126,39 +123,41 @@ export function greedyPolicy({ healBelow = 0.35, vampata = 'never' } = {}) {
  * opts:
  *   eps        probabilità di una mossa casuale (esperta imperfetta: 0,2)
  *   vampata    'never' | 'emergency' | 'burn'  (incastonare in battaglia)
- *   noPosture, noTimeline, noOverclock, noBreak, noControcanto   ablazioni
+ *   noPosture, noOrdito, noFuorigiri, noInfranto, noControcanto   ablazioni
  */
 export function expertPolicy(opts = {}) {
   const o = { eps: 0, vampata: 'never', healLow: 0.25, healMid: 0.42, finishBelow: 0.25, ...opts };
 
   function threatInfo(view, me) {
     // Colpi annunciati visibili che cadono prima del mio prossimo turno.
-    const myNext = view.timeline.findIndex((s, i) => i > 0 && s.unitId === me.id);
+    const myNext = view.ordito.findIndex((s, i) => i > 0 && s.unitId === me.id);
     const out = [];
     for (const e of view.enemies) {
       if (!e.telegraph) continue;
-      const j = view.timeline.findIndex((s) => s.unitId === e.id);
+      const j = view.ordito.findIndex((s) => s.unitId === e.id);
       out.push({ enemy: e, area: e.telegraph.area, soon: j >= 0 && (myNext < 0 || j < myNext), slot: j });
     }
     return out;
   }
 
-  function breakAmount(memory, hero, ab, enemy, posture = hero.posture) {
+  function intaccoDi(memory, hero, ab, enemy, posture = hero.posture) {
+    // Regola pubblica (NARRATIVA §5.8): `risonanza` dell'azione, altrimenti l'1 dell'Affondo;
+    // sulla debolezza intacca in più solo chi ha `intaccaSuDebolezza` (le abilità di NOVE).
     const rel = relOf(memory, enemy, ab.element);
     if (rel === 'absorb') return 0;
-    return (rel === 'weak' ? 1 : 0) + (ab.forcedBreak ?? 0) + (posture === 'frattura' ? RULES.frattura.extraBreak : 0);
+    return (ab.risonanza ?? (posture === 'affondo' ? RULES.affondo.extraRisonanza : 0)) + (rel === 'weak' ? (ab.intaccaSuDebolezza ?? 0) : 0);
   }
 
   /** Quanto può incrinare al massimo un eroe in un turno (regole pubbliche + debolezze note). */
-  function bestCrack(memory, hero, enemy, allowFrattura) {
+  function bestCrack(memory, hero, enemy, allowAffondo) {
     if (!hero.alive || hero.erased || (hero.overheated && !hero.sustained)) return 0;
     let best = 0;
     for (const id of HEROES[hero.id].abilities) {
       const ab = ABILITIES[id];
       if (!ab.element || ab.target === 'allEnemies') continue;
-      const posture = hero.posture ? (ab.posture ?? (allowFrattura ? 'frattura' : hero.posture)) : null;
-      if (ab.posture && ab.posture === 'frattura' && !allowFrattura && hero.posture !== 'frattura') continue;
-      best = Math.max(best, breakAmount(memory, hero, ab, enemy, posture));
+      const posture = hero.posture ? (ab.posture ?? (allowAffondo ? 'affondo' : hero.posture)) : null;
+      if (ab.posture && ab.posture === 'affondo' && !allowAffondo && hero.posture !== 'affondo') continue;
+      best = Math.max(best, intaccoDi(memory, hero, ab, enemy, posture));
     }
     return best;
   }
@@ -167,20 +166,20 @@ export function expertPolicy(opts = {}) {
    * Piano contro un colpo annunciato: si può mandare il nemico in Infranto prima che colpisca?
    * I punti di Risonanza tolti sono deterministici, quindi il conto è esatto (salvo KO e Registro).
    */
-  function breakPlan(view, memory, me, threats) {
+  function pianoInfranto(view, memory, me, threats) {
     const th = threats.filter((t) => t.slot >= 0).sort((x, y) => x.slot - y.slot)[0];
     if (!th) return null;
     const e = th.enemy;
     const shield = e.shield ?? 3; // Ombra: si stima
-    if (e.broken) return null;
-    const allowFrattura = !o.noPosture;
-    let potential = bestCrack(memory, me, e, allowFrattura);
+    if (e.infranto) return null;
+    const allowAffondo = !o.noPosture;
+    let potential = bestCrack(memory, me, e, allowAffondo);
     const helpers = [];
     for (let i = 1; i < th.slot; i++) {
-      const sl = view.timeline[i];
+      const sl = view.ordito[i];
       if (sl.masked || sl.side !== 'hero' || sl.unitId === me.id) continue;
       const h = view.heroes.find((x) => x.id === sl.unitId);
-      const c = bestCrack(memory, h, e, allowFrattura);
+      const c = bestCrack(memory, h, e, allowAffondo);
       potential += c;
       helpers.push({ id: h.id, crack: c });
     }
@@ -190,20 +189,20 @@ export function expertPolicy(opts = {}) {
   function wantedPosture(view, ctx, me, threats, plan) {
     if (o.noPosture) return me.posture;
     const blind = view.enemies.some((e) => e.telegraphHidden);
-    if (plan) return plan.feasible && !o.noBreak ? 'frattura' : 'egida';
+    if (plan) return plan.feasible && !o.noInfranto ? 'affondo' : 'egida';
     if (threats.length) return 'egida';
     if (hpPct(me) < 0.4) return 'egida';
     if (blind) return 'egida';
     const fragile = view.heroes.some((h) => h.alive && h.id !== me.id && (hpPct(h) < 0.3 || (h.overheated && !h.sustained)));
     if (fragile) return 'egida';
     const foe = view.enemies.find((e) => e.boss) ?? view.enemies[0];
-    if (!foe.boss) return 'frattura'; // scontri normali: incrinare i gusci conta più che incassare
-    // Boss: Frattura solo se avrò un turno fra i suoi prossimi due: se annuncia, torno in Egida.
+    if (!foe.boss) return 'affondo'; // scontri normali: incrinare i gusci conta più che incassare
+    // Boss: Affondo solo se avrò un turno fra i suoi prossimi due: se annuncia, torno in Egida.
     const idx = [];
-    view.timeline.forEach((sl, i) => { if (i > 0 && sl.unitId === foe.id) idx.push(i); });
-    const mine = view.timeline.findIndex((sl, i) => i > 0 && sl.unitId === me.id);
-    if (foe.broken) return 'frattura';
-    if (idx.length >= 2 && mine > 0 && mine < idx[1]) return 'frattura';
+    view.ordito.forEach((sl, i) => { if (i > 0 && sl.unitId === foe.id) idx.push(i); });
+    const mine = view.ordito.findIndex((sl, i) => i > 0 && sl.unitId === me.id);
+    if (foe.infranto) return 'affondo';
+    if (idx.length >= 2 && mine > 0 && mine < idx[1]) return 'affondo';
     return 'egida';
   }
 
@@ -221,10 +220,10 @@ export function expertPolicy(opts = {}) {
       if (target.erased) b += 90;
       if (target.overheated && !target.sustained) {
         // Se Lyra agisce comunque prima di NOVE, Kaelen le lascia il compito.
-        const iN = view.timeline.findIndex((x) => x.unitId === target.id);
-        const iL = view.timeline.findIndex((x, i) => i > 0 && x.unitId === 'lyra');
+        const iN = view.ordito.findIndex((x) => x.unitId === target.id);
+        const iL = view.ordito.findIndex((x, i) => i > 0 && x.unitId === 'lyra');
         const lyraWill = me.id !== 'lyra' && iL >= 0 && iN >= 0 && iL < iN && allies.some((h) => h.id === 'lyra' && !h.erased);
-        b += o.noOverclock ? 0 : lyraWill ? 8 : 45;
+        b += o.noFuorigiri ? 0 : lyraWill ? 8 : 45;
       }
       return b;
     };
@@ -239,7 +238,6 @@ export function expertPolicy(opts = {}) {
     if (a.type === 'item') {
       const it = ITEMS[a.id];
       const t = view.heroes.find((h) => h.id === a.target);
-      if (it.effect === 'revive') return 220;
       const missing = t.maxHp - t.hp;
       if (hpPct(t) >= 0.4) return -10 + supportBonus(t) * 0.5;
       return Math.min(it.amount, missing) * 0.8 * (hpPct(t) < 0.25 ? 2.2 : 1.2) + supportBonus(t);
@@ -252,16 +250,16 @@ export function expertPolicy(opts = {}) {
       const targets = ab.target === 'allEnemies' ? view.enemies : [target];
       let dmg = 0;
       for (const e of targets) {
-        let d = expectedDamage(view, memory, me, ab, e, { useRelations: !o.noBreak });
+        let d = expectedDamage(view, memory, me, ab, e, { useRelations: !o.noInfranto });
         if (d < 0) { dmg += d * 3; continue; }
         if (e.hp != null && d >= e.hp) d = e.hp + 30; // colpo di grazia
         dmg += d;
-        if (!o.noBreak) {
+        if (!o.noInfranto) {
           const rel = relOf(memory, e, ab.element);
           if (rel === 'unknown') s += 8; // sondare
-          const amount = a.flagged ? 0 : breakAmount(memory, me, ab, e);
+          const amount = a.flagged ? 0 : intaccoDi(memory, me, ab, e);
           const urgent = plan && plan.enemy.id === e.id;
-          if (e.shield != null && e.shield > 0 && !e.broken && amount > 0) {
+          if (e.shield != null && e.shield > 0 && !e.infranto && amount > 0) {
             if (amount >= e.shield) s += 45 + (e.telegraph ? 150 : 0);
             else s += 12 * amount + (urgent ? (plan.feasible ? 100 + 25 * amount : 15 * amount) : 0);
           } else if (e.shield == null && amount > 0) s += 10 * amount + (urgent ? 40 : 0); // Ombra: si incrina alla cieca
@@ -271,52 +269,40 @@ export function expertPolicy(opts = {}) {
       }
       s += dmg * (rankVal('standard') / rankVal(ab.rank));
       if (ab.heat && me.heat + ab.heat > RULES.heat.overheatAbove) {
-        if (o.noOverclock) s -= 1000;
+        if (o.noFuorigiri) s -= 1000;
         else if (!supporterAlive) s -= 15;
       }
       if (ab.cadenza) {
         s += 20;
         if (view.controcanto.unlocked && !o.noControcanto && boss && inEclipse) s -= 1000; // serve al Controcanto
-        if (o.noTimeline && ab.timeline) s -= 1000;
+        if (o.noOrdito && ab.ordito) s -= 1000;
       }
       if (ab.effect === 'adesso') s += 30 * allies.length;
     } else {
-      // ---- supporto, Timeline, difesa ----
+      // ---- supporto, Ordito, difesa ----
       switch (ab.effect) {
         case 'delay': {
-          if (o.noTimeline) return -1000;
+          if (o.noOrdito) return -1000;
           const th = threats.find((t) => t.enemy.id === target.id);
           s = 20;
           if (th && plan && plan.enemy.id === target.id && !plan.feasible) s += th.area === 'all' ? 75 : (view.heroes.some((h) => h.id === 'kaelen' && h.alive && h.posture === 'egida') ? 10 : 60);
           else if (th) s += 15;
-          if (target.broken) s -= 15;
+          if (target.infranto) s -= 15;
           break;
         }
         case 'haste': {
-          if (o.noTimeline) return -1000;
+          if (o.noOrdito) return -1000;
           const best = target.id === 'nove' ? target.atk * 1.1 * (1 + Math.min(target.heat, RULES.heat.sustainedClamp) * RULES.heat.multPerPoint)
-            : target.atk * (target.posture === 'frattura' ? 1.5 * RULES.frattura.dealtMult : 1.0);
-          const next = view.timeline[1]?.unitId === target.id;
+            : target.atk * (target.posture === 'affondo' ? 1.5 * RULES.affondo.dealtMult : 1.0);
+          const next = view.ordito[1]?.unitId === target.id;
           s = (next ? 0.25 : 0.85) * best + supportBonus(target);
-          if (plan && !o.noBreak && !next) {
+          if (plan && !o.noInfranto && !next) {
             // Dare il turno a chi incrina di più, se serve a mandare in Infranto prima del colpo.
             const c = bestCrack(memory, target, plan.enemy, !o.noPosture);
             const already = plan.helpers.some((h) => h.id === target.id);
             if (c > 0 && plan.potential + (already ? 0 : c) + c * (already ? 1 : 0) >= plan.shield) s += 110 + 20 * c;
           }
-          if (boss?.broken || view.enemies.some((e) => e.broken)) s += 10;
-          break;
-        }
-        case 'barrier': {
-          if (target.barrier) return -20;
-          s = 6 + supportBonus(target);
-          const aoe = threats.find((t) => t.area === 'all');
-          const single = threats.find((t) => t.area === 'single');
-          const kaelenTanks = view.heroes.some((h) => h.id === 'kaelen' && h.alive && h.posture === 'egida' && !h.erased);
-          const lowest = [...view.heroes.filter((h) => h.alive)].sort((x, y) => hpPct(x) - hpPct(y))[0];
-          if (aoe && !(plan && plan.feasible)) s += 55 + 30 * (1 - hpPct(target)) - (target.id === 'kaelen' ? 30 : 0);
-          else if (single && ((kaelenTanks && target.id === 'kaelen') || (!kaelenTanks && target.id === lowest.id))) s += 35;
-          else if (blind && boss) s += 22 + 20 * (1 - hpPct(target));
+          if (boss?.infranto || view.enemies.some((e) => e.infranto)) s += 10;
           break;
         }
         case 'heal': {
@@ -328,22 +314,13 @@ export function expertPolicy(opts = {}) {
           if (boss && boss.phase === 1 && boss.hp != null && boss.hp < boss.maxHp * o.finishBelow && hpPct(target) > 0.15) s *= 0.3;
           break;
         }
-        case 'call': s = 4 + supportBonus(target); break;
+        case 'chiama': s = 4 + supportBonus(target); break;
         case 'cover': {
           s = 2 + supportBonus(target);
-          if (threats.some((t) => t.area === 'all' && t.soon) && !(plan && plan.feasible)) s += 55 + 20 * (1 - hpPct(target)) - (target.barrier ? 30 : 0);
+          if (threats.some((t) => t.area === 'all' && t.soon) && !(plan && plan.feasible)) s += 55 + 20 * (1 - hpPct(target));
           break;
         }
-        case 'brace': {
-          s = 3;
-          const soon = threats.filter((t) => t.soon);
-          if (plan && plan.feasible) s = 3;
-          else if (soon.some((t) => t.area === 'single')) s = 85;
-          else if (soon.some((t) => t.area === 'all')) s = 30;
-          else if (blind && boss) s = 24;
-          break;
-        }
-        case 'vent': s = view.legalActions.filter((x) => !FREE(x)).length === 1 ? 0 : (o.noOverclock && me.heat + 30 > RULES.heat.overheatAbove ? 60 : -60); break;
+        case 'vent': s = view.legalActions.filter((x) => !FREE(x)).length === 1 ? 0 : (o.noFuorigiri && me.heat + 30 > RULES.heat.overheatAbove ? 60 : -60); break;
         default: s = 0;
       }
     }
@@ -362,7 +339,7 @@ export function expertPolicy(opts = {}) {
       // --- mossa casuale (errore del giocatore medio): mai un'incastonatura per sbaglio ---
       if (o.eps > 0 && ctx.rng.float() < o.eps) return ctx.rng.pick(legal.filter((a) => a.type !== 'embed'));
       const threats = threatInfo(view, me);
-      const plan = o.noBreak ? null : breakPlan(view, ctx.memory, me, threats);
+      const plan = o.noInfranto ? null : pianoInfranto(view, ctx.memory, me, threats);
 
       // --- Vampata (azione gratuita) ---
       const embeds = legal.filter((a) => a.type === 'embed');
@@ -382,7 +359,7 @@ export function expertPolicy(opts = {}) {
       let best = mains[0], bestScore = -Infinity;
       for (const a of mains) {
         // Chi non cerca l'Infranto sceglie a caso fra mosse equivalenti (nessun favore dall'ordine dei menu).
-        const sc = score(view, ctx, me, a, threats, plan) + (o.noBreak ? ctx.rng.float() * 1e-3 : 0);
+        const sc = score(view, ctx, me, a, threats, plan) + (o.noInfranto ? ctx.rng.float() * 1e-3 : 0);
         if (sc > bestScore) { bestScore = sc; best = a; }
       }
       return best;

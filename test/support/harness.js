@@ -3,12 +3,22 @@
 // le politiche dei bot no (vedi test/bots.honesty.test.js).
 
 import {
-  createBattle, applyAction, runEnemyTurn, observe, observePreview, previewTimeline, isOver, getLegalActions,
+  createBattle, applyAction, runEnemyTurn, observe, observePreview, previewOrdito, isOver, getLegalActions,
 } from '../../src/combat/index.js';
 import { makeRng } from '../../src/combat/rng.js';
 import { ABILITIES, ITEMS } from '../../src/data/combat/abilities.js';
 import { RULES } from '../../src/data/combat/rules.js';
 import { FRAGMENT_IDS } from '../../src/data/combat/fragments.js';
+import { ENCOUNTERS } from '../../src/data/combat/encounters.js';
+
+// Incontro di PROVA, solo per i test (non è nei dati del gioco): i tre eroi contro tre Sordine,
+// senza regole d'incontro. Serve ai test di meccanica che vogliono un nemico semplice e il party
+// intero dal primo turno; i quattro incontri veri sono E1–E4 (test/encounters.test.js non lo vede:
+// ogni file di test gira in un processo suo).
+ENCOUNTERS.PROVA = {
+  id: 'PROVA', name: 'Tre Sordine (fixture dei test)', kind: 'normal', fragmentsObtainable: ['F1', 'F2', 'F3'],
+  waves: [{ heroes: ['kaelen', 'lyra', 'nove'], enemies: ['sordina', 'sordina', 'sordina'] }],
+};
 
 export const KEPT = Object.fromEntries(FRAGMENT_IDS.map((f) => [f, 'kept']));
 export const unit = (state, id) => state.units.find((u) => u.id === id);
@@ -29,7 +39,7 @@ const rankOf = (a) => (a.type === 'controcanto' ? RULES.controcanto.rank
   : a.type === 'item' ? ITEMS[a.id].rank : a.type === 'ability' ? ABILITIES[a.id].rank : 'standard') ?? 'standard';
 // Eventi dopo i quali una previsione fatta PRIMA non è più tenuta a valere: sono proprio
 // le manipolazioni che l'anteprima dell'azione mostra, oppure uscite ed entrate di scena.
-const DISTURB = new Set(['timeline_delay', 'timeline_haste', 'broken', 'ko', 'revive', 'wave_start', 'fragment_embedded']);
+const DISTURB = new Set(['indugio', 'sprone', 'infranto', 'ko', 'revive', 'wave_start', 'fragment_embedded']);
 
 /** true se `a` è un prefisso di `b` o viceversa (liste di id). */
 function agree(a, b) {
@@ -39,7 +49,7 @@ function agree(a, b) {
 }
 
 /**
- * Gioca una battaglia verificando a OGNI passo che la Timeline non menta (C1):
+ * Gioca una battaglia verificando a OGNI passo che l’Ordito non menta (C1):
  *  (a) azione di un eroe: l'anteprima «dopo» mostrata per quell'azione coincide con l'ordine
  *      reale dopo averla eseguita; le unità cadute spariscono, chi resta non cambia ordine;
  *  (b) turno nemico: l'ordine che seguiva il nemico resta quello mostrato (meno i caduti);
@@ -59,7 +69,7 @@ export function playChecked({ encounterId, party, seed, policy, slots = 12, coll
   while (!isOver(state)) {
     if (++guard > 6000) throw new Error('battaglia non terminata');
     const actor = unit(state, state.current);
-    const before = previewTimeline(state, null, { slots }).before;
+    const before = previewOrdito(state, null, { slots }).before;
     if (before[0].unitId !== state.current) out.mismatches.push({ kind: 'current', seed, turn: state.turnCount });
     if (!pending) pending = { list: ids(before), idx: 0 };
     let res, expected, free = false, rank = 'standard';
@@ -69,7 +79,7 @@ export function playChecked({ encounterId, party, seed, policy, slots = 12, coll
       const action = policy.decide(observe(state), ctx);
       free = isFree(action);
       rank = rankOf(action);
-      expected = ids(previewTimeline(state, action, { slots }).after);
+      expected = ids(previewOrdito(state, action, { slots }).after);
       res = applyAction(state, action);
     } else {
       expected = ids(before).slice(1);
@@ -85,14 +95,14 @@ export function playChecked({ encounterId, party, seed, policy, slots = 12, coll
 
     const existed = new Set(prev.units.filter((u) => u.present).map((u) => u.id));
     const alive = new Set(state.units.filter((u) => u.alive && u.present).map((u) => u.id));
-    const actual = ids(previewTimeline(state, null, { slots }).before).filter((id) => existed.has(id));
+    const actual = ids(previewOrdito(state, null, { slots }).before).filter((id) => existed.has(id));
     const exp = expected.filter((id) => alive.has(id));
     if (!agree(exp, actual)) out.mismatches.push({ kind: actor.side === 'hero' ? 'preview' : 'enemy', seed, turn: prev.turnCount, exp, actual });
     out.slotsChecked += Math.min(exp.length, actual.length);
     const spawned = res.events.some((e) => e.type === 'wave_start');
     if (!free && !spawned && exp.length && state.current !== exp[0]) out.mismatches.push({ kind: 'next', seed, turn: prev.turnCount });
 
-    // (d) previsione lunga: vale finché nessuno manipola la Timeline.
+    // (d) previsione lunga: vale finché nessuno manipola l’Ordito.
     if (!free) {
       const disturbed = rank !== 'standard' || res.events.some((e) => DISTURB.has(e.type));
       if (disturbed) pending = null;
@@ -124,7 +134,7 @@ export function invariantErrors(state) {
       if (u.barrier && !(u.barrier.amount > 0)) errs.push(`${u.id}.barrier non positiva`);
     } else {
       if (!Number.isInteger(u.shield) || u.shield < 0 || u.shield > u.maxShield) errs.push(`${u.id}.shield fuori intervallo: ${u.shield}/${u.maxShield}`);
-      if (u.broken !== (u.shield === 0)) errs.push(`${u.id}: broken=${u.broken} con shield=${u.shield}`);
+      if (u.infranto !== (u.shield === 0)) errs.push(`${u.id}: infranto=${u.infranto} con shield=${u.shield}`);
       if (!(u.rage >= 1) || !Number.isFinite(u.rage)) errs.push(`${u.id}.rage non valida: ${u.rage}`);
     }
   }
@@ -190,7 +200,7 @@ export function topUp(state) {
 
 /** Stato in Fase 2 di Malakor, al turno di un eroe, a partire da un party dato. */
 export function phase2(party, seed = 7) {
-  let s = advanceTo(createBattle('E5', party, seed), 'kaelen');
+  let s = advanceTo(createBattle('E4', party, seed), 'kaelen');
   boss(s).hp = 1;
   const res = act(s, { type: 'ability', id: 'k_strike' });
   s = res.state;

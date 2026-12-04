@@ -4,12 +4,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  createBattle, applyAction, runEnemyTurn, observe, observePreview, previewTimeline, getLegalActions, isOver, cloneState,
+  createBattle, applyAction, runEnemyTurn, observe, observePreview, previewOrdito, getLegalActions, isOver, cloneState,
   chooseEnemyAction, heroStats, embedFromMenu, recoverAfterFight, restAtBrace, exportParty, HIDDEN_NAME,
 } from '../src/combat/index.js';
 import { RULES } from '../src/data/combat/rules.js';
 import { ABILITIES } from '../src/data/combat/abilities.js';
-import { tick } from '../src/combat/timeline.js';
+import { tick } from '../src/combat/ordito.js';
 import { POLICIES } from '../sim/policies.js';
 import { bossParty } from '../sim/scenarios.js';
 import { unit, boss, ids, ofType, advanceTo, act, legal, damageTo, drive, step, topUp, phase2, KEPT } from './support/harness.js';
@@ -21,27 +21,27 @@ const toEnemyTurn = (state) => { let s = state; while (unit(s, s.current).side =
 
 // ------------------------------------------------------------------ Risonanza / Infranto
 test('Infranto: Risonanza a zero ⇒ colpo annunciato annullato, turno perso, +50 % danni, ricarica', () => {
-  const s = createBattle('E2', {}, 3);
+  const s = createBattle('PROVA', {}, 3);
   assert.equal(s.current, 'lyra');
   const e1 = unit(s, 'e1');
   assert.equal(e1.shield, 3);
   e1.shield = 1; e1.charging = 's_toll';
   const atBefore = e1.at;
   const frost = { type: 'ability', id: 'l_frost', target: 'e1' };
-  const pv = previewTimeline(s, frost);
+  const pv = previewOrdito(s, frost);
   const shift = pv.shifts.find((x) => x.unitId === 'e1');
   assert.ok(shift && (shift.delta === null || shift.delta > 0), "l'anteprima mostra il nemico che scivola indietro");
   const r = applyAction(s, frost);
-  const b = ofType(r.events, 'broken')[0];
+  const b = ofType(r.events, 'infranto')[0];
   assert.deepEqual({ targetId: b.targetId, cancelled: b.cancelled }, { targetId: 'e1', cancelled: 's_toll' });
   const e = unit(r.state, 'e1');
-  assert.equal(e.broken, true); assert.equal(e.shield, 0); assert.equal(e.charging, null);
+  assert.equal(e.infranto, true); assert.equal(e.shield, 0); assert.equal(e.charging, null);
   assert.equal(e.at, atBefore + RULES.rank.standard * tick(e.speed), 'spinto indietro di un turno intero');
-  assert.deepEqual(ids(previewTimeline(r.state).before).slice(0, 7), ids(pv.after).slice(0, 7));
+  assert.deepEqual(ids(previewOrdito(r.state).before).slice(0, 7), ids(pv.after).slice(0, 7));
   // Colpire un Infranto non «incrina» oltre: nessun nuovo evento di Risonanza.
   let st = r.state, restored = null, enemyActedWhileBroken = false;
   while (!restored) {
-    if (st.current === 'e1') enemyActedWhileBroken = unit(st, 'e1').broken;
+    if (st.current === 'e1') enemyActedWhileBroken = unit(st, 'e1').infranto;
     const res = step(st);
     assert.equal(ofType(res.events, 'resonance_reduced').filter((x) => x.targetId === 'e1').length, 0);
     restored = ofType(res.events, 'resonance_restored').find((x) => x.targetId === 'e1');
@@ -51,22 +51,22 @@ test('Infranto: Risonanza a zero ⇒ colpo annunciato annullato, turno perso, +5
   assert.equal(enemyActedWhileBroken, false);
   assert.equal(restored.shield, 3);
   assert.equal(st.current, 'e1');
-  assert.equal(unit(st, 'e1').broken, false);
+  assert.equal(unit(st, 'e1').infranto, false);
 });
 
 test('Infranto e guscio: danni ×1,5 su un Infranto; ×guard finché la Risonanza è intatta', () => {
-  const s = createBattle('E2', {}, 11);
+  const s = createBattle('PROVA', {}, 11);
   const ray = { type: 'ability', id: 'l_ray', target: 'e1' };
   const open = damageTo(applyAction(twin(s, (x) => { unit(x, 'e1').shield = 0; }), ray).events, 'e1');
-  const broken = damageTo(applyAction(twin(s, (x) => { unit(x, 'e1').shield = 0; unit(x, 'e1').broken = true; }), ray).events, 'e1');
+  const infranto = damageTo(applyAction(twin(s, (x) => { unit(x, 'e1').shield = 0; unit(x, 'e1').infranto = true; }), ray).events, 'e1');
   const shelled = damageTo(applyAction(s, ray).events, 'e1');
-  near(broken / open, RULES.brokenDamageMult, 0.06, 'Infranto');
+  near(infranto / open, RULES.infrantoDamageMult, 0.06, 'Infranto');
   near(shelled / open, unit(s, 'e1').guard, 0.06, 'guscio');
   assert.equal(unit(s, 'e1').guard, 0.4);
 });
 
-test('Debolezze: solo i colpi sulla debolezza (o in Frattura) incrinano; gli elementi assorbiti curano', () => {
-  const s = createBattle('E3', {}, 5); // e1 rosso: debole ghiaccio, assorbe fuoco
+test('Debolezze: solo i colpi sulla debolezza (o in Affondo) incrinano; gli elementi assorbiti curano', () => {
+  const s = createBattle('E2', {}, 5); // e1 rosso: debole ghiaccio, assorbe fuoco
   const frost = applyAction(s, { type: 'ability', id: 'l_frost', target: 'e1' });
   assert.equal(unit(frost.state, 'e1').shield, 2);
   assert.equal(ofType(frost.events, 'damage')[0].relation, 'weak');
@@ -86,8 +86,8 @@ test('Debolezze: solo i colpi sulla debolezza (o in Frattura) incrinano; gli ele
 });
 
 // ------------------------------------------------------------------ Posture di Kaelen
-test('Posture: Egida provoca, riduce e contrattacca (senza consumare turni né incrinare); Frattura espone', () => {
-  const base = topUp(toEnemyTurn(createBattle('E2', {}, 21)));
+test('Posture: Egida provoca, riduce e contrattacca (senza consumare turni né incrinare); Affondo espone', () => {
+  const base = topUp(toEnemyTurn(createBattle('PROVA', {}, 21)));
   const foe = base.current;
   unit(base, foe).shield = 1; unit(base, foe).weak.push('physical');
   const eg = runEnemyTurn(twin(base, (x) => { unit(x, 'kaelen').posture = 'egida'; }));
@@ -96,48 +96,48 @@ test('Posture: Egida provoca, riduce e contrattacca (senza consumare turni né i
   const counter = ofType(eg.events, 'counter');
   assert.equal(counter.length, 1);
   assert.equal(unit(eg.state, foe).shield, 1, 'il contrattacco non incrina nemmeno su una debolezza');
-  assert.equal(unit(eg.state, 'kaelen').at, unit(base, 'kaelen').at, 'il contrattacco non sposta Kaelen nella Timeline');
+  assert.equal(unit(eg.state, 'kaelen').at, unit(base, 'kaelen').at, 'il contrattacco non sposta Kaelen nell’Ordito');
   assert.ok(damageTo(eg.events, foe, { reaction: true }) > 0);
-  const fr = runEnemyTurn(twin(base, (x) => { unit(x, 'kaelen').posture = 'frattura'; unit(x, 'kaelen').hp = 100; }));
+  const fr = runEnemyTurn(twin(base, (x) => { unit(x, 'kaelen').posture = 'affondo'; unit(x, 'kaelen').hp = 100; }));
   assert.equal(ofType(fr.events, 'enemy_action')[0].provoked, false);
   assert.deepEqual(ofType(fr.events, 'enemy_action')[0].targets, ['kaelen'], 'senza provocazione: chi ha meno vita in proporzione');
   assert.equal(ofType(fr.events, 'counter').length, 0);
-  near(damageTo(fr.events, 'kaelen') / damageTo(eg.events, 'kaelen'), RULES.frattura.takenMult / RULES.egida.takenMult, 0.12, 'Frattura/Egida');
+  near(damageTo(fr.events, 'kaelen') / damageTo(eg.events, 'kaelen'), RULES.affondo.takenMult / RULES.egida.takenMult, 0.12, 'Affondo/Egida');
   const braced = runEnemyTurn(twin(base, (x) => { unit(x, 'kaelen').braced = true; }));
   near(damageTo(braced.events, 'kaelen') / damageTo(eg.events, 'kaelen'), RULES.braceMult, 0.12, 'Saldo');
-  const low = (x) => { unit(x, 'kaelen').posture = 'frattura'; unit(x, 'lyra').hp = 60; };
+  const low = (x) => { unit(x, 'kaelen').posture = 'affondo'; unit(x, 'lyra').hp = 60; };
   const plain = runEnemyTurn(twin(base, low));
   const covered = runEnemyTurn(twin(base, (x) => { low(x); unit(x, 'lyra').covered = true; }));
   assert.deepEqual(ofType(plain.events, 'enemy_action')[0].targets, ['lyra']);
   near(damageTo(covered.events, 'lyra') / damageTo(plain.events, 'lyra'), RULES.coverMult, 0.12, 'Dietro di me');
 });
 
-test('Posture: il cambio è gratuito, una volta per turno; le abilità seguono la postura; Frattura incrina e fa più male', () => {
-  const s = advanceTo(createBattle('E2', {}, 8), 'kaelen');
+test('Posture: il cambio è gratuito, una volta per turno; le abilità seguono la postura; Affondo incrina e fa più male', () => {
+  const s = advanceTo(createBattle('PROVA', {}, 8), 'kaelen');
   const names = (st) => mains(st).map((a) => a.id);
   assert.ok(names(s).includes('k_brace') && names(s).includes('k_cover') && !names(s).includes('k_cleave'));
   const r = act(s, { type: 'stance' });
   assert.equal(r.state.current, 'kaelen');
   assert.equal(r.state.turnCount, s.turnCount);
-  assert.equal(unit(r.state, 'kaelen').posture, 'frattura');
+  assert.equal(unit(r.state, 'kaelen').posture, 'affondo');
   assert.ok(!legal(r.state).some((a) => a.type === 'stance'), 'un solo cambio per turno');
   assert.ok(names(r.state).includes('k_cleave') && !names(r.state).includes('k_brace'));
-  assert.deepEqual(ids(previewTimeline(s, { type: 'stance' }).after), ids(previewTimeline(s).before), 'cambiare postura non muove la Timeline');
+  assert.deepEqual(ids(previewOrdito(s, { type: 'stance' }).after), ids(previewOrdito(s).before), 'cambiare postura non muove l’Ordito');
   const strike = { type: 'ability', id: 'k_strike', target: 'e2' };
-  const inEgida = applyAction(s, strike), inFrattura = applyAction(r.state, strike);
-  assert.equal(unit(inEgida.state, 'e2').shield, 4);
-  assert.equal(unit(inFrattura.state, 'e2').shield, 3, 'in Frattura ogni colpo incrina di 1');
-  assert.equal(ofType(inFrattura.events, 'cracked').length, 1);
+  const inEgida = applyAction(s, strike), inAffondo = applyAction(r.state, strike);
+  assert.equal(unit(inEgida.state, 'e2').shield, 3);
+  assert.equal(unit(inAffondo.state, 'e2').shield, 2, 'in Affondo ogni colpo incrina di 1');
+  assert.equal(ofType(inAffondo.events, 'cracked').length, 1);
   const cleave = act(r.state, { type: 'ability', id: 'k_cleave', target: 'e2' });
-  assert.equal(unit(cleave.state, 'e2').shield, 2, 'Spaccata: 1 forzato + 1 di Frattura');
+  assert.equal(unit(cleave.state, 'e2').shield, 1, 'Spaccata: 1 forzato + 1 di Affondo');
   assert.equal(unit(cleave.state, 'kaelen').at, r.state.now + RULES.rank.heavy * tick(10), 'rango pesante');
-  const next = advanceTo(inFrattura.state, 'kaelen');
+  const next = advanceTo(inAffondo.state, 'kaelen');
   assert.ok(legal(next).some((a) => a.type === 'stance'), 'al turno dopo si può cambiare di nuovo');
 });
 
-// ------------------------------------------------------------------ Overclock di NOVE
-test('Overclock: oltre 80 % ⇒ Sfiato forzato con le tre note; il calore moltiplica i danni', () => {
-  const s = advanceTo(createBattle('E5', bossParty('zero', false), 4), 'nove');
+// ------------------------------------------------------------------ Fuorigiri di NOVE
+test('Fuorigiri: oltre 80 % ⇒ Sfiato forzato con le tre note; il calore moltiplica i danni', () => {
+  const s = advanceTo(createBattle('E4', bossParty('zero', false), 4), 'nove');
   const arc = { type: 'ability', id: 'n_arc', target: 'e1' };
   const cold = damageTo(applyAction(twin(s, (x) => { unit(x, 'nove').heat = 0; unit(x, 'e1').shield = 0; unit(x, 'e1').weak = []; }), arc).events, 'e1');
   const hot = damageTo(applyAction(twin(s, (x) => { unit(x, 'nove').heat = 60; unit(x, 'e1').shield = 0; unit(x, 'e1').weak = []; }), arc).events, 'e1');
@@ -159,7 +159,7 @@ test('Overclock: oltre 80 % ⇒ Sfiato forzato con le tre note; il calore moltip
   assert.equal(unit(vent.state, 'nove').heat, 0);
   assert.equal(unit(vent.state, 'nove').overheated, false);
   // Senza la Nozione: nessuna riparazione.
-  const bare = createBattle('E4', {}, 4);
+  const bare = createBattle('E3', {}, 4);
   const b2 = advanceTo(bare, 'nove'); unit(b2, 'nove').heat = 40;
   const v2 = act(b2, { type: 'ability', id: 'n_vent' });
   assert.equal(ofType(v2.events, 'sfiato')[0].forced, false);
@@ -167,9 +167,9 @@ test('Overclock: oltre 80 % ⇒ Sfiato forzato con le tre note; il calore moltip
   assert.ok(!mains(advanceTo(bare, 'nove')).some((a) => a.id === 'n_vent'), 'a calore zero lo Sfiato non è offerto');
 });
 
-test("Overclock: un'azione di supporto di un compagno regge il calore (niente Sfiato forzato, calore a 70)", () => {
-  for (const [hero, match] of [['lyra', { type: 'ability', id: 'l_heal', target: 'nove' }], ['kaelen', { type: 'ability', id: 'call', target: 'nove' }], ['kaelen', { type: 'ability', id: 'k_cover', target: 'nove' }], ['lyra', { type: 'item', id: 'tonic', target: 'nove' }]]) {
-    let s = advanceTo(createBattle('E4', {}, 4), 'nove');
+test("Fuorigiri: un'azione di supporto di un compagno regge il calore (niente Sfiato forzato, calore a 70)", () => {
+  for (const [hero, match] of [['lyra', { type: 'ability', id: 'l_heal', target: 'nove' }], ['kaelen', { type: 'ability', id: 'chiama', target: 'nove' }], ['kaelen', { type: 'ability', id: 'k_cover', target: 'nove' }], ['lyra', { type: 'item', id: 'tonic', target: 'nove' }]]) {
+    let s = advanceTo(createBattle('E3', {}, 4), 'nove');
     unit(s, 'nove').heat = 70;
     s = topUp(act(s, { type: 'ability', id: 'n_arc', target: 'e1' }).state);
     assert.equal(unit(s, 'nove').overheated, true);
@@ -184,9 +184,9 @@ test("Overclock: un'azione di supporto di un compagno regge il calore (niente Sf
   }
 });
 
-test('Overclock: chi è surriscaldato subisce di più; il tutorial fa entrare NOVE già a 100 %', () => {
-  const base = topUp(toEnemyTurn(createBattle('E4', {}, 2)));
-  const setup = (x) => { unit(x, 'kaelen').posture = 'frattura'; unit(x, 'nove').hp = 200; };
+test('Fuorigiri: chi è surriscaldato subisce di più; il tutorial fa entrare NOVE già a 100 %', () => {
+  const base = topUp(toEnemyTurn(createBattle('E3', {}, 2)));
+  const setup = (x) => { unit(x, 'kaelen').posture = 'affondo'; unit(x, 'nove').hp = 200; };
   const a = runEnemyTurn(twin(base, setup));
   const b = runEnemyTurn(twin(base, (x) => { setup(x); unit(x, 'nove').overheated = true; unit(x, 'nove').heat = 90; }));
   near(damageTo(b.events, 'nove') / damageTo(a.events, 'nove'), RULES.heat.overheatedTakenMult, 0.12);
@@ -194,7 +194,7 @@ test('Overclock: chi è surriscaldato subisce di più; il tutorial fa entrare NO
 
 // ------------------------------------------------------------------ Cadenze Finali
 test('Cadenza: la barra si riempie in modo deterministico e le tre Cadenze fanno ciò che dicono', () => {
-  const s0 = createBattle('E5', bossParty('seven', false), 6);
+  const s0 = createBattle('E4', bossParty('seven', false), 6);
   // Guadagni: attacco +10, sulla debolezza +5, supporto +6, colpo subito +12.
   const g = (st, id) => unit(st, id).gauge;
   assert.equal(g(applyAction(s0, { type: 'ability', id: 'l_ray', target: 'e1' }).state, 'lyra'), 10);
@@ -205,7 +205,7 @@ test('Cadenza: la barra si riempie in modo deterministico e le tre Cadenze fanno
   assert.ok(!mains(s0).some((a) => a.id === 'l_now'));
 
   // «Passo Avanti» (Kaelen): tre punti di Risonanza, Incrinato, Kaelen saldo.
-  const k = advanceTo(createBattle('E5', bossParty('typical', false), 6), 'kaelen');
+  const k = advanceTo(createBattle('E4', bossParty('typical', false), 6), 'kaelen');
   unit(k, 'kaelen').gauge = 100; boss(k).shield = 5;
   const step1 = act(k, { type: 'ability', id: 'k_step', target: 'e1' });
   assert.equal(ofType(step1.events, 'cadenza')[0].abilityId, 'k_step');
@@ -215,22 +215,22 @@ test('Cadenza: la barra si riempie in modo deterministico e le tre Cadenze fanno
   assert.equal(unit(step1.state, 'kaelen').gauge, 10, 'azzerata, poi +10 per il colpo');
 
   // «Adesso» (Lyra): i compagni agiscono subito, nello stesso ordine relativo.
-  const l = createBattle('E5', bossParty('typical', false), 6);
+  const l = createBattle('E4', bossParty('typical', false), 6);
   unit(l, 'lyra').gauge = 100;
-  const order = ids(previewTimeline(l).before).filter((id) => id === 'kaelen' || id === 'nove');
+  const order = ids(previewOrdito(l).before).filter((id) => id === 'kaelen' || id === 'nove');
   const now = { type: 'ability', id: 'l_now', target: null };
-  const pv = previewTimeline(l, now);
+  const pv = previewOrdito(l, now);
   const rn = applyAction(l, now);
   assert.deepEqual(ids(pv.after).slice(0, 2), [order[0], order[1]]);
   assert.equal(rn.state.current, order[0]);
   assert.equal(advanceTo(step(rn.state).state, order[1]).turnCount, rn.state.turnCount + 1, 'il secondo compagno agisce subito dopo il primo');
-  assert.equal(ofType(rn.events, 'timeline_haste').length, 2);
+  assert.equal(ofType(rn.events, 'sprone').length, 2);
   // …e più si è «rimandato», più colpisce.
   const lazy = twin(l, (x) => { x.rimando = 400; });
   near(damageTo(applyAction(lazy, now).events, 'e1') / damageTo(rn.events, 'e1'), (1.2 + 0.003 * 400) / 1.2, 0.06, 'rimando');
 
   // «Cento per Cento» (NOVE): colpisce come a calore pieno e porta il calore a 100.
-  const n = advanceTo(createBattle('E5', bossParty('typical', false), 6), 'nove');
+  const n = advanceTo(createBattle('E4', bossParty('typical', false), 6), 'nove');
   unit(n, 'nove').gauge = 100; unit(n, 'nove').heat = 0;
   const full = act(n, { type: 'ability', id: 'n_full' });
   assert.equal(unit(full.state, 'nove').heat, 100);
@@ -245,9 +245,9 @@ test('Cadenza: la barra si riempie in modo deterministico e le tre Cadenze fanno
 test('Controcanto: serve il patto del falò, i tre in piedi e mezza Cadenza ciascuno', () => {
   const party = (pact, gauge = 60) => ({ ...bossParty('typical', pact), heroes: { kaelen: { gauge }, lyra: { gauge }, nove: { gauge } } });
   const has = (st) => legal(st).some((a) => a.type === 'controcanto');
-  assert.equal(has(createBattle('E5', party(false), 1)), false, 'senza patto: mai');
-  assert.equal(has(createBattle('E5', party(true, 49)), 1), false, 'Cadenza insufficiente');
-  const s = createBattle('E5', party(true), 1);
+  assert.equal(has(createBattle('E4', party(false), 1)), false, 'senza patto: mai');
+  assert.equal(has(createBattle('E4', party(true, 49)), 1), false, 'Cadenza insufficiente');
+  const s = createBattle('E4', party(true), 1);
   assert.equal(has(s), true);
   assert.equal(observe(s).controcanto.ready, true);
   assert.equal(has(twin(s, (x) => { const n = unit(x, 'nove'); n.alive = false; n.hp = 0; })), false, 'uno dei tre a terra');
@@ -256,8 +256,8 @@ test('Controcanto: serve il patto del falò, i tre in piedi e mezza Cadenza cias
   assert.equal(ofType(r.events, 'controcanto').length, 1);
   assert.deepEqual(ofType(r.events, 'damage').filter((e) => !e.reaction).map((e) => e.sourceId), ['kaelen', 'lyra', 'nove']);
   for (const h of ['kaelen', 'lyra', 'nove']) assert.equal(unit(r.state, h).gauge, 60 - RULES.controcanto.gaugeCost + RULES.cadenza.onAttack);
-  assert.equal(unit(r.state, 'kaelen').posture, 'frattura');
-  assert.equal(boss(r.state).shield, 2, '2 forzati + 1 di Frattura, solo il primo colpo incrina');
+  assert.equal(unit(r.state, 'kaelen').posture, 'affondo');
+  assert.equal(boss(r.state).shield, 2, '2 forzati + 1 di Affondo, solo il primo colpo incrina');
   assert.equal(unit(r.state, 'lyra').at, s.now + RULES.rank.heavy * tick(unit(s, 'lyra').speed), 'rango pesante');
   assert.equal(has(r.state), false);
 });
@@ -265,7 +265,7 @@ test('Controcanto: serve il patto del falò, i tre in piedi e mezza Cadenza cias
 test('Controcanto: al più due volte per scontro, e la vista dice quante ne restano', () => {
   const full = (st) => twin(st, (x) => { for (const h of ['kaelen', 'lyra', 'nove']) unit(x, h).gauge = 100; });
   const has = (st) => legal(st).some((a) => a.type === 'controcanto');
-  let s = full(createBattle('E5', bossParty('typical', true), 3));
+  let s = full(createBattle('E4', bossParty('typical', true), 3));
   assert.equal(RULES.controcanto.perBattle, 2);
   assert.equal(observe(s).controcanto.usesLeft, 2);
   for (let n = 1; n <= RULES.controcanto.perBattle; n++) {
@@ -281,14 +281,14 @@ test('Controcanto: al più due volte per scontro, e la vista dice quante ne rest
   assert.equal(observe(s).controcanto.ready, false);
   assert.throws(() => applyAction(s, { type: 'controcanto', target: 'e1' }));
   // Senza patto non ce n'è nessuno da contare.
-  assert.equal(observe(createBattle('E5', bossParty('typical', false), 3)).controcanto.usesLeft, 0);
+  assert.equal(observe(createBattle('E4', bossParty('typical', false), 3)).controcanto.usesLeft, 0);
 });
 
 test('Controcanto: tre colpi leggeri — fa meno danno della Cadenza di Kaelen, il suo valore è ciò che tiene', () => {
   const sum = RULES.controcanto.hits.reduce((a, h) => a + h.power, 0);
   assert.ok(sum <= ABILITIES.k_step.power, `somma delle potenze ${sum} ≤ Passo Avanti ${ABILITIES.k_step.power}`);
   assert.deepEqual(RULES.controcanto.hits.map((h) => h.hero), ['kaelen', 'lyra', 'nove']);
-  assert.equal(RULES.controcanto.forcedBreak, 2);
+  assert.equal(RULES.controcanto.risonanza, 2);
 });
 
 test("Controcanto in Fase 2: dissolve lo stadio d'Eclissi, richiama i cancellati, concede due turni limpidi", () => {
@@ -303,7 +303,7 @@ test("Controcanto in Fase 2: dissolve lo stadio d'Eclissi, richiama i cancellati
   assert.deepEqual(ofType(r.events, 'eclipse_dissolved'), [{ type: 'eclipse_dissolved', from: 3 }]);
   assert.deepEqual(ofType(r.events, 'hero_called').map((e) => [e.heroId, e.by]), [[other, 'controcanto']]);
   assert.equal(r.state.eclipse.stage, 0);
-  assert.equal(observe(r.state).timeline.some((x) => x.masked), false);
+  assert.equal(observe(r.state).ordito.some((x) => x.masked), false);
   // La Penombra ritorna al terzo turno di Malakor dopo il Controcanto, non prima.
   let st = r.state, bossTurns = 0, returnedAt = null;
   while (returnedAt === null && bossTurns < 6) {
@@ -313,43 +313,43 @@ test("Controcanto in Fase 2: dissolve lo stadio d'Eclissi, richiama i cancellati
       if (e.type === 'eclipse_stage') returnedAt = bossTurns + 1; // l'evento precede il turn_start dello stesso turno
     }
     st = res.state;
-    boss(st).shield = boss(st).maxShield; boss(st).broken = false;
+    boss(st).shield = boss(st).maxShield; boss(st).infranto = false;
   }
   assert.equal(returnedAt, RULES.eclipse.dissolveRespite + 1);
 });
 
 // ------------------------------------------------------------------ Frammenti
 test('Frammenti custoditi: Nozioni attive (vista, anteprima, barriere, contrattacco) e Àncore', () => {
-  const v0 = observe(createBattle('E5', bossParty('zero', false), 1));
+  const v0 = observe(createBattle('E4', bossParty('zero', false), 1));
   assert.equal(v0.notions.length, 6);
-  assert.equal(v0.timeline.length, 9, 'F2 custodito: nona casella');
+  assert.equal(v0.ordito.length, 9, 'F2 custodito: nona casella');
   assert.equal(v0.enemies[0].hp, 1850, 'F3 custodito: vita del boss leggibile');
   assert.equal(v0.eclipse.anchors, 7);
-  const v7 = observe(createBattle('E5', bossParty('seven', false), 1));
+  const v7 = observe(createBattle('E4', bossParty('seven', false), 1));
   assert.deepEqual(v7.notions, []);
-  assert.equal(v7.timeline.length, 8);
+  assert.equal(v7.ordito.length, 8);
   assert.equal(v7.enemies[0].hp, null);
   assert.equal(v7.enemies[0].maxHp, null);
   assert.equal(v7.eclipse.anchors, 0);
   // F1: debolezze delle Sordine.
-  assert.deepEqual(observe(createBattle('E2', { fragments: { F1: 'kept' } }, 1)).enemies[0].known.weak, ['ice', 'fire']);
-  assert.deepEqual(observe(createBattle('E2', {}, 1)).enemies[0].known.weak, []);
+  assert.deepEqual(observe(createBattle('PROVA', { fragments: { F1: 'kept' } }, 1)).enemies[0].known.weak, ['ice', 'fire']);
+  assert.deepEqual(observe(createBattle('PROVA', {}, 1)).enemies[0].known.weak, []);
   // Un Frammento non ancora ottenibile a quel punto della storia è ignorato.
-  assert.equal(observe(createBattle('E2', { fragments: KEPT }, 1)).fragments.F5, 'missing');
+  assert.equal(observe(createBattle('PROVA', { fragments: KEPT }, 1)).fragments.F5, 'missing');
   // F4: barriere più lunghe.
-  const bar = (p) => ofType(applyAction(createBattle('E5', p, 1), { type: 'ability', id: 'l_barrier', target: 'kaelen' }).events, 'barrier')[0];
+  const bar = (p) => ofType(applyAction(createBattle('E4', p, 1), { type: 'ability', id: 'l_barrier', target: 'kaelen' }).events, 'barrier')[0];
   assert.equal(bar(bossParty('zero', false)).turns, 4);
   assert.equal(bar(bossParty('seven', false)).turns, 2);
   assert.equal(bar(bossParty('seven', false)).amount, 70);
   // F6: contrattacco doppio.
-  const base = topUp(toEnemyTurn(createBattle('E4', { fragments: { F1: 'kept' } }, 2)));
+  const base = topUp(toEnemyTurn(createBattle('PROVA', { fragments: { F1: 'kept' } }, 2)));
   const plain = runEnemyTurn(base);
   const strong = runEnemyTurn(twin(base, (x) => { x.party.fragments.F6 = 'kept'; }));
   near(damageTo(strong.events, 'e1', { reaction: true }) / damageTo(plain.events, 'e1', { reaction: true }), 2, 0.2, 'contrattacco');
 });
 
 test('Barriera: assorbe i danni fino alla sua quantità e scade dopo i turni del portatore', () => {
-  let s = advanceTo(createBattle('E4', {}, 2), 'lyra');
+  let s = advanceTo(createBattle('PROVA', {}, 2), 'lyra');
   const cast = act(topUp(s), { type: 'ability', id: 'l_barrier', target: 'kaelen' });
   assert.deepEqual(ofType(cast.events, 'barrier'), [{ type: 'barrier', targetId: 'kaelen', amount: 70, turns: 2 }]);
   s = toEnemyTurn(cast.state);
@@ -362,7 +362,7 @@ test('Barriera: assorbe i danni fino alla sua quantità e scade dopo i turni del
   assert.equal(unit(hit.state, 'kaelen').hp, hpBefore - d.amount);
   const ghost = twin(s, (x) => { unit(x, 'kaelen').barrier = null; });
   assert.equal(ofType(runEnemyTurn(ghost).events, 'damage').find((e) => e.targetId === 'kaelen').amount, d.amount + d.absorbedByBarrier);
-  let st = act(advanceTo(createBattle('E4', {}, 2), 'lyra'), { type: 'ability', id: 'l_barrier', target: 'lyra' }).state, lyraTurns = 0;
+  let st = act(advanceTo(createBattle('PROVA', {}, 2), 'lyra'), { type: 'ability', id: 'l_barrier', target: 'lyra' }).state, lyraTurns = 0;
   while (unit(st, 'lyra').barrier) {
     const res = step(topUp(st), st.current === 'lyra' ? { type: 'ability', id: 'l_ray' } : null);
     if (ofType(res.events, 'turn_start').some((e) => e.unitId === 'lyra')) lyraTurns++;
@@ -383,19 +383,19 @@ test('Incastonare dal menu: circa un livello + sfumatura, Nozione spenta, nessun
   const p = embedFromMenu({ fragments: KEPT }, 'F2', 'lyra');
   assert.equal(p.fragments.F2, 'lyra');
   assert.throws(() => embedFromMenu(p, 'F2', 'nove'), /non custodito/);
-  const s = createBattle('E5', p, 1);
+  const s = createBattle('E4', p, 1);
   assert.equal(unit(s, 'lyra').speed, 13);
-  assert.ok(!observe(s).notions.includes('extraSlot'));
+  assert.ok(!observe(s).notions.includes('bersagliAnnunciati'));
   assert.equal(boss(s).notes, 0);
   assert.equal(boss(s).rage, 1);
   assert.equal(legal(s).filter((a) => a.type === 'embed').length, 6);
 });
 
 test('Vampata (Fase 1): azione gratuita, una per turno, ripristino completo; il Frammento entra nel Registro', () => {
-  const s = createBattle('E5', bossParty('zero', false), 1);
+  const s = createBattle('E4', bossParty('zero', false), 1);
   assert.equal(legal(s).filter((a) => a.type === 'embed').length, 7);
   unit(s, 'lyra').hp = 9;
-  const pvBefore = ids(previewTimeline(s).before);
+  const pvBefore = ids(previewOrdito(s).before);
   const r = act(s, { type: 'embed', fragment: 'F4' });
   const L = unit(r.state, 'lyra');
   assert.equal(r.state.current, 'lyra', 'non chiude il turno');
@@ -410,17 +410,17 @@ test('Vampata (Fase 1): azione gratuita, una per turno, ripristino completo; il 
   assert.deepEqual(ofType(r.events, 'registro_burn'), [{ type: 'registro_burn', fragment: 'F4', notes: 1 }]);
   assert.equal(boss(r.state).rage, 1 + RULES.registro.notePower);
   assert.equal(legal(r.state).some((a) => a.type === 'embed'), false, 'al massimo una Vampata per turno');
-  assert.deepEqual(ids(previewTimeline(r.state).before), pvBefore, 'F4 non tocca la velocità: Timeline invariata');
+  assert.deepEqual(ids(previewOrdito(r.state).before), pvBefore, 'F4 non tocca la velocità: Ordito invariata');
   const v = observe(r.state);
-  assert.ok(!v.notions.includes('longBarrier'), 'la Nozione si spegne');
+  assert.ok(!v.notions.includes('indugioPiuUno'), 'la Nozione si spegne');
   assert.equal(v.eclipse.anchors, 6, "un'Àncora in meno");
   const next = advanceTo(act(r.state, { type: 'ability', id: 'l_ray', target: 'e1' }).state, 'kaelen');
   assert.equal(legal(next).filter((a) => a.type === 'embed').length, 6, 'al turno seguente si può bruciare ancora');
   // F2 dà velocità: l'anteprima dell'incastonatura lo mostra prima di confermare.
-  const pv = previewTimeline(s, { type: 'embed', fragment: 'F2' });
+  const pv = previewOrdito(s, { type: 'embed', fragment: 'F2' });
   const real = act(s, { type: 'embed', fragment: 'F2' });
-  assert.deepEqual(ids(pv.after), ids(previewTimeline(real.state, null, { slots: pv.after.length }).before));
-  assert.equal(observe(real.state).timeline.length, 8, 'F2 bruciato: la nona casella sparisce');
+  assert.deepEqual(ids(pv.after), ids(previewOrdito(real.state, null, { slots: pv.after.length }).before));
+  assert.equal(observe(real.state).ordito.length, 8, 'F2 bruciato: la nona casella sparisce');
 });
 
 test("Vampata (Fase 2): nutre l'Eclissi e rende Malakor più forte; chi brucia vede chiaro per due turni", () => {
@@ -433,7 +433,7 @@ test("Vampata (Fase 2): nutre l'Eclissi e rende Malakor più forte; chi brucia v
   assert.equal(ofType(r.events, 'registro_burn').length, 0);
   const v = observe(r.state);
   assert.deepEqual([v.eclipse.stage, v.eclipse.effectiveStage, v.eclipse.clear], [2, 0, true]);
-  assert.equal(v.timeline.some((x) => x.masked), false);
+  assert.equal(v.ordito.some((x) => x.masked), false);
   assert.notEqual(v.enemies[0].shield, null);
   assert.ok(v.legalActions.every((a) => a.name !== HIDDEN_NAME));
   // Secondo turno: ancora chiaro. Terzo: di nuovo buio.
@@ -450,14 +450,14 @@ test("Vampata (Fase 2): nutre l'Eclissi e rende Malakor più forte; chi brucia v
 
 // ------------------------------------------------------------------ Malakor, Fase 1: il Registro
 test('Registro: ripetere la propria ultima mossa ⇒ segnalata, dimezzata, non incrina, Confutazione, +1 Nota', () => {
-  let s = createBattle('E5', bossParty('typical', false), 3);
+  let s = createBattle('E4', bossParty('typical', false), 3);
   assert.equal(observe(s).registro.active, true);
   const frost = { type: 'ability', id: 'l_frost', target: 'e1' };
   const first = applyAction(s, frost);
   assert.deepEqual(ofType(first.events, 'registro_note'), [{ type: 'registro_note', heroId: 'lyra', key: 'l_frost' }]);
   assert.equal(boss(first.state).shield, 4);
   s = first.state;
-  while (s.current !== 'lyra') s = step(topUp(s), s.current === 'kaelen' ? { type: 'ability', id: 'k_brace' } : s.current === 'nove' ? { type: 'ability', id: 'call', target: 'lyra' } : null).state;
+  while (s.current !== 'lyra') s = step(topUp(s), s.current === 'kaelen' ? { type: 'ability', id: 'k_brace' } : s.current === 'nove' ? { type: 'ability', id: 'chiama', target: 'lyra' } : null).state;
   s = topUp(s);
   const v = observe(s);
   assert.equal(v.heroes.find((h) => h.id === 'lyra').lastAction, 'l_frost');
@@ -483,8 +483,8 @@ test('Registro: ripetere la propria ultima mossa ⇒ segnalata, dimezzata, non i
   assert.equal(ofType(applyAction(twin(hurt, (x) => { x.registro.lyra = 'l_ray'; }), heal).events, 'heal')[0].amount, 60);
 });
 
-test('Malakor: ciclo leggibile, colpi pesanti annunciati un turno prima e visibili nella Timeline', () => {
-  let s = createBattle('E5', bossParty('typical', false), 12);
+test('Malakor: ciclo leggibile, colpi pesanti annunciati un turno prima e visibili nell’Ordito', () => {
+  let s = createBattle('E4', bossParty('typical', false), 12);
   const seq = [];
   let sawTelegraphInView = 0;
   while (seq.length < 16) {
@@ -500,7 +500,7 @@ test('Malakor: ciclo leggibile, colpi pesanti annunciati un turno prima e visibi
     } else {
       const v = observe(s);
       if (boss(s).charging) {
-        const slot = v.timeline.find((x) => x.unitId === 'e1');
+        const slot = v.ordito.find((x) => x.unitId === 'e1');
         assert.equal(slot.telegraph.abilityId, boss(s).charging);
         assert.equal(v.enemies[0].telegraph.name.length > 0, true);
         sawTelegraphInView++;
@@ -509,7 +509,7 @@ test('Malakor: ciclo leggibile, colpi pesanti annunciati un turno prima e visibi
       const l = mains(s).filter((a) => !a.flagged);
       const pick = s.current === 'kaelen' ? (v.heroes[0].lastAction === 'k_brace' ? { id: 'k_cover' } : { id: 'k_brace' })
         : s.current === 'lyra' ? (v.heroes[1].lastAction === 'l_heal' ? { id: 'l_barrier' } : { id: 'l_heal' })
-          : (v.heroes[2].lastAction === 'call' ? { id: 'tonic' } : { id: 'call' });
+          : (v.heroes[2].lastAction === 'chiama' ? { id: 'tonic' } : { id: 'chiama' });
       s.party.items.tonic = 2;
       s = applyAction(s, l.find((a) => a.id === pick.id)).state;
     }
@@ -519,20 +519,20 @@ test('Malakor: ciclo leggibile, colpi pesanti annunciati un turno prima e visibi
   assert.ok(sawTelegraphInView >= 4);
 });
 
-test('Cambio fase: Malakor conserva il posto nella Timeline; Note, rancore e colpo in carica svaniscono; scende la Penombra', () => {
-  const s = advanceTo(createBattle('E5', bossParty('typical', true), 7), 'kaelen');
+test('Cambio fase: Malakor conserva il posto nell’Ordito; Note, rancore e colpo in carica svaniscono; scende la Penombra', () => {
+  const s = advanceTo(createBattle('E4', bossParty('typical', true), 7), 'kaelen');
   const b = boss(s);
   b.hp = 1; b.notes = 3; b.rage = 1.36; b.charging = 'm_sentenza';
   const at = b.at;
   const strike = { type: 'ability', id: 'k_strike', target: 'e1' };
-  const pv = previewTimeline(s, strike);
+  const pv = previewOrdito(s, strike);
   const r = applyAction(s, strike);
   assert.deepEqual(ofType(r.events, 'phase_change').map((e) => [e.phase, e.name]), [[1, 'Colui che non ha ieri']]);
   const nb = boss(r.state);
   assert.deepEqual([nb.at, nb.hp, nb.maxHp, nb.notes, nb.rage, nb.charging, nb.shield, nb.phase], [at, 1500, 1500, 0, 1, null, 4, 1]);
   assert.deepEqual(nb.weak, ['lightning', 'physical']);
   assert.equal(r.state.over, null);
-  assert.deepEqual(ids(previewTimeline(r.state).before), ids(pv.after), "l'anteprima vista prima del colpo resta vera");
+  assert.deepEqual(ids(previewOrdito(r.state).before), ids(pv.after), "l'anteprima vista prima del colpo resta vera");
   assert.deepEqual(ofType(r.events, 'eclipse_stage'), [{ type: 'eclipse_stage', stage: 1 }]);
   assert.equal(observe(r.state).registro.active, false);
   assert.ok(observe(r.state).legalActions.every((a) => !a.flagged));
@@ -551,9 +551,9 @@ test('Eclissi — Penombra: le caselle oltre le Àncore sono mascherate (anche n
     const { state: s } = phase2(bossParty(set, false));
     assert.equal(s.eclipse.stage, 1);
     const v = observe(s);
-    const raw = previewTimeline(s).before;
-    assert.equal(v.timeline.length, slots);
-    v.timeline.forEach((slot, i) => {
+    const raw = previewOrdito(s).before;
+    assert.equal(v.ordito.length, slots);
+    v.ordito.forEach((slot, i) => {
       const visible = i < 1 + anchors;
       assert.equal(slot.masked, !visible, `${set}: casella ${i}`);
       if (visible) assert.equal(slot.unitId, raw[i].unitId);
@@ -561,7 +561,7 @@ test('Eclissi — Penombra: le caselle oltre le Àncore sono mascherate (anche n
     });
     const a = mains(s)[0];
     const after = observePreview(s, a).after;
-    const rawAfter = previewTimeline(s, a).after;
+    const rawAfter = previewOrdito(s, a).after;
     after.forEach((slot, i) => {
       assert.equal(slot.masked, i >= anchors, `${set}: anteprima, casella ${i}`);
       if (!slot.masked) assert.equal(slot.unitId, rawAfter[i].unitId);
@@ -614,7 +614,7 @@ test('Eclissi — Totalità: cancella chi ha agito per ultimo finché un compagn
   s = passed.state;
   while (unit(s, s.current).side !== 'hero' || s.current === erased) s = step(topUp(s)).state;
   const caller = s.current;
-  const called = act(topUp(s), { type: 'ability', id: 'call', target: erased });
+  const called = act(topUp(s), { type: 'ability', id: 'chiama', target: erased });
   assert.deepEqual(ofType(called.events, 'hero_called'), [{ type: 'hero_called', heroId: erased, by: caller }]);
   assert.equal(unit(called.state, erased).gauge >= 10, true, '«Chiama» dà anche un po’ di Cadenza');
   s = called.state;
@@ -655,7 +655,7 @@ test('E1, primo tempo: Kaelen solo con due comandi; finisce al 15 % per costruzi
     const v = observe(r.state);
     assert.equal(v.heroes.length, 2);
     assert.equal(v.enemies.filter((e) => e.telegraph).length, 1);
-    assert.ok(v.timeline.some((x) => x.telegraph));
+    assert.ok(v.ordito.some((x) => x.telegraph));
   }
 });
 
@@ -679,14 +679,14 @@ test('E1, terzo e quarto tempo: NOVE entra con un colpo enorme e surriscaldato; 
 });
 
 test('E3: ogni Sordina di cristallo assorbe un elemento ed è debole a un altro', () => {
-  const s = createBattle('E3', {}, 1);
+  const s = createBattle('E2', {}, 1);
   const rel = Object.fromEntries(s.units.filter((u) => u.side === 'enemy').map((u) => [u.defId, [u.absorb[0], u.weak[0]]]));
   assert.deepEqual(rel, { cristallo_rosso: ['fire', 'ice'], cristallo_giallo: ['lightning', 'fire'], cristallo_azzurro: ['ice', 'lightning'] });
   assert.deepEqual(observe(s).enemies.map((e) => e.known.absorb.length), [0, 0, 0], 'da scoprire giocando');
 });
 
 test('Vita tra gli scontri: si conserva con recupero del 30 %; la Brace ripristina tutto; chi veglia entra con mezza Cadenza', () => {
-  const s = createBattle('E2', {}, 1);
+  const s = createBattle('PROVA', {}, 1);
   unit(s, 'kaelen').hp = 100; unit(s, 'kaelen').gauge = 40;
   const l = unit(s, 'lyra'); l.hp = 0; l.alive = false;
   s.party.items.tonic = 0;
@@ -698,49 +698,49 @@ test('Vita tra gli scontri: si conserva con recupero del 30 %; la Brace ripristi
   assert.equal(rec.heroes.nove.hp, 265, 'mai oltre il massimo');
   assert.equal(rec.heroes.kaelen.gauge, 40);
   assert.equal(rec.items.tonic, 0, 'i consumabili non tornano tra uno scontro e l’altro');
-  const next = createBattle('E3', rec, 2);
+  const next = createBattle('E2', rec, 2);
   assert.equal(unit(next, 'kaelen').hp, rec.heroes.kaelen.hp);
   assert.equal(unit(next, 'kaelen').gauge, 40);
   const rest = restAtBrace(rec, { pact: true, vigil: 'nove' });
   assert.deepEqual(rest.items, { tonic: 2, ember: 1 });
-  const b = createBattle('E5', rest, 3);
+  const b = createBattle('E4', rest, 3);
   assert.deepEqual(['kaelen', 'lyra', 'nove'].map((h) => [unit(b, h).hp === unit(b, h).maxHp, unit(b, h).gauge]), [[true, 0], [true, 0], [true, 50]]);
   assert.equal(observe(b).controcanto.unlocked, true);
 });
 
-test('Oggetti: Tonico cura (rapido), Scintilla rialza un caduto e lo rimette in Timeline', () => {
-  const s = topUp(advanceTo(createBattle('E4', {}, 3), 'lyra'));
+test('Oggetti: Tonico cura (rapido), Scintilla rialza un caduto e lo rimette in Ordito', () => {
+  const s = topUp(advanceTo(createBattle('E3', {}, 3), 'lyra'));
   unit(s, 'kaelen').hp = 50;
   const t = act(s, { type: 'item', id: 'tonic', target: 'kaelen' });
   assert.equal(unit(t.state, 'kaelen').hp, 130);
   assert.equal(t.state.party.items.tonic, 1);
   assert.equal(unit(t.state, 'lyra').at, s.now + RULES.rank.rapid * tick(12));
   const n = unit(s, 'nove'); n.hp = 0; n.alive = false;
-  assert.ok(!ids(previewTimeline(s).before).includes('nove'));
+  assert.ok(!ids(previewOrdito(s).before).includes('nove'));
   const ember = { type: 'item', id: 'ember', target: 'nove' };
-  const pv = previewTimeline(s, ember);
+  const pv = previewOrdito(s, ember);
   const e = applyAction(s, ember);
   assert.equal(unit(e.state, 'nove').hp, Math.round(265 * 0.5));
   assert.equal(unit(e.state, 'nove').alive, true);
   assert.ok(ids(pv.after).includes('nove'), "l'anteprima mostra il ritorno");
-  assert.deepEqual(ids(previewTimeline(e.state).before), ids(pv.after));
+  assert.deepEqual(ids(previewOrdito(e.state).before), ids(pv.after));
   assert.equal(legal(e.state).some((a) => a.id === 'ember'), false);
 });
 
 test('Lyra: Indugio ritarda (meno sui nemici resistenti), Sprone porta un compagno in testa; l’anteprima lo mostra', () => {
-  const s = createBattle('E2', {}, 9);
+  const s = createBattle('PROVA', {}, 9);
   const at = unit(s, 'e2').at;
-  const delay = { type: 'ability', id: 'l_delay', target: 'e2' };
-  const pv = previewTimeline(s, delay);
+  const delay = { type: 'ability', id: 'l_indugio', target: 'e2' };
+  const pv = previewOrdito(s, delay);
   const d = applyAction(s, delay);
   assert.equal(unit(d.state, 'e2').at, at + 220);
-  assert.deepEqual(ofType(d.events, 'timeline_delay'), [{ type: 'timeline_delay', targetId: 'e2', amount: 220 }]);
+  assert.deepEqual(ofType(d.events, 'indugio'), [{ type: 'indugio', targetId: 'e2', amount: 220 }]);
   assert.ok(pv.shifts.find((x) => x.unitId === 'e2').delta > 0);
-  assert.deepEqual(ids(previewTimeline(d.state).before), ids(pv.after));
-  const m = createBattle('E5', bossParty('typical', false), 9);
-  assert.equal(ofType(applyAction(m, { type: 'ability', id: 'l_delay', target: 'e1' }).events, 'timeline_delay')[0].amount, 110, 'Malakor resiste: metà');
-  const haste = { type: 'ability', id: 'l_haste', target: 'nove' };
+  assert.deepEqual(ids(previewOrdito(d.state).before), ids(pv.after));
+  const m = createBattle('E4', bossParty('typical', false), 9);
+  assert.equal(ofType(applyAction(m, { type: 'ability', id: 'l_indugio', target: 'e1' }).events, 'indugio')[0].amount, 110, 'Malakor resiste: metà');
+  const haste = { type: 'ability', id: 'l_sprone', target: 'nove' };
   const h = applyAction(s, haste);
   assert.equal(h.state.current, 'nove');
-  assert.deepEqual(ids(previewTimeline(h.state).before), ids(previewTimeline(s, haste).after));
+  assert.deepEqual(ids(previewOrdito(h.state).before), ids(previewOrdito(s, haste).after));
 });

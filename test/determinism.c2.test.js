@@ -15,9 +15,9 @@ const SRC = new URL('../src/', import.meta.url);
 
 test('C2: stesso seme e stessa politica ⇒ stesso hash del registro eventi (600 partite, due volte)', () => {
   const cases = [
-    ['E1', {}, () => POLICIES.imperfect()], ['E2', {}, () => POLICIES.random()], ['E3', {}, () => POLICIES.expert()],
-    ['E4', { fragments: KEPT }, () => POLICIES.imperfect()], ['E5', bossParty('typical', true), () => POLICIES.imperfect({ vampata: 'emergency' })],
-    ['E5', bossParty('zero', true), () => POLICIES.expert({ vampata: 'burn' })],
+    ['E1', {}, () => POLICIES.imperfect()], ['PROVA', {}, () => POLICIES.random()], ['E2', {}, () => POLICIES.expert()],
+    ['E3', { fragments: KEPT }, () => POLICIES.imperfect()], ['E4', bossParty('typical', true), () => POLICIES.imperfect({ vampata: 'emergency' })],
+    ['E4', bossParty('zero', true), () => POLICIES.expert({ vampata: 'burn' })],
   ];
   const seen = new Set();
   for (const [enc, party, mk] of cases) {
@@ -54,7 +54,7 @@ function playScript(enc, party, seed, choices, maxSteps = 4000) {
 
 test('C2 (proprietà): seme e input arbitrari ⇒ registro identico; lo stato regge il viaggio in JSON', () => {
   fc.assert(fc.property(
-    fc.constantFrom('E1', 'E2', 'E3', 'E4', 'E5'), fc.integer(), fc.array(fc.nat(40), { minLength: 1, maxLength: 60 }), fc.boolean(),
+    fc.constantFrom('E1', 'PROVA', 'E2', 'E3', 'E4'), fc.integer(), fc.array(fc.nat(40), { minLength: 1, maxLength: 60 }), fc.boolean(),
     (enc, seed, choices, pact) => {
       const party = { fragments: KEPT, flags: { pact }, heroes: { kaelen: { gauge: 60 }, lyra: { gauge: 60 }, nove: { gauge: 60 } } };
       const a = playScript(enc, party, seed, choices);
@@ -80,8 +80,8 @@ test('C2: cambiando solo il seme, gli stessi input danno lo stesso ordine dei tu
   const STOP = new Set(['ko', 'phase_change', 'wave_start', 'battle_end', 'revive']);
   let compared = 0, damageDiffers = 0;
   for (let i = 0; i < 150; i++) {
-    const enc = ['E2', 'E3', 'E4', 'E5'][i % 4];
-    const party = enc === 'E5' ? bossParty('typical', true) : { fragments: KEPT };
+    const enc = ['PROVA', 'E2', 'E3', 'E4'][i % 4];
+    const party = enc === 'E4' ? bossParty('typical', true) : { fragments: KEPT };
     const ref = runScripted(enc, party, 1000 + i, null);
     const alt = runScripted(enc, party, 900000 + i, ref.actions);
     const n = Math.min(ref.trace.length, alt.trace.length);

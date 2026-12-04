@@ -6,7 +6,7 @@ import { ABILITIES } from '../data/combat/abilities.js';
 import { RULES } from '../data/combat/rules.js';
 import { EV, emit } from './events.js';
 import { makeEnemy, unitById, aliveHeroes, aliveEnemies, phaseDef } from './state.js';
-import { tick, nextUnit, schedule, bringToFront } from './timeline.js';
+import { tick, nextUnit, consumaAttesa, schedule, bringToFront } from './ordito.js';
 
 /** Fa entrare l'ondata idx: eroi che si aggiungono, nemici nuovi, eventuale ingresso in scena. */
 export function spawnWave(state, idx, ctx) {
@@ -15,7 +15,7 @@ export function spawnWave(state, idx, ctx) {
   state.heroHpFloor = wave.heroHpFloor ?? 0;
   const first = idx === 0;
   const joined = [];
-  // Gli eroi che entrano a battaglia iniziata agiscono subito (in testa alla Timeline).
+  // Gli eroi che entrano a battaglia iniziata agiscono subito (in testa all’Ordito).
   for (const hid of [...wave.heroes].reverse()) {
     const h = unitById(state, hid);
     h.present = true;
@@ -73,7 +73,7 @@ export function checkOutcome(state, ctx) {
   }
 }
 
-/** Malakor brucia la propria memoria. La sua posizione nella Timeline NON cambia. */
+/** Malakor brucia la propria memoria. La sua posizione nell’Ordito NON cambia. */
 export function changePhase(state, unit, ctx) {
   const def = ENEMIES[unit.defId];
   unit.phase += 1;
@@ -81,7 +81,7 @@ export function changePhase(state, unit, ctx) {
   unit.hp = ph.maxHp; unit.maxHp = ph.maxHp; unit.atk = ph.atk; unit.def = ph.def;
   unit.shield = ph.shield; unit.maxShield = ph.shield;
   unit.weak = [...(ph.weak ?? [])]; unit.resist = [...(ph.resist ?? [])]; unit.absorb = [...(ph.absorb ?? [])];
-  unit.broken = false; unit.cracked = 0; unit.charging = null; unit.step = 0; unit.revealed = {};
+  unit.infranto = false; unit.charging = null; unit.step = 0; unit.revealed = {};
   unit.rage = 1; unit.notes = 0; // senza memoria non resta nemmeno il rancore
   emit(ctx, EV.PHASE_CHANGE, { unitId: unit.id, phase: unit.phase, name: ph.name });
   if (ph.eclipse) {
@@ -127,12 +127,12 @@ export function dissolveEclipse(state, ctx) {
 /** Inizio del turno di un'unità: scadono gli effetti «fino al mio prossimo turno». */
 export function startTurn(state, unit, ctx) {
   state.turnFlags = { stance: false, vampata: false };
-  unit.braced = false;
-  if (unit.barrier && --unit.barrier.turns < 0) unit.barrier = null;
   if (unit.id === 'kaelen') for (const h of state.units) if (h.side === 'hero') h.covered = false;
   if (unit.side === 'enemy') {
-    if (unit.broken) {
-      unit.broken = false;
+    // Il nemico agisce: il lucchetto dell'Indugio cade (da qui lo si può ritardare di nuovo).
+    if (unit.lucchetto) { unit.lucchetto = false; emit(ctx, EV.INDUGIO_LUCCHETTO, { targetId: unit.id, on: false, cause: null }); }
+    if (unit.infranto) {
+      unit.infranto = false;
       unit.shield = unit.maxShield;
       emit(ctx, EV.RESONANCE_RESTORED, { targetId: unit.id, shield: unit.shield });
     }
@@ -147,11 +147,10 @@ export function startTurn(state, unit, ctx) {
   emit(ctx, EV.TURN_START, { unitId: unit.id, side: unit.side, forcedVent: unit.side === 'hero' && unit.overheated, erased: !!unit.erased });
 }
 
-/** Fine del turno: durate che scalano, prossimo turno in Timeline, passaggio all'unità seguente. */
+/** Fine del turno: durate che scalano, prossimo turno sull’Ordito, passaggio all'unità seguente. */
 export function endTurn(state, unit, rank, ctx) {
   if (unit.alive) {
     if (unit.clarity > 0) unit.clarity -= 1;
-    if (unit.cracked > 0) unit.cracked -= 1;
     schedule(state, unit, rank);
   }
   state.turnCount += 1;
@@ -162,7 +161,9 @@ export function endTurn(state, unit, rank, ctx) {
 export function advance(state, ctx) {
   if (state.over) { state.current = null; return; }
   const next = nextUnit(state);
+  consumaAttesa(state, next); // chi era in attesa (Indugio) ha lasciato passare questa casella
   state.current = next.id;
-  state.now = next.at;
+  state.now = Math.max(state.now, next.at); // chi ha aspettato agisce all'istante di chi l'ha scavalcato
+  next.at = state.now;
   startTurn(state, next, ctx);
 }

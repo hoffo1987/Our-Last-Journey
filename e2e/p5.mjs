@@ -49,7 +49,7 @@ const SCENARI = [
   { nome: 'attacco ad area: colpo e infranto su tre nemici insieme', secondi: 2.4, eventi: ['e1', 'e2', 'e3'].flatMap((su) => [{ t: 0.1, fx: 'colpo', opts: { su, forte: true } }, { t: 0.1, fx: 'infranto', opts: { su } }]) },
   { nome: 'turno pieno dal motore: critico, infranto, cadenza, sfiato, eclissi, tre colpi', secondi: 5,
     eventi: [
-      { t: 0.1, ev: 'damage', carico: { targetId: 'e4', element: 'thunder', crit: true } }, { t: 0.2, ev: 'broken', carico: { targetId: 'e4' } },
+      { t: 0.1, ev: 'damage', carico: { targetId: 'e4', element: 'thunder', crit: true } }, { t: 0.2, ev: 'infranto', carico: { targetId: 'e4' } },
       { t: 0.7, ev: 'cadenza', carico: {} }, { t: 0.9, ev: 'sfiato', carico: { unitId: 'nove' } }, { t: 1.1, ev: 'eclipse_stage', carico: { stage: 2 } },
       { t: 1.6, ev: 'damage', carico: { targetId: 'kaelen', element: 'ice' } }, { t: 1.8, ev: 'damage', carico: { targetId: 'lyra' } }, { t: 2.0, ev: 'damage', carico: { targetId: 'nove', crit: true } },
     ],

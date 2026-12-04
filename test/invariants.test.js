@@ -27,7 +27,7 @@ const partyArb = fc.record({
 
 test('invarianti (proprietà): incontro, party, seme e mosse arbitrari ⇒ stato sempre valido e battaglia finita', () => {
   fc.assert(fc.property(
-    fc.constantFrom('E1', 'E2', 'E3', 'E4', 'E5'), partyArb, fc.integer(), fc.array(fc.nat(60), { minLength: 1, maxLength: 80 }),
+    fc.constantFrom('E1', 'PROVA', 'E2', 'E3', 'E4'), partyArb, fc.integer(), fc.array(fc.nat(60), { minLength: 1, maxLength: 80 }),
     (enc, party, seed, choices) => {
       let state = createBattle(enc, party, seed);
       assert.deepEqual(invariantErrors(state), []);
@@ -60,9 +60,9 @@ test('invarianti (proprietà): incontro, party, seme e mosse arbitrari ⇒ stato
 
 test('invarianti: 1.500 battaglie con tutte le politiche, controllo su ogni evento e sullo stato finale', () => {
   const rows = [
-    ['E1', {}, POLICIES.random()], ['E3', {}, POLICIES.greedy()], ['E4', { fragments: KEPT }, POLICIES.imperfect()],
-    ['E5', bossParty('zero', true), POLICIES.random()], ['E5', bossParty('typical', true), POLICIES.imperfect({ vampata: 'emergency' })],
-    ['E5', bossParty('zero', false), POLICIES.expert({ vampata: 'burn' })],
+    ['E1', {}, POLICIES.random()], ['E2', {}, POLICIES.greedy()], ['E3', { fragments: KEPT }, POLICIES.imperfect()],
+    ['E4', bossParty('zero', true), POLICIES.random()], ['E4', bossParty('typical', true), POLICIES.imperfect({ vampata: 'emergency' })],
+    ['E4', bossParty('zero', false), POLICIES.expert({ vampata: 'burn' })],
   ];
   let n = 0;
   for (const [enc, party, policy] of rows) {
@@ -90,7 +90,7 @@ test('terminazione: una politica che non attacca mai finisce comunque (limite du
         ?? l.find((a) => a.type === 'ability' && !ABILITIES[a.id].element) ?? l[0];
     },
   };
-  for (const enc of ['E1', 'E2', 'E5']) {
+  for (const enc of ['E1', 'PROVA', 'E4']) {
     const r = runBattle({ encounterId: enc, party: bossParty('zero', false), seed: 5, policy: passive });
     // (i contrattacchi dell'Egida possono perfino vincere: conta solo che la battaglia finisca)
     assert.ok(r.turns <= RULES.maxTurns);
@@ -98,12 +98,12 @@ test('terminazione: una politica che non attacca mai finisce comunque (limite du
   }
   // Il limite scatta davvero: nessuno può cadere (pavimento di vita per eroi e nemici).
   const immortal = (st) => { st.heroHpFloor = 1; for (const u of st.units) if (u.side === 'enemy') u.hpFloor = true; };
-  let s = createBattle('E2', {}, 1);
+  let s = createBattle('PROVA', {}, 1);
   immortal(s);
   while (!isOver(s)) {
     if (unit(s, s.current).side === 'hero') {
       const l = getLegalActions(s, s.current);
-      s = applyAction(s, l.find((a) => a.id === 'k_brace') ?? l.find((a) => a.id === 'l_heal') ?? l.find((a) => a.id === 'call') ?? l[0]).state;
+      s = applyAction(s, l.find((a) => a.id === 'k_brace') ?? l.find((a) => a.id === 'l_heal') ?? l.find((a) => a.id === 'chiama') ?? l[0]).state;
     } else s = runEnemyTurn(s).state;
     immortal(s);
   }
@@ -113,7 +113,7 @@ test('terminazione: una politica che non attacca mai finisce comunque (limite du
 });
 
 test('API: azioni illegali rifiutate, turni rispettati, vista coerente con le mosse legali', () => {
-  const s = createBattle('E5', bossParty('typical', true), 9);
+  const s = createBattle('E4', bossParty('typical', true), 9);
   assert.equal(s.current, 'lyra');
   assert.throws(() => applyAction(s, { type: 'ability', id: 'k_strike', target: 'e1' }), /non legale/);
   assert.throws(() => applyAction(s, { type: 'ability', id: 'l_now', target: null }), /non legale/); // Cadenza non carica

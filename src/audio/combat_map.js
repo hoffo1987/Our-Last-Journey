@@ -15,18 +15,15 @@ const one = (id, extra = {}) => ({ sfx: [{ id, ...extra }] });
 export const COMBAT_MAP = Object.freeze({
   [EV.ENTRANCE]: () => ({ sfx: [{ id: 'colpo-critico' }, { id: 'campana-ponte', gain: 0.5, delayMs: 120 }] }), // NOVE cade dal campanile
   [EV.ACTION]: (e) => (e.unitId === 'nove' ? one('servo') : null),
-  [EV.DAMAGE]: (e) => {
-    if (e.absorbedByBarrier) return { sfx: [{ id: 'barriera', gain: 0.6 }, { id: 'colpo', gain: 0.5 }] };
-    return one(e.crit ? 'colpo-critico' : 'colpo');
-  },
+  [EV.DAMAGE]: (e) => one(e.crit ? 'colpo-critico' : 'colpo'),
   [EV.KO]: () => one('ko'),
   [EV.COUNTER]: () => one('contrattacco'),
-  [EV.BROKEN]: () => one('infranto'),
-  [EV.CRACKED]: () => one('risonanza-incrinata'),
-  [EV.BARRIER]: () => one('barriera'),
+  [EV.INFRANTO]: () => one('infranto'),
+  // La Risonanza che si crepa (NARRATIVA I.06): «la barra si crepa, con un suono».
+  [EV.RESONANCE_REDUCED]: () => one('risonanza-incrinata'),
   [EV.SFIATO]: () => one('sfiato'),
-  [EV.TIMELINE_DELAY]: () => one('ritardo'),
-  [EV.TIMELINE_HASTE]: () => one('anticipo'),
+  [EV.INDUGIO]: () => one('ritardo'),
+  [EV.SPRONE]: () => one('anticipo'),
   [EV.CADENZA]: () => ({ sfx: [{ id: 'cadenza' }], duck: { db: CADENZA_DUCK_DB, ms: CADENZA_MS } }),
 });
 

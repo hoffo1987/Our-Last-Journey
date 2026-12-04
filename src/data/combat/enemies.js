@@ -1,6 +1,7 @@
 // Nemici. pattern: sequenza ciclica deterministica; { use } esegue, { charge } annuncia
-// (il colpo arriva al turno successivo ed è visibile nella Timeline).
+// (il colpo arriva al turno successivo ed è visibile nell’Ordito).
 // guard: moltiplicatore dei danni subiti finché la Risonanza è intatta (il «guscio» delle Sordine).
+// resisteIndugio: caselle che l'Indugio perde su questo nemico (ne sposta comunque almeno una).
 
 export const ENEMIES = {
   sordina_prima: {
@@ -12,11 +13,6 @@ export const ENEMIES = {
     id: 'sordina', name: 'Sordina', family: 'sordina', maxHp: 150, atk: 34, def: 10, speed: 9,
     shield: 3, guard: 0.4, weak: ['ice', 'fire'],
     pattern: [{ use: 's_hit' }, { use: 's_hit' }, { charge: 's_toll' }],
-  },
-  sordina_grave: {
-    id: 'sordina_grave', name: 'Sordina Grave', family: 'sordina', maxHp: 260, atk: 38, def: 20, speed: 8,
-    shield: 4, guard: 0.4, weak: ['lightning', 'light'],
-    pattern: [{ use: 's_hit' }, { charge: 'g_toll' }],
   },
   campanaro: {
     id: 'campanaro', name: 'Campanaro Sordo', family: 'sordina', maxHp: 400, atk: 40, def: 60, speed: 8,
@@ -40,11 +36,11 @@ export const ENEMIES = {
   },
   corista: {
     id: 'corista', name: 'Il Corista', family: 'guardiano', maxHp: 1300, atk: 48, def: 25, speed: 13,
-    shield: 5, guard: 0.7, weak: ['lightning', 'fire'], delayResist: 0.75,
+    shield: 5, guard: 0.7, weak: ['lightning', 'fire'], resisteIndugio: 1,
     pattern: [{ use: 'co_note' }, { charge: 'co_chorale' }],
   },
   malakor: {
-    id: 'malakor', name: 'Malakor', family: 'archivista', boss: true, speed: 11, delayResist: 0.5, crit: 0.22,
+    id: 'malakor', name: 'Malakor', family: 'archivista', boss: true, speed: 11, resisteIndugio: 1, crit: 0.22,
     phases: [
       {
         name: "L'Archivista", maxHp: 1850, atk: 79, def: 30, shield: 5, weak: ['fire', 'ice'], registro: true,

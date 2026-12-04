@@ -2,6 +2,7 @@
 // primario; gli altri sono riportati per trasparenza.
 
 import { FRAGMENT_IDS } from '../src/data/combat/fragments.js';
+import { TONICI_DI_BRENN } from '../src/data/combat/abilities.js';
 
 const kept = Object.fromEntries(FRAGMENT_IDS.map((f) => [f, 'kept']));
 
@@ -14,12 +15,16 @@ export const FRAGMENT_SETS = {
   seven: { label: '7 incastonati dal menu', fragments: { F1: 'kaelen', F6: 'kaelen', F7: 'kaelen', F2: 'lyra', F4: 'lyra', F3: 'nove', F5: 'nove' } },
 };
 
-/** Party all'ingresso del boss: dopo la Brace d'Eco (vita piena, scorte piene, veglia di Kaelen). */
+/**
+ * Party all'ingresso del boss: vita piena, veglia di Kaelen, e i due Tonici di Brenn ancora interi
+ * (il caso migliore: né la Brace né il montacarichi li ricaricano, voce 1b-17).
+ */
 export function bossParty(setId, pact) {
   return {
     fragments: FRAGMENT_SETS[setId].fragments,
     flags: { pact, vigil: 'kaelen' },
     heroes: { kaelen: { gauge: 50 } },
+    items: { tonic: TONICI_DI_BRENN },
   };
 }
 
@@ -39,24 +44,29 @@ export const BOSS_SCENARIOS = [
   B('typ_pact_imperfect_v', 'typical', true, 'imperfect', { vampata: 'emergency' }, "Esperta imperfetta ε=0,2 · tipico · Controcanto · Vampata d'emergenza (C12)"),
   B('typ_pact_imperfect', 'typical', true, 'imperfect', {}, 'Esperta imperfetta ε=0,2 · tipico · Controcanto · senza Vampata'),
   B('typ_nopact_imperfect_v', 'typical', false, 'imperfect', { vampata: 'emergency' }, "Esperta imperfetta ε=0,2 · tipico · senza Controcanto · Vampata d'emergenza"),
-  B('typ_pact_greedy', 'typical', true, 'greedy', {}, 'Ignora Timeline e Break · tipico · Controcanto · senza Vampata (C4)'),
-  B('typ_pact_greedy_v', 'typical', true, 'greedy', { vampata: 'emergency' }, "Ignora Timeline e Break · tipico · Vampata d'emergenza (C4+V)"),
-  B('seven_pact_greedy', 'seven', true, 'greedy', {}, 'Ignora Timeline e Break · 7 incastonati dal menu (C4/7)'),
-  B('typ_nopact_greedy', 'typical', false, 'greedy', {}, 'Ignora Timeline e Break · tipico · senza Controcanto'),
+  B('typ_pact_greedy', 'typical', true, 'greedy', {}, 'Ignora Ordito e Infranto · tipico · Controcanto · senza Vampata (C4)'),
+  B('typ_pact_greedy_v', 'typical', true, 'greedy', { vampata: 'emergency' }, "Ignora Ordito e Infranto · tipico · Vampata d'emergenza (C4+V)"),
+  B('seven_pact_greedy', 'seven', true, 'greedy', {}, 'Ignora Ordito e Infranto · 7 incastonati dal menu (C4/7)'),
+  B('typ_nopact_greedy', 'typical', false, 'greedy', {}, 'Ignora Ordito e Infranto · tipico · senza Controcanto'),
   B('typ_pact_random', 'typical', true, 'random', {}, 'Casuale · tipico (C5)'),
   B('zero_pact_random', 'zero', true, 'random', {}, 'Casuale · 0 incastonati (7 Vampate possibili)'),
   B('abl_noPosture', 'typical', true, 'expert', { noPosture: true }, 'Ablazione: esperta senza cambi di postura'),
-  B('abl_noTimeline', 'typical', true, 'expert', { noTimeline: true }, 'Ablazione: esperta senza manipolazione della Timeline'),
-  B('abl_noOverclock', 'typical', true, 'expert', { noOverclock: true }, 'Ablazione: esperta senza Overclock (mai oltre 80 %)'),
-  B('abl_noBreak', 'typical', true, 'expert', { noBreak: true }, "Ablazione: esperta che non cerca l'Infranto"),
+  B('abl_noOrdito', 'typical', true, 'expert', { noOrdito: true }, 'Ablazione: esperta senza manipolazione dell’Ordito'),
+  B('abl_noFuorigiri', 'typical', true, 'expert', { noFuorigiri: true }, 'Ablazione: esperta senza Fuorigiri (mai oltre 80 %)'),
+  B('abl_noInfranto', 'typical', true, 'expert', { noInfranto: true }, "Ablazione: esperta che non cerca l'Infranto"),
 ];
 
-// Catena degli scontri normali (Atto I–II). Frammenti secondo il beat sheet, tutti custoditi.
-export const CHAIN_FRAGMENT_PLAN = { E2: { F1: 'kept', F2: 'kept', F3: 'kept' }, E4: { F4: 'kept' } };
+// Catena E1 → E4 (D-23). Frammenti secondo beats.json, tutti custoditi: F1 da E1, F2 e F3 prima di E2,
+// F4 e F6 prima di E3, F5 e F7 prima di E4 (PIANO_1B, S1).
+export const CHAIN_FRAGMENT_PLAN = {
+  E2: { F1: 'kept', F2: 'kept', F3: 'kept' },
+  E3: { F4: 'kept', F6: 'kept' },
+  E4: { F5: 'kept', F7: 'kept' },
+};
 export const CHAIN_SCENARIOS = [
-  { id: 'chain_greedy', kind: 'chain', policy: 'greedy', opts: {}, label: 'Ignora Timeline e Break (greedy)' },
+  { id: 'chain_greedy', kind: 'chain', policy: 'greedy', opts: {}, label: 'Ignora Ordito e Infranto (greedy)' },
   { id: 'chain_expert', kind: 'chain', policy: 'expert', opts: {}, label: 'Esperta' },
-  { id: 'chain_expert_noBreak', kind: 'chain', policy: 'expert', opts: { noBreak: true }, label: "Esperta che non cerca l'Infranto" },
+  { id: 'chain_expert_noInfranto', kind: 'chain', policy: 'expert', opts: { noInfranto: true }, label: "Esperta che non cerca l'Infranto" },
   { id: 'chain_imperfect', kind: 'chain', policy: 'imperfect', opts: {}, label: 'Esperta imperfetta ε=0,2' },
   { id: 'chain_random', kind: 'chain', policy: 'random', opts: {}, label: 'Casuale' },
 ];

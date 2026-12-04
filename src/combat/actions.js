@@ -8,7 +8,7 @@ import { FRAGMENT_IDS } from '../data/combat/fragments.js';
 import { RULES } from '../data/combat/rules.js';
 import { EV, emit } from './events.js';
 import { unitById, currentUnit, aliveHeroes, aliveEnemies, currentWave, heroStats, notionActive, phaseDef } from './state.js';
-import { bringToFront } from './timeline.js';
+import { bringToFront } from './ordito.js';
 import { dealDamage, heal, addGauge } from './damage.js';
 import { endTurn, dissolveEclipse, checkOutcome } from './flow.js';
 
@@ -27,7 +27,6 @@ function targetsFor(state, actor, kind) {
     case 'enemy': return aliveEnemies(state).map((u) => u.id);
     case 'ally': return aliveHeroes(state).map((u) => u.id);
     case 'allyOther': return aliveHeroes(state).filter((u) => u.id !== actor.id).map((u) => u.id);
-    case 'koAlly': return state.units.filter((u) => u.side === 'hero' && u.present && !u.alive).map((u) => u.id);
     default: return [null]; // 'self', 'allEnemies'
   }
 }
@@ -58,7 +57,11 @@ export function getLegalActions(state, actorId) {
     if (allowed && !allowed.includes(id)) continue;
     if (ab.posture && ab.posture !== u.posture) continue;
     if (id === 'n_vent' && u.heat <= 0) continue;
-    for (const t of targetsFor(state, u, ab.target)) out.push({ type: 'ability', id, target: t });
+    for (const t of targetsFor(state, u, ab.target)) {
+      // Un nemico fermo non si ferma due volte: col lucchetto, l'Indugio su di lui non è un'azione lecita.
+      if (ab.effect === 'delay' && unitById(state, t).lucchetto) continue;
+      out.push({ type: 'ability', id, target: t });
+    }
   }
   if (!wave.noItems) {
     for (const id of Object.keys(ITEMS)) {
@@ -80,12 +83,27 @@ function setHeat(unit, heat, ctx) {
   }
 }
 
-/** Effetti comuni a ogni azione di supporto su un compagno: chiamare, sostenere. */
-function supportEffects(state, actor, target, ctx) {
+/**
+ * Effetti comuni a OGNI azione che ha per bersaglio un compagno (Dietro di me, Sprone, Cura, Chiama,
+ * Tonico): lo chiama se è senza volto, gli regge il calore se è surriscaldato (NARRATIVA §5.8,
+ * «Reggere il calore»). La regola sta sul bersaglio, non sul tipo d'azione.
+ */
+function effettiSulCompagno(state, actor, target, ctx) {
   if (!target || target.side !== 'hero' || target.id === actor.id || !target.alive) return;
   if (target.erased) { target.erased = false; emit(ctx, EV.HERO_CALLED, { heroId: target.id, by: actor.id }); }
   if (target.overheated && !target.sustained) { target.sustained = true; emit(ctx, EV.HEAT_SUSTAINED, { unitId: target.id, by: actor.id }); }
   addGauge(actor, RULES.cadenza.onSupport, ctx);
+}
+
+/**
+ * Caselle di cui un Indugio sposta il bersaglio: quelle dell'abilità, più quelle della Nozione di F4
+ * se è custodito, meno quelle che il nemico gli resiste; mai meno di RULES.indugioMin.
+ * `mult` è il dimezzamento del Registro (arrotondato per difetto: può scendere a zero).
+ */
+export function caselleIndugio(state, ab, target, mult = 1) {
+  const piu = notionActive(state, 'indugioPiuUno');
+  const piene = Math.max(RULES.indugioMin, ab.slots + (piu ? piu.notionValue : 0) - (target.resisteIndugio ?? 0));
+  return Math.floor(piene * mult);
 }
 
 function embed(state, u, fragment, ctx) {
@@ -119,47 +137,34 @@ function embed(state, u, fragment, ctx) {
 function applyEffect(state, u, ab, target, mult, ctx) {
   switch (ab.effect) {
     case 'delay': {
-      const amount = Math.round(ab.delay * target.delayResist * mult);
-      target.at += amount;
-      state.rimando += amount;
-      emit(ctx, EV.TIMELINE_DELAY, { targetId: target.id, amount });
+      // In caselle, non in tempo: il bersaglio lascia passare `slots` turni altrui (ordito.js).
+      const slots = caselleIndugio(state, ab, target, mult);
+      target.attesa += slots;
+      emit(ctx, EV.INDUGIO, { targetId: target.id, slots });
+      if (slots > 0 && !target.lucchetto) { target.lucchetto = true; emit(ctx, EV.INDUGIO_LUCCHETTO, { targetId: target.id, on: true, cause: 'indugio' }); }
       break;
     }
     case 'haste':
       if (mult < 1) target.at = state.now + Math.round((target.at - state.now) * mult);
       else bringToFront(state, target);
-      emit(ctx, EV.TIMELINE_HASTE, { targetId: target.id });
+      emit(ctx, EV.SPRONE, { targetId: target.id });
       break;
-    case 'barrier': {
-      const longer = notionActive(state, 'longBarrier');
-      target.barrier = { amount: Math.round(ab.amount * mult), turns: ab.turns + (longer ? longer.notionValue : 0) };
-      emit(ctx, EV.BARRIER, { targetId: target.id, amount: target.barrier.amount, turns: target.barrier.turns });
-      break;
-    }
     case 'heal': heal(state, target, ab.amount * mult, ctx); break;
-    case 'revive':
-      target.alive = true;
-      target.hp = Math.max(1, Math.round(target.maxHp * ab.ratio * mult));
-      target.heat = 0; target.at = state.now + RULES.rank.standard * Math.round(RULES.timeBase / target.speed); target.seq = ++state.seq;
-      emit(ctx, EV.REVIVE, { targetId: target.id, hp: target.hp });
-      break;
-    case 'call': addGauge(target, ab.gauge * mult, ctx); break;
+    case 'chiama': addGauge(target, ab.gauge * mult, ctx); break;
     case 'cover': target.covered = true; emit(ctx, EV.COVER, { unitId: u.id, targetId: target.id }); break;
-    case 'brace': u.braced = true; emit(ctx, EV.BRACE, { unitId: u.id }); break;
     case 'vent': {
       const forced = u.overheated;
       u.heat = 0; u.overheated = false; u.sustained = false;
-      const repair = notionActive(state, 'ventRepair');
+      const repair = notionActive(state, 'sfiatoRipara');
       emit(ctx, EV.SFIATO, { unitId: u.id, forced, notes: [...RULES.heat.ventNotes], repaired: !!repair });
       emit(ctx, EV.HEAT_CHANGE, { unitId: u.id, heat: 0 });
       if (repair) heal(state, u, u.maxHp * repair.notionValue, ctx);
       break;
     }
     case 'adesso': {
-      // Tutto ciò che era rimandato accade ora: i compagni agiscono subito, nello stesso ordine.
+      // Adesso: i due compagni agiscono subito, nello stesso ordine che avevano.
       const allies = aliveHeroes(state).filter((h) => h.id !== u.id).sort((a, b) => (b.at - a.at) || (b.seq - a.seq));
-      for (const h of allies) { bringToFront(state, h); emit(ctx, EV.TIMELINE_HASTE, { targetId: h.id }); }
-      state.rimando = 0;
+      for (const h of allies) { bringToFront(state, h); emit(ctx, EV.SPRONE, { targetId: h.id }); }
       break;
     }
     default: break;
@@ -173,12 +178,11 @@ function resolveAbility(state, u, ab, action, mult, punished, ctx) {
     ? { unitId: u.id, itemId: ab.id, targetId: action.target }
     : { unitId: u.id, abilityId: ab.id, name: ab.name, targets: action.target ? [action.target] : [] });
   if (ab.element) {
-    let power = ab.power;
-    if (ab.effect === 'adesso') power += ab.rimandoPower * Math.min(ab.rimandoCap, state.rimando);
-    const heatMult = ab.overclock ? 1 + (ab.heatAs ?? u.heat) * RULES.heat.multPerPoint : 1;
+    const power = ab.power;
+    const heatMult = ab.fuorigiri ? 1 + (ab.heatAs ?? u.heat) * RULES.heat.multPerPoint : 1;
     const spec = {
       element: ab.element, power, mult: mult * heatMult,
-      forcedBreak: punished ? 0 : ab.forcedBreak, breakPower: ab.breakPower, noBreak: punished, applyCracked: ab.applyCracked,
+      risonanza: ab.risonanza, intaccaSuDebolezza: ab.intaccaSuDebolezza, nonIntacca: punished,
     };
     const targets = ab.target === 'allEnemies' ? aliveEnemies(state) : [target];
     for (const t of targets) dealDamage(state, u, t, spec, ctx);
@@ -186,8 +190,7 @@ function resolveAbility(state, u, ab, action, mult, punished, ctx) {
     else if (ab.heat) setHeat(u, u.heat + ab.heat, ctx);
   }
   if (ab.effect) applyEffect(state, u, ab, target, mult, ctx);
-  if (ab.selfBrace) { u.braced = true; emit(ctx, EV.BRACE, { unitId: u.id }); }
-  if (ab.support) supportEffects(state, u, target, ctx);
+  effettiSulCompagno(state, u, target, ctx);
 }
 
 function resolveControcanto(state, u, action, mult, punished, ctx) {
@@ -197,13 +200,13 @@ function resolveControcanto(state, u, action, mult, punished, ctx) {
   state.controcantoUses += 1;
   for (const h of HERO_IDS) unitById(state, h).gauge -= C.gaugeCost;
   const kaelen = unitById(state, 'kaelen');
-  if (kaelen.posture !== 'frattura') { kaelen.posture = 'frattura'; emit(ctx, EV.POSTURE_CHANGE, { unitId: 'kaelen', posture: 'frattura' }); }
+  if (kaelen.posture !== 'affondo') { kaelen.posture = 'affondo'; emit(ctx, EV.POSTURE_CHANGE, { unitId: 'kaelen', posture: 'affondo' }); }
   C.hits.forEach((hit, i) => {
     const src = unitById(state, hit.hero);
     const heatMult = hit.heatAs != null ? 1 + hit.heatAs * RULES.heat.multPerPoint : 1;
     dealDamage(state, src, target, {
       element: hit.element, power: hit.power, mult: mult * heatMult,
-      forcedBreak: i === 0 && !punished ? C.forcedBreak : 0, noBreak: i > 0 || punished,
+      risonanza: i === 0 && !punished ? C.risonanza : 0, nonIntacca: i > 0 || punished,
     }, ctx);
   });
   // I tre si ricordano l'un l'altro: lo stadio di Eclissi in corso si dissolve; il calore è retto.
@@ -216,7 +219,7 @@ function resolveControcanto(state, u, action, mult, punished, ctx) {
 export function resolveHeroAction(state, action, ctx) {
   const u = currentUnit(state);
   if (action.type === 'stance') {
-    u.posture = u.posture === 'egida' ? 'frattura' : 'egida';
+    u.posture = u.posture === 'egida' ? 'affondo' : 'egida';
     state.turnFlags.stance = true;
     emit(ctx, EV.POSTURE_CHANGE, { unitId: u.id, posture: u.posture });
     return;

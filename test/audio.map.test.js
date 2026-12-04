@@ -12,7 +12,7 @@ const inManifest = new Map(fragment.assets.map((a) => [a.id, a]));
 
 const CAMPIONI = { // un carico plausibile per tipo, dai commenti di src/combat/events.js
   [EV.DAMAGE]: { sourceId: 'kaelen', targetId: 'sordina-1', amount: 30, crit: false },
-  [EV.ACTION]: { unitId: 'nove', abilityId: 'overclock' },
+  [EV.ACTION]: { unitId: 'nove', abilityId: 'n_arc' },
   [EV.SFIATO]: { unitId: 'nove', forced: true, notes: ['E4', 'G4', 'A4'] },
 };
 
@@ -24,7 +24,7 @@ test('ogni tipo di evento è mappato oppure è nell\'elenco esplicito dei silenz
 
 test('ogni suono prodotto dalla tabella esiste fra gli effetti', () => {
   for (const t of Object.keys(COMBAT_MAP)) {
-    for (const carico of [CAMPIONI[t] ?? {}, { crit: true }, { absorbedByBarrier: true }, { unitId: 'nove' }]) {
+    for (const carico of [CAMPIONI[t] ?? {}, { crit: true }, { unitId: 'nove' }]) {
       const r = soundsFor(t, carico);
       if (!r) continue;
       for (const s of r.sfx ?? []) assert.ok(SFX[s.id], `${t} → ${s.id}`);
@@ -32,16 +32,23 @@ test('ogni suono prodotto dalla tabella esiste fra gli effetti', () => {
   }
 });
 
-test('danno: colpo, critico, assorbito dalla barriera', () => {
+test('danno: colpo e critico (le barriere sono uscite dal kit: voce 1b-13)', () => {
   assert.deepEqual(soundsFor(EV.DAMAGE, { crit: false }).sfx.map((s) => s.id), ['colpo']);
   assert.deepEqual(soundsFor(EV.DAMAGE, { crit: true }).sfx.map((s) => s.id), ['colpo-critico']);
-  assert.ok(soundsFor(EV.DAMAGE, { absorbedByBarrier: true }).sfx.some((s) => s.id === 'barriera'));
+});
+
+test('nessuna voce per eventi che il motore non emette più (Saldo, Incrinato, barriera, rianimazione)', () => {
+  for (const nome of ['BRACE', 'CRACKED', 'BARRIER', 'REVIVE']) assert.equal(EV[nome], undefined, nome);
+  for (const tipo of ['brace', 'cracked', 'barrier', 'revive', 'timeline_delay', 'timeline_haste', 'broken']) {
+    assert.ok(!(tipo in COMBAT_MAP), tipo);
+    assert.equal(soundsFor(tipo, {}), null);
+  }
 });
 
 test('le meccaniche-firma hanno ciascuna il suo suono', () => {
   const atteso = {
-    [EV.BROKEN]: 'infranto', [EV.CRACKED]: 'risonanza-incrinata', [EV.COUNTER]: 'contrattacco', [EV.BARRIER]: 'barriera',
-    [EV.TIMELINE_DELAY]: 'ritardo', [EV.TIMELINE_HASTE]: 'anticipo', [EV.SFIATO]: 'sfiato', [EV.KO]: 'ko', [EV.CADENZA]: 'cadenza',
+    [EV.INFRANTO]: 'infranto', [EV.RESONANCE_REDUCED]: 'risonanza-incrinata', [EV.COUNTER]: 'contrattacco',
+    [EV.INDUGIO]: 'ritardo', [EV.SPRONE]: 'anticipo', [EV.SFIATO]: 'sfiato', [EV.KO]: 'ko', [EV.CADENZA]: 'cadenza',
   };
   for (const [t, id] of Object.entries(atteso)) assert.equal(soundsFor(t, {}).sfx[0].id, id, t);
 });

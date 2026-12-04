@@ -68,7 +68,8 @@ test('zone di battaglia: eroi a ovest, nemici a est, tutti sul tavolato e senza 
 });
 
 test('gli incontri dell’Atto I trovano posto: caselle bastanti per ogni ondata', () => {
-  for (const id of ['E1', 'E2']) {
+  // Dal Gate 1b (D-23) sul Ponte si combatte solo E1: il parapetto è un'ispezione (I.10).
+  for (const id of ['E1']) {
     const z = zonaDiBattaglia(PONTE, id);
     const eroi = new Set(ENCOUNTERS[id].waves.flatMap((w) => w.heroes));
     assert.ok(eroi.size <= z.eroi.length);
@@ -77,7 +78,7 @@ test('gli incontri dell’Atto I trovano posto: caselle bastanti per ogni ondata
 });
 
 test('ogni sprite degli incontri dell’Atto I è fra quelli che il luogo carica', () => {
-  const servono = new Set(['E1', 'E2'].flatMap((id) => ENCOUNTERS[id].waves.flatMap((w) => [...w.heroes, ...w.enemies])));
+  const servono = new Set(['E1'].flatMap((id) => ENCOUNTERS[id].waves.flatMap((w) => [...w.heroes, ...w.enemies])));
   for (const s of servono) assert.ok(PONTE.sprite.includes(s), `manca lo sprite ${s}`);
   for (const s of PONTE.sprite) JSON.parse(readFileSync(new URL(`../assets/sprites/${s}.json`, import.meta.url), 'utf8'));
 });

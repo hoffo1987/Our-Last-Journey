@@ -4,8 +4,9 @@
 export const ELEMENTS = ['physical', 'fire', 'ice', 'lightning', 'light'];
 
 export const RULES = {
-  // --- Timeline (CTB deterministica) ---
-  previewSlots: 8, // caselle di anteprima (9 con la Nozione di F2)
+  // --- Ordito (CTB deterministico) ---
+  orditoSlots: 8, // caselle dell'Ordito: i prossimi otto turni dopo quello in corso. Sempre otto (D-19)
+  indugioMin: 1, // l'Indugio sposta sempre almeno di una casella, anche su chi gli resiste
   timeBase: 1000, // tick(velocità) = round(timeBase / velocità)
   rank: { rapid: 2, standard: 3, heavy: 4 }, // ritardo = rango × tick
   initRank: 2, // primo turno: initRank × tick
@@ -20,17 +21,14 @@ export const RULES = {
   absorbHealRatio: 0.5, // un elemento assorbito cura la metà del danno calcolato
 
   // --- Risonanza / Infranto ---
-  brokenDamageMult: 1.5,
-  crackedMult: 1.25, // Incrinato: +25 % ai danni elementali (non fisici)
-  crackedTurns: 2, // in turni del bersaglio
+  infrantoDamageMult: 1.5,
 
   // --- Posture di Kaelen ---
   egida: { takenMult: 0.6, counterPower: 0.8 },
-  frattura: { dealtMult: 1.4, takenMult: 1.3, extraBreak: 1 },
-  braceMult: 0.5, // «Saldo»
+  affondo: { dealtMult: 1.4, takenMult: 1.3, extraRisonanza: 1 }, // in Affondo ogni suo colpo intacca di 1
   coverMult: 0.5, // «Dietro di me»
 
-  // --- Overclock di NOVE ---
+  // --- Fuorigiri di NOVE ---
   heat: {
     max: 100,
     overheatAbove: 80, // oltre questa soglia: surriscaldamento
@@ -41,18 +39,18 @@ export const RULES = {
   },
 
   // --- Cadenza Finale ---
-  cadenza: { max: 100, onAttack: 10, onWeakHit: 5, onBreak: 10, onHitTaken: 12, onSupport: 6 },
+  cadenza: { max: 100, onAttack: 10, onWeakHit: 5, onInfranto: 10, onHitTaken: 12, onSupport: 6 },
 
   // --- Controcanto ---
   // Il suo valore è ciò che TIENE (dissolve l'Eclissi, richiama i cancellati, regge il calore, incrina di 2),
   // non il danno: tre colpi leggeri, e al più due volte per scontro («quello che uno perde, lo tengono
   // gli altri due»). Con colpi pieni e senza tetto, ripeterlo in Fase 1 batteva il boss ignorando
-  // Timeline e Break (target C4, vedi BILANCIAMENTO §1).
+  // Ordito e Infranto (target C4, vedi BILANCIAMENTO §1).
   controcanto: {
     gaugeCost: 50, // a ciascuno dei tre
     perBattle: 2, // volte per scontro
     rank: 'heavy',
-    forcedBreak: 2,
+    risonanza: 2,
     hits: [
       { hero: 'kaelen', element: 'physical', power: 0.8 },
       { hero: 'lyra', element: 'light', power: 0.7 },

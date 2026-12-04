@@ -2,12 +2,13 @@
 // Il browser la importa così com'è al Gate 2.
 
 import { EV } from './events.js';
-import { cloneState, initialState, currentUnit, exportParty, recoverAfterFight, restAtBrace, embedFromMenu, normalizeParty, heroStats } from './state.js';
-import { project } from './timeline.js';
+import { cloneState, initialState, currentUnit, exportParty, recoverAfterFight, restAtBrace, riceviTonici, embedFromMenu, normalizeParty, heroStats } from './state.js';
+import { project } from './ordito.js';
 import { spawnWave, advance } from './flow.js';
 import { getLegalActions, resolveHeroAction, actionKey } from './actions.js';
 import { resolveEnemyTurn, chooseEnemyAction } from './enemyAI.js';
-import { observe, observePreview, previewSlots, HIDDEN_NAME } from './observe.js';
+import { observe, observePreview, HIDDEN_NAME } from './observe.js';
+import { RULES } from '../data/combat/rules.js';
 
 /** Crea una battaglia. Gli eventi d'apertura (ondata, primo turno) sono in state.openingEvents. */
 export function createBattle(encounterId, partyState, seed) {
@@ -50,7 +51,7 @@ export function runEnemyTurn(state) {
 }
 
 /**
- * Anteprima GREZZA della Timeline (verità del motore, senza maschere d'Eclissi).
+ * Anteprima GREZZA dell’Ordito (verità del motore, senza maschere d'Eclissi).
  * - before: i prossimi n turni dallo stato attuale (la prima voce è l'unità di turno).
  * - after: i prossimi n turni dopo l'azione candidata (null senza candidata).
  * - shifts: per ogni unità, di quante caselle si sposta il suo prossimo turno.
@@ -58,8 +59,8 @@ export function runEnemyTurn(state) {
  * risolta con le stesse funzioni del motore (Risonanza, Infranto, ritardi, anticipi) senza
  * danni: una morte può solo togliere voci, mai riordinare chi resta.
  */
-export function previewTimeline(state, candidateAction = null, opts = {}) {
-  const n = opts.slots ?? previewSlots(state);
+export function previewOrdito(state, candidateAction = null, opts = {}) {
+  const n = opts.slots ?? RULES.orditoSlots;
   const before = project(state, n);
   if (!candidateAction) return { before, after: null, shifts: [] };
   const s = cloneState(state);
@@ -79,5 +80,5 @@ export function previewTimeline(state, candidateAction = null, opts = {}) {
 
 export {
   EV, getLegalActions, observe, observePreview, actionKey, cloneState, chooseEnemyAction,
-  exportParty, recoverAfterFight, restAtBrace, embedFromMenu, normalizeParty, heroStats, previewSlots, HIDDEN_NAME,
+  exportParty, recoverAfterFight, restAtBrace, riceviTonici, embedFromMenu, normalizeParty, heroStats, HIDDEN_NAME,
 };

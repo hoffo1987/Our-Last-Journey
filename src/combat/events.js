@@ -8,27 +8,24 @@ export const EV = Object.freeze({
   ACTION: 'action', // { unitId, abilityId, name, targets[] }
   ENEMY_ACTION: 'enemy_action', // { unitId, abilityId, name, targets[], provoked }
   TELEGRAPH: 'telegraph', // { unitId, abilityId, name } — colpo pesante annunciato
-  DAMAGE: 'damage', // { sourceId, targetId, amount, element, crit, relation, absorbedByBarrier, reaction, scripted }
+  DAMAGE: 'damage', // { sourceId, targetId, amount, element, crit, relation, reaction, scripted }
   ABSORB: 'absorb', // { targetId, amount, element } — elemento assorbito: cura
   HEAL: 'heal', // { targetId, amount }
-  REVIVE: 'revive', // { targetId, hp }
   KO: 'ko', // { unitId, side }
   COUNTER: 'counter', // { unitId, targetId } — contrattacco in Egida (non consuma turni)
   RESONANCE_REDUCED: 'resonance_reduced', // { targetId, amount, shield }
-  BROKEN: 'broken', // { targetId, cancelled } — Infranto
+  INFRANTO: 'infranto', // { targetId, cancelled } — Infranto
   RESONANCE_RESTORED: 'resonance_restored', // { targetId, shield }
-  CRACKED: 'cracked', // { targetId, turns } — Incrinato
   POSTURE_CHANGE: 'posture_change', // { unitId, posture }
-  BARRIER: 'barrier', // { targetId, amount, turns }
   COVER: 'cover', // { unitId, targetId }
-  BRACE: 'brace', // { unitId }
   HEAT_CHANGE: 'heat_change', // { unitId, heat }
   OVERHEAT: 'overheat', // { unitId, heat }
   HEAT_SUSTAINED: 'heat_sustained', // { unitId, by }
   HEAT_HELD: 'heat_held', // { unitId, heat } — il calore retto dai compagni: niente Sfiato
   SFIATO: 'sfiato', // { unitId, forced, notes[3], repaired }
-  TIMELINE_DELAY: 'timeline_delay', // { targetId, amount }
-  TIMELINE_HASTE: 'timeline_haste', // { targetId }
+  INDUGIO: 'indugio', // { targetId, slots } — il nemico scivola indietro di `slots` caselle
+  INDUGIO_LUCCHETTO: 'indugio_lucchetto', // { targetId, on, cause: 'indugio' | 'infranto' | null } — non si ferma due volte
+  SPRONE: 'sprone', // { targetId }
   CADENZA_GAIN: 'cadenza_gain', // { unitId, gauge }
   CADENZA: 'cadenza', // { unitId, abilityId, name }
   CONTROCANTO: 'controcanto', // { unitId, targetId }

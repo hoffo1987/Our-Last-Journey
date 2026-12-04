@@ -5,7 +5,7 @@ import { HEROES, HERO_IDS } from '../data/combat/heroes.js';
 import { ENEMIES } from '../data/combat/enemies.js';
 import { ENCOUNTERS } from '../data/combat/encounters.js';
 import { FRAGMENTS, FRAGMENT_IDS, EMBED_LEVEL } from '../data/combat/fragments.js';
-import { DEFAULT_ITEMS } from '../data/combat/abilities.js';
+import { DEFAULT_ITEMS, TONICI_DI_BRENN } from '../data/combat/abilities.js';
 import { RULES } from '../data/combat/rules.js';
 import { seedRng } from './rng.js';
 
@@ -38,20 +38,19 @@ export function normalizeParty(p = {}) {
 /** Statistiche di un eroe, dati i Frammenti incastonati in lui. */
 export function heroStats(heroId, fragments) {
   const base = HEROES[heroId];
-  let hpM = 1, atkM = 1, defM = 1, speed = base.speed, crit = RULES.critChance, cadGain = 1;
+  let hpM = 1, atkM = 1, defM = 1, crit = RULES.critChance, cadGain = 1;
   for (const f of FRAGMENT_IDS) {
     if (fragments[f] !== heroId) continue;
     const n = FRAGMENTS[f].nuance;
     hpM += EMBED_LEVEL.maxHp + (n.maxHp ?? 0);
     atkM += EMBED_LEVEL.atk + (n.atk ?? 0);
     defM += EMBED_LEVEL.def + (n.def ?? 0);
-    speed += n.speed ?? 0;
     crit += n.crit ?? 0;
     cadGain += n.cadenzaGain ?? 0;
   }
   return {
     maxHp: Math.round(base.maxHp * hpM), atk: Math.round(base.atk * atkM * 10) / 10,
-    def: Math.round(base.def * defM * 10) / 10, speed, crit, cadGain,
+    def: Math.round(base.def * defM * 10) / 10, speed: base.speed, crit, cadGain, // la velocità non cambia mai (C1 d)
   };
 }
 
@@ -77,7 +76,7 @@ export function makeHero(heroId, party) {
     posture: HEROES[heroId].posture ?? null,
     heat: 0, overheated: false, sustained: false,
     gauge: Math.max(0, Math.min(RULES.cadenza.max, saved.gauge ?? 0)),
-    barrier: null, covered: false, braced: false, clarity: 0, erased: false,
+    covered: false, clarity: 0, erased: false,
   };
 }
 
@@ -90,8 +89,9 @@ export function makeEnemy(state, defId) {
     at: 0, seq: 0, alive: true, present: true,
     shield: ph.shield, maxShield: ph.shield,
     weak: [...(ph.weak ?? [])], resist: [...(ph.resist ?? [])], absorb: [...(ph.absorb ?? [])],
-    broken: false, cracked: 0, charging: null, step: 0, revealed: {}, phase: 0,
-    rage: 1, notes: 0, guard: def.guard ?? 1, hpFloor: !!def.hpFloorUntilExhaust, delayResist: def.delayResist ?? 1,
+    infranto: false, charging: null, step: 0, revealed: {}, phase: 0,
+    attesa: 0, lucchetto: false, // Indugio: caselle ancora da lasciar passare; lucchetto finché non agisce
+    rage: 1, notes: 0, guard: def.guard ?? 1, hpFloor: !!def.hpFloorUntilExhaust, resisteIndugio: def.resisteIndugio ?? 0,
   };
 }
 
@@ -120,7 +120,7 @@ export function initialState(encounterId, partyState, seed) {
     units: [], wave: -1,
     party: { fragments: party.fragments, flags: party.flags, items: party.items },
     registro: {}, eclipse: { stage: 0, counter: 0, sinceErase: 0 }, controcantoUses: 0,
-    lastHeroActor: null, rimando: 0,
+    lastHeroActor: null,
     turnFlags: { stance: false, vampata: false },
     heroHpFloor: 0, over: null, overReason: null, openingEvents: [],
   };
@@ -147,12 +147,21 @@ export function recoverAfterFight(partyState) {
   return p;
 }
 
-/** La Brace d'Eco: vita piena, scorte ripristinate, Cadenze a zero tranne chi veglia. */
+/**
+ * La Brace d'Eco: vita piena, Cadenze a zero tranne chi veglia. NON ricarica le scorte (voce 1b-17):
+ * i Tonici sono due per tutta la partita e restano quelli che erano.
+ */
 export function restAtBrace(partyState, { pact = false, vigil = null } = {}) {
   const p = normalizeParty(partyState);
   for (const h of HERO_IDS) p.heroes[h] = { hp: null, gauge: h === vigil ? RULES.vigilGauge : 0 };
-  p.items = { ...DEFAULT_ITEMS };
   p.flags = { pact, vigil };
+  return p;
+}
+
+/** Brenn dà i Tonici dopo E1 (I.08): le scorte diventano quelle di TONICI_DI_BRENN, una volta sola. */
+export function riceviTonici(partyState) {
+  const p = normalizeParty(partyState);
+  p.items = { ...p.items, tonic: TONICI_DI_BRENN };
   return p;
 }
 
