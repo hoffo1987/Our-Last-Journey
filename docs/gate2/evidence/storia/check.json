@@ -1,0 +1,740 @@
+{
+  "sorgenti": "test/fixtures/story/buona",
+  "beats": "test/fixtures/story/buona/beats.json",
+  "ok": true,
+  "storie": [
+    {
+      "ok": true,
+      "storia": "prova",
+      "atti": [
+        1,
+        2,
+        3
+      ],
+      "finali": [
+        "A",
+        "B",
+        "C"
+      ],
+      "copertura": "tutto misurato sul copione",
+      "esplorazione": {
+        "stati": 749,
+        "transizioni": 1053,
+        "limite": 400000,
+        "troncata": false,
+        "finali": {
+          "B": 40,
+          "A": 40,
+          "C": 16
+        },
+        "nodi": 22,
+        "nodi_raggiunti": 22,
+        "righe": 30,
+        "scelte": 11
+      },
+      "checks": [
+        {
+          "id": "P.tetti",
+          "name": "I tetti di limiti.json compaiono nei documenti che citano",
+          "ok": true,
+          "value": "14 tetti",
+          "bound": "tutti",
+          "details": []
+        },
+        {
+          "id": "P.intestazione",
+          "name": "Tag globali del copione",
+          "ok": true,
+          "value": "storia «prova», atti 1, 2, 3, finali A, B, C",
+          "bound": "validi",
+          "details": []
+        },
+        {
+          "id": "N1.esplorazione",
+          "name": "Esplorazione esaustiva conclusa",
+          "ok": true,
+          "value": "749 stati, 1.053 transizioni",
+          "bound": "≤ 400.000 stati",
+          "details": []
+        },
+        {
+          "id": "N1.nodi",
+          "name": "Knot, stitch e funzioni raggiunti",
+          "ok": true,
+          "value": "22 su 22",
+          "bound": "100 %",
+          "details": []
+        },
+        {
+          "id": "N1.vicoli",
+          "name": "Vicoli ciechi",
+          "ok": true,
+          "value": "0",
+          "bound": "0",
+          "details": []
+        },
+        {
+          "id": "N1.uscita",
+          "name": "Stati da cui nessun finale è raggiungibile (cicli senza uscita)",
+          "ok": true,
+          "value": "0",
+          "bound": "0",
+          "details": []
+        },
+        {
+          "id": "N1.finali",
+          "name": "Finali dichiarati raggiunti",
+          "ok": true,
+          "value": "3 su 3",
+          "bound": "tutti",
+          "details": []
+        },
+        {
+          "id": "N1.errori",
+          "name": "Errori di esecuzione del copione",
+          "ok": true,
+          "value": "0",
+          "bound": "0",
+          "details": []
+        },
+        {
+          "id": "N1.turni",
+          "name": "Il copione non legge l'indice dei turni (TURNS, TURNS_SINCE)",
+          "ok": true,
+          "value": "non usati",
+          "bound": "vietati",
+          "details": []
+        },
+        {
+          "id": "N1.sequenze",
+          "name": "Nessun testo che cambia da solo a ogni visita ({a|b}, {&…}, {!…})",
+          "ok": true,
+          "value": "nessuna",
+          "bound": "vietate",
+          "details": []
+        },
+        {
+          "id": "TAG.forma",
+          "name": "Righe e scelte con i tag obbligatori e validi",
+          "ok": true,
+          "value": "30 righe, 11 scelte",
+          "bound": "0 problemi",
+          "details": []
+        },
+        {
+          "id": "TAG.categorie",
+          "name": "Categorie verificate sul grafo (obbligatoria = inevitabile, opzionale = evitabile, testo di un beat opzionale o di un finale solo sui suoi percorsi)",
+          "ok": true,
+          "value": "0 righe fuori categoria",
+          "bound": "0",
+          "details": []
+        },
+        {
+          "id": "N3.beat",
+          "name": "Parole misurate uguali a quelle dichiarate in beats.json, beat per beat",
+          "ok": true,
+          "value": "15 voci",
+          "bound": "scostamento 0",
+          "details": []
+        },
+        {
+          "id": "N3.riga1",
+          "name": "N3 riga 1: obbligatorio sul minimo (finale A)",
+          "ok": true,
+          "value": "80 parole",
+          "bound": "≤ 750",
+          "details": [
+            "tutto misurato sul copione"
+          ]
+        },
+        {
+          "id": "N3.riga2",
+          "name": "N3 riga 2: letto sul completo (finale A)",
+          "ok": true,
+          "value": "103 parole",
+          "bound": "≤ 1.200",
+          "details": [
+            "tutto misurato sul copione"
+          ]
+        },
+        {
+          "id": "N3.riga3",
+          "name": "N3 riga 3: totale scritto con tutte le varianti",
+          "ok": true,
+          "value": "132 parole",
+          "bound": "≤ 2.600",
+          "details": [
+            "tutto misurato sul copione",
+            "di cui varianti 29, battute di battaglia 14"
+          ]
+        },
+        {
+          "id": "N3.riga4",
+          "name": "N3 riga 4: interfaccia bloccante nel copione",
+          "ok": true,
+          "value": "24 parole",
+          "bound": "≤ 400",
+          "details": [
+            "tutto misurato sul copione",
+            "Il tetto vale per tutta l'interfaccia: menu e battaglia non stanno nel copione e si misurano al Gate 3."
+          ]
+        },
+        {
+          "id": "N3.battaglia",
+          "name": "Battute di battaglia, totale",
+          "ok": true,
+          "value": "14 parole in 4 battute misurate",
+          "bound": "≤ 250",
+          "details": [
+            "tutto misurato sul copione"
+          ]
+        },
+        {
+          "id": "N3.lunghezza",
+          "name": "Lunghezza delle battute",
+          "ok": true,
+          "value": "tutte nei limiti",
+          "bound": "≤ 25 parole, in battaglia ≤ 7",
+          "details": []
+        },
+        {
+          "id": "T1.completo",
+          "name": "Percorso completo senza sconfitte (finale A)",
+          "ok": true,
+          "value": "19:39",
+          "bound": "≤ 23:00",
+          "details": [
+            "tutto misurato sul copione"
+          ]
+        },
+        {
+          "id": "T1.ripresa",
+          "name": "Percorso completo con un tentativo in più sulla fase più lunga del boss",
+          "ok": true,
+          "value": "22:24",
+          "bound": "≤ 25:00",
+          "details": [
+            "tutto misurato sul copione"
+          ]
+        },
+        {
+          "id": "T1.minimo",
+          "name": "Percorso minimo (finali A e B)",
+          "ok": true,
+          "value": "A 19:17 · B 19:13",
+          "bound": "17:00–21:00",
+          "details": [
+            "tutto misurato sul copione"
+          ]
+        },
+        {
+          "id": "T2.atto1",
+          "name": "Atto I sul percorso completo",
+          "ok": true,
+          "value": "4:46",
+          "bound": "4:30–6:00",
+          "details": []
+        },
+        {
+          "id": "T2.atto2",
+          "name": "Atto II sul percorso completo",
+          "ok": true,
+          "value": "7:29",
+          "bound": "7:00–9:00",
+          "details": []
+        },
+        {
+          "id": "T2.atto3",
+          "name": "Atto III sul percorso completo",
+          "ok": true,
+          "value": "7:24 · 7:21 · 7:19",
+          "bound": "7:00–8:30",
+          "details": []
+        },
+        {
+          "id": "T3.lettura",
+          "name": "Lettura sul percorso completo (caso peggiore: finale A)",
+          "ok": true,
+          "value": "2,9 % (0:34 su 19:39)",
+          "bound": "≤ 40,0 %",
+          "details": [
+            "tutto misurato sul copione"
+          ]
+        },
+        {
+          "id": "LES.termini",
+          "name": "Termini a schermo nel Lessico (D-27) e nessun nome vietato",
+          "ok": true,
+          "value": "3 dei 20 termini usati",
+          "bound": "0 problemi",
+          "details": []
+        }
+      ],
+      "warnings": [],
+      "beat": [
+        {
+          "beat": "P1.01",
+          "atto": 1,
+          "cat": "obbligatoria",
+          "measured": 30,
+          "declared": 30,
+          "delta": 0
+        },
+        {
+          "beat": "P1.01",
+          "atto": 1,
+          "cat": "interfaccia",
+          "measured": 8,
+          "declared": 8,
+          "delta": 0
+        },
+        {
+          "beat": "P1.01",
+          "atto": 1,
+          "cat": "battaglia",
+          "measured": 6,
+          "declared": 6,
+          "delta": 0
+        },
+        {
+          "beat": "P1.02",
+          "atto": 1,
+          "cat": "opzionale",
+          "measured": 11,
+          "declared": 11,
+          "delta": 0
+        },
+        {
+          "beat": "P2.01",
+          "atto": 2,
+          "cat": "obbligatoria",
+          "measured": 13,
+          "declared": 13,
+          "delta": 0
+        },
+        {
+          "beat": "P2.01",
+          "atto": 2,
+          "cat": "interfaccia",
+          "measured": 2,
+          "declared": 2,
+          "delta": 0
+        },
+        {
+          "beat": "P2.02",
+          "atto": 2,
+          "cat": "opzionale",
+          "measured": 12,
+          "declared": 12,
+          "delta": 0
+        },
+        {
+          "beat": "P3.01",
+          "atto": 3,
+          "cat": "battaglia",
+          "measured": 8,
+          "declared": 8,
+          "delta": 0
+        },
+        {
+          "beat": "P3.02",
+          "atto": 3,
+          "cat": "obbligatoria",
+          "measured": 4,
+          "declared": 4,
+          "delta": 0
+        },
+        {
+          "beat": "P3.04",
+          "atto": 3,
+          "cat": "obbligatoria",
+          "measured": 3,
+          "declared": 3,
+          "delta": 0
+        },
+        {
+          "beat": "P3.04",
+          "atto": 3,
+          "cat": "interfaccia",
+          "measured": 3,
+          "declared": 3,
+          "delta": 0
+        },
+        {
+          "beat": "P3.05A",
+          "atto": 3,
+          "cat": "obbligatoria",
+          "measured": 6,
+          "declared": 6,
+          "delta": 0
+        },
+        {
+          "beat": "P3.05A",
+          "atto": 3,
+          "cat": "interfaccia",
+          "measured": 11,
+          "declared": 11,
+          "delta": 0
+        },
+        {
+          "beat": "P3.05B",
+          "atto": 3,
+          "cat": "obbligatoria",
+          "measured": 7,
+          "declared": 7,
+          "delta": 0
+        },
+        {
+          "beat": "P3.05C",
+          "atto": 3,
+          "cat": "obbligatoria",
+          "measured": 3,
+          "declared": 3,
+          "delta": 0
+        }
+      ],
+      "varianti": [
+        {
+          "id": "V.01",
+          "measured": 8,
+          "declared": 8,
+          "delta": 0
+        },
+        {
+          "id": "V.02",
+          "measured": 6,
+          "declared": 6,
+          "delta": 0
+        },
+        {
+          "id": "V.03",
+          "measured": 3,
+          "declared": 3,
+          "delta": 0
+        },
+        {
+          "id": "V.04",
+          "measured": 12,
+          "declared": 12,
+          "delta": 0
+        }
+      ],
+      "atti_parole": [
+        {
+          "atto": 1,
+          "misurato": true,
+          "obbligatoria": 30,
+          "opzionale": 11,
+          "interfaccia": 8,
+          "battaglia": 6
+        },
+        {
+          "atto": 2,
+          "misurato": true,
+          "obbligatoria": 13,
+          "opzionale": 12,
+          "interfaccia": 2,
+          "battaglia": 0
+        },
+        {
+          "atto": 3,
+          "misurato": true,
+          "obbligatoria": 23,
+          "opzionale": 0,
+          "interfaccia": 14,
+          "battaglia": 8
+        }
+      ],
+      "percorsi": [
+        {
+          "percorso": "minimo",
+          "finale": "A",
+          "parole": 80,
+          "dichiarate": 80,
+          "tempo": "19:17",
+          "lettura": "2,3 %"
+        },
+        {
+          "percorso": "minimo",
+          "finale": "B",
+          "parole": 70,
+          "dichiarate": 70,
+          "tempo": "19:13",
+          "lettura": "2,0 %"
+        },
+        {
+          "percorso": "completo",
+          "finale": "A",
+          "parole": 103,
+          "dichiarate": 103,
+          "tempo": "19:39",
+          "lettura": "2,9 %"
+        },
+        {
+          "percorso": "completo",
+          "finale": "B",
+          "parole": 93,
+          "dichiarate": 93,
+          "tempo": "19:36",
+          "lettura": "2,6 %"
+        },
+        {
+          "percorso": "completo",
+          "finale": "C",
+          "parole": 89,
+          "dichiarate": 89,
+          "tempo": "19:35",
+          "lettura": "2,5 %"
+        }
+      ],
+      "lessico": [
+        {
+          "termine": "Canto",
+          "si_impara": [
+            "I.02"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Accensione",
+          "si_impara": [
+            "I.02",
+            "III.03"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Cantario",
+          "si_impara": [
+            "I.02",
+            "I.07"
+          ],
+          "prima_comparsa": "P1.01",
+          "early": false
+        },
+        {
+          "termine": "Egida",
+          "si_impara": [
+            "I.03"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Ordito",
+          "si_impara": [
+            "I.04"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Indugio",
+          "si_impara": [
+            "I.04"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Fuorigiri",
+          "si_impara": [
+            "I.05"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Sfiato",
+          "si_impara": [
+            "I.05"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Affondo",
+          "si_impara": [
+            "I.06"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Risonanza",
+          "si_impara": [
+            "I.06"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Infranto",
+          "si_impara": [
+            "I.06"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Sprone",
+          "si_impara": [
+            "I.06"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Frammento",
+          "si_impara": [
+            "I.07"
+          ],
+          "prima_comparsa": "P1.01",
+          "early": false
+        },
+        {
+          "termine": "Incastona o custodisci",
+          "si_impara": [
+            "I.07"
+          ],
+          "prima_comparsa": "P1.01",
+          "early": false
+        },
+        {
+          "termine": "Elementi e debolezze",
+          "si_impara": [
+            "II.01"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Accordo dei colori",
+          "si_impara": [
+            "II.02"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Controcanto",
+          "si_impara": [
+            "II.06"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Cadenza",
+          "si_impara": [
+            "II.07"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Registro",
+          "si_impara": [
+            "III.04"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        },
+        {
+          "termine": "Eclissi",
+          "si_impara": [
+            "III.06"
+          ],
+          "prima_comparsa": null,
+          "early": false
+        }
+      ],
+      "tetti": {
+        "N3.riga1": {
+          "valore": 750,
+          "fonte": "docs/gate0/TARGET.md · | N3 |",
+          "testo": "fra A e B): ≤ 750"
+        },
+        "N3.riga2": {
+          "valore": 1200,
+          "fonte": "docs/gate0/TARGET.md · | N3 |",
+          "testo": "fra A, B e C): ≤ 1.200"
+        },
+        "N3.riga3": {
+          "valore": 2600,
+          "fonte": "docs/gate0/TARGET.md · | N3 |",
+          "testo": "e le varianti): ≤ 2.600"
+        },
+        "N3.riga4": {
+          "valore": 400,
+          "fonte": "docs/gate0/TARGET.md · | N3 |",
+          "testo": "riga 4, interfaccia a schermo della build di gioco: ≤ 400"
+        },
+        "N3.battaglia": {
+          "valore": 250,
+          "fonte": "docs/gate0/TARGET.md · | N3 |",
+          "testo": "battute di battaglia ≤ 250 parole"
+        },
+        "N3.battuta_battaglia": {
+          "valore": 7,
+          "fonte": "docs/gate0/TARGET.md · | N3 |",
+          "testo": "al massimo 7 l'una"
+        },
+        "N3.battuta": {
+          "valore": 25,
+          "fonte": "docs/gate0/NARRATIVA_STRUTTURA.md · Nessuna battuta oltre",
+          "testo": "Nessuna battuta oltre le 25 parole"
+        },
+        "T1.completo": {
+          "valore": 1380,
+          "fonte": "docs/gate0/TARGET.md · | T1 |",
+          "testo": "percorso completo senza sconfitte ≤ 23:00"
+        },
+        "T1.ripresa": {
+          "valore": 1500,
+          "fonte": "docs/gate0/TARGET.md · | T1 |",
+          "testo": "sulla fase più lunga del boss, §0) ≤ 25:00"
+        },
+        "T1.minimo": {
+          "valore": [
+            1020,
+            1260
+          ],
+          "fonte": "docs/gate0/TARGET.md · | T1 |",
+          "testo": "percorso minimo 17:00–21:00"
+        },
+        "T2.atto1": {
+          "valore": [
+            270,
+            360
+          ],
+          "fonte": "docs/gate0/TARGET.md · | T2 |",
+          "testo": "| I 4:30–6:00 ·"
+        },
+        "T2.atto2": {
+          "valore": [
+            420,
+            540
+          ],
+          "fonte": "docs/gate0/TARGET.md · | T2 |",
+          "testo": "· II 7:00–9:00 ·"
+        },
+        "T2.atto3": {
+          "valore": [
+            420,
+            510
+          ],
+          "fonte": "docs/gate0/TARGET.md · | T2 |",
+          "testo": "· III 7:00–8:30 |"
+        },
+        "T3.lettura": {
+          "valore": 0.4,
+          "fonte": "docs/gate0/TARGET.md · | T3 |",
+          "testo": "≤ 40 % del percorso completo"
+        }
+      }
+    }
+  ]
+}

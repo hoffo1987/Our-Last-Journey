@@ -1,19 +1,13 @@
 // Costruisce il diorama di un luogo dai suoi dati (src/data/world/): suolo, parapetti, strutture,
-// funi, campane, lampioni con le loro luci, cielo. Tre gruppi, che il passo di profondità di
-// campo tratta in modo diverso (src/render/post.js):
+// funi, campane, lampioni con le loro luci, cielo. Tre gruppi:
 //   mondo   geometria piena, con luce;
-//   figure  tutto ciò che è ritagliato dall'alfa (parapetti, campane, lampioni, attori): ogni mesh
-//           porta in userData.profondita il materiale con cui scrive la profondità;
-//   aria    cielo, nuvole, ombre a macchia, aloni, particelle: fuori dalla profondità.
+//   figure  tutto ciò che è ritagliato dall'alfa (parapetti, campane, lampioni, attori): scrive
+//           la profondità solo dove c'è figura (alphaTest), e la profondità di campo la legge;
+//   aria    cielo, nuvole, ombre a macchia, aloni, particelle: non scrivono la profondità.
 
 import * as THREE from 'three';
 import { creaCielo } from './cielo.js';
 import { creaMacchia, creaParapetto, creaQuadro, creaSuolo, creaTexture, fondiFuni, fondiGuglie, fondiScatole } from './geometria.js';
-
-/** Materiale di profondità per una figura ritagliata (stessa texture, stessa soglia d'alfa). */
-export function materialeProfondita(map) {
-  return new THREE.MeshDepthMaterial({ map, alphaTest: 0.5, depthPacking: THREE.RGBADepthPacking, blending: THREE.NoBlending, side: THREE.DoubleSide });
-}
 
 /**
  * @param area  dati del luogo
@@ -56,10 +50,8 @@ export function creaDiorama(area, meta, immagini) {
   }
   // Parapetti (ritagliati dall'alfa: stanno fra le figure).
   for (const p of area.parapetti) {
-    const m = statica(new THREE.Mesh(creaParapetto(p.x, p.z, T[p.tex].metri),
+    statica(new THREE.Mesh(creaParapetto(p.x, p.z, T[p.tex].metri),
       new THREE.MeshLambertMaterial({ map: texture[p.tex], alphaTest: 0.5, side: THREE.DoubleSide })), figure);
-    m.userData.profondita = materialeProfondita(texture[p.tex]);
-    daLiberare.push(m.userData.profondita);
   }
   // Strutture e funi: una mesh per materiale.
   const materiale = (nome) => {
@@ -77,7 +69,6 @@ export function creaDiorama(area, meta, immagini) {
   const figura = (nomeTex, x, y, z, mat) => {
     const m = new THREE.Mesh(quadro(nomeTex), mat);
     m.position.set(x, y, z);
-    m.userData.profondita = profondita(nomeTex);
     figure.add(m);
     dritte.push(m);
     return m;
@@ -92,15 +83,6 @@ export function creaDiorama(area, meta, immagini) {
     }
     return quadri.get(nomeTex);
   };
-  const profonde = new Map();
-  const profondita = (nomeTex) => {
-    if (!profonde.has(nomeTex)) {
-      profonde.set(nomeTex, materialeProfondita(texture[nomeTex]));
-      daLiberare.push(profonde.get(nomeTex));
-    }
-    return profonde.get(nomeTex);
-  };
-
   // Campane: appese all'anello, dondolano attorno ad esso.
   const matCampana = new THREE.MeshLambertMaterial({ map: texture.campana, alphaTest: 0.5, side: THREE.DoubleSide });
   daLiberare.push(matCampana);

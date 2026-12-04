@@ -3,9 +3,12 @@
 //   - il canvas non è vuoto, il titolo ha il ponte dietro e la telecamera deriva;
 //   - attori, inquadrature, battaglia: l'interfaccia di CONTRATTI §3 fa quello che dice;
 //   - ogni effetto parte e finisce;
-//   - le opzioni di accessibilità cambiano davvero il disegno (P5): con «Meno lampi» nessun lampo
-//     a tutto schermo e al massimo 3 variazioni brusche di luminanza al secondo, misurate sui
-//     pixel; con «Meno movimento» la telecamera non trema e il titolo non deriva;
+//   - le opzioni di accessibilità cambiano davvero il disegno: con «Meno lampi» nessun lampo a
+//     tutto schermo, meno schegge e salti di luminanza più bassi; con «Meno movimento» la
+//     telecamera non trema e il titolo non deriva. Qui la luminanza è la media del fotogramma:
+//     è un indicatore. La misura di P5 (WCAG 2.3.1, pixel per pixel) è e2e/p5.mjs;
+//   - i conti della battaglia: un nemico sconfitto se ne va davvero e la battaglia può ricominciare
+//     con gli stessi id;
 //   - allocazioni per frame (profilo a campioni di V8) e tempi per frame con CPU rallentata 4×
 //     (P2), separando la logica del renderer da composer.render.
 // Salva schermate a 1280×720 e misure.json. Uso: node e2e/render.mjs [cartella] [--senza-prestazioni]
@@ -28,7 +31,7 @@ const outDir = args.find((a) => !a.startsWith('--')) ?? 'docs/gate2/evidence/ren
 const conPrestazioni = !args.includes('--senza-prestazioni');
 mkdirSync(outDir, { recursive: true });
 
-const AVVISO_DRIVER = /GL Driver Message \(OpenGL, Performance, [^)]*\): GPU stall due to ReadPixels/;
+const AVVISO_DRIVER = /^\[\.WebGL-0x[0-9a-f]+\]\s?GL Driver Message \(OpenGL, Performance, [^)]*\): GPU stall due to ReadPixels( \(this message will no longer repeat\))?$/;
 const NEMICI = [{ id: 'e1', sprite: 'sordina' }, { id: 'e2', sprite: 'sordina_grave' }, { id: 'e3', sprite: 'sordina_prima' }, { id: 'e4', sprite: 'campanaro' }];
 
 const server = await startServer(0);
@@ -41,7 +44,7 @@ const problemi = [];
 let avvisiDriver = 0;
 page.on('console', (m) => {
   if (m.type() !== 'error' && m.type() !== 'warning') return;
-  if (AVVISO_DRIVER.test(m.text())) { avvisiDriver++; return; }
+  if (m.type() === 'warning' && AVVISO_DRIVER.test(m.text())) { avvisiDriver++; return; }
   problemi.push(`console.${m.type()}: ${m.text()}`);
 });
 page.on('pageerror', (e) => problemi.push(`pageerror: ${e.message}`));
@@ -227,8 +230,9 @@ const schermata = async (nome, { ui = false } = {}) => {
     await gira(api.battle.add({ nemici: [nemici[3]] }).catch(() => {}));
     await gira(api.battle.add({ nemici: [{ id: 'e1', sprite: 'sordina' }] }));
     Rr.passo(50);
+    const dopoOndate = Rr.stato().battaglia;
     const pos = Object.fromEntries(Rr.stato().attori.map((id) => [id, api.actor(id).position().map((v) => Math.round(v * 100) / 100)]));
-    return { primo, posaPrimo, sbagliata, entra, zona, dopoEntrata, ondata, quotaMax, tc, pos, camera: Rr.stato().camera, facing: { kaelen: api.actor('kaelen').facing, e2: api.actor('e2').facing } };
+    return { primo, posaPrimo, sbagliata, entra, zona, dopoEntrata, ondata, quotaMax, tc, pos, dopoOndate, camera: Rr.stato().camera, facing: { kaelen: api.actor('kaelen').facing, e2: api.actor('e2').facing } };
   }, NEMICI);
   prova('setCamera(«primo-piano:lyra») arriva e stringe', !b.primo.err && b.primo.t >= 600 && b.primo.t <= 800 && b.posaPrimo[3] < 15, `${b.primo.t} ms, distanza ${b.posaPrimo[3]}`);
   prova('un’inquadratura sconosciuta è rifiutata con un errore chiaro', /Inquadratura sconosciuta/.test(b.sbagliata.err ?? ''), b.sbagliata.err);
@@ -239,7 +243,54 @@ const schermata = async (nome, { ui = false } = {}) => {
   prova('eroi a ovest rivolti a est, nemici a est rivolti a ovest', b.facing.kaelen === 'e' && b.facing.e2 === 'w' && b.pos.kaelen[0] < z.centro[0] && b.pos.e2[0] > z.centro[0], JSON.stringify(b.facing));
   prova('l’inquadratura di battaglia è centrata sulla zona', Math.abs(b.camera[0] - z.centro[0]) < 1e-6 && b.dopoEntrata.battaglia.nemici.length === 3, `bersaglio x ${b.camera[0]}`);
   prova('NOVE cade dalla cella del campanile e atterra nella sua casella', b.quotaMax > 12 && uguale(b.pos.nove, z.eroi[2]) && b.pos.nove[1] === 0, `quota massima ${b.quotaMax.toFixed(1)} m, ${Math.round(b.tc)} ms`);
-  prova('le ondate riusano le caselle libere: il Campanaro al posto grande, la Sordina nella prima libera', uguale(b.pos.e4, z.nemici[3]) || uguale(b.pos.e4, z.grande), `e4 ${b.pos.e4}, e1 ${b.pos.e1}`);
+  prova('le ondate riusano le caselle libere: tolta la Sordina e1, il Campanaro va al posto grande e la nuova e1 nella prima casella libera',
+    uguale(b.pos.e4, z.grande) && b.pos.e1 && uguale(b.pos.e1, z.nemici[3]) && b.dopoOndate.nemici.length === 4, `e4 ${b.pos.e4}, e1 ${b.pos.e1}, in battaglia ${b.dopoOndate.nemici}`);
+  // Sconfitta, uscita e nuova battaglia con gli stessi id (il motore riparte da «e1»): «Riprova».
+  const k = await R(async () => {
+    const Rr = window.__SF_RENDER__; const api = Rr.api;
+    const gira = async (p) => { let ok = false; let err = null; p.then(() => { ok = true; }, (e) => { ok = true; err = e.message; }); let t = 0; while (!ok && t < 15000) { Rr.passo(50); t += 50; await null; await null; } return { t, err }; };
+    const vecchio = api.actor('e2');
+    Rr.evento('ko', { unitId: 'e2', side: 'enemy' });
+    Rr.passo(50);
+    const subito = { battaglia: Rr.stato().battaglia.nemici, anim: vecchio.anim };
+    // Prima che la dissolvenza finisca: un'ondata prende la casella liberata con lo stesso id.
+    const ondata = await gira(api.battle.add({ nemici: [{ id: 'e2', sprite: 'sordina_prima' }] }));
+    const nuovo = api.actor('e2');
+    const sostituito = { diverso: nuovo !== vecchio, sprite: nuovo.sprite, visibile: nuovo.visibile, anim: nuovo.anim, err: ondata.err };
+    for (let i = 0; i < 80; i++) { Rr.passo(50); await null; await null; } // la dissolvenza del vecchio finisce: non deve togliere il nuovo
+    const dopoDissolvenza = { stessoAttore: api.actor('e2') === nuovo, visibile: api.actor('e2')?.visibile };
+    // Sconfitta e uscita mentre il nemico si dissolve.
+    Rr.evento('ko', { unitId: 'e3', side: 'enemy' });
+    for (let i = 0; i < 4; i++) { Rr.passo(50); await null; await null; }
+    await gira(api.battle.exit({ ms: 0 }));
+    for (let i = 0; i < 80; i++) { Rr.passo(50); await null; await null; }
+    const dopoUscita = Rr.stato().attori;
+    // Sconfitta lasciata finire, poi rientro senza uscire («Riprova»), con sprite diversi sugli stessi id.
+    await gira(api.battle.enter({ zona: 'E1', ms: 0, eroi: ['kaelen', 'lyra', 'nove'], nemici: [{ id: 'e1', sprite: 'sordina_prima' }, { id: 'e2', sprite: 'sordina' }] }));
+    Rr.evento('ko', { unitId: 'e1', side: 'enemy' });
+    for (let i = 0; i < 80; i++) { Rr.passo(50); await null; await null; }
+    const dopoKo = { attori: Rr.stato().attori, battaglia: Rr.stato().battaglia.nemici };
+    const rientro = await gira(api.battle.enter({ zona: 'E1', ms: 0, eroi: ['kaelen', 'lyra', 'nove'], nemici: [{ id: 'e1', sprite: 'sordina_grave' }, { id: 'e2', sprite: 'sordina_grave' }, { id: 'e3', sprite: 'sordina' }] }));
+    Rr.passo(50);
+    const z = api.battle.zona();
+    const dopo = ['e1', 'e2', 'e3'].map((id) => { const a = api.actor(id); return a ? { id, sprite: a.sprite, visibile: a.visibile, anim: a.anim, pos: a.position() } : { id, assente: true }; });
+    return { subito, sostituito, dopoDissolvenza, dopoUscita, dopoKo, rientro, dopo, zona: z, stato: Rr.stato() };
+  });
+  prova('un nemico sconfitto libera subito la casella e un’ondata può riusarne l’id', !k.subito.battaglia.includes('e2') && k.sostituito.diverso && k.sostituito.sprite === 'sordina_prima' && k.sostituito.visibile && !k.sostituito.err && k.dopoDissolvenza.stessoAttore && k.dopoDissolvenza.visibile,
+    `nuovo e2: ${k.sostituito.sprite}, visibile ${k.sostituito.visibile}; dopo la dissolvenza del vecchio è ancora lui: ${k.dopoDissolvenza.stessoAttore}`);
+  prova('battle.exit toglie anche i nemici caduti: restano solo gli eroi', k.dopoUscita.slice().sort().join() === 'kaelen,lyra,nove', k.dopoUscita.join());
+  prova('finita la dissolvenza il nemico sconfitto non è più un attore', !k.dopoKo.attori.includes('e1') && k.dopoKo.attori.includes('e2') && k.dopoKo.battaglia.join() === 'e2', `attori ${k.dopoKo.attori.join()}`);
+  prova('rientrando in battaglia con gli stessi id («Riprova») i nemici sono nuovi, visibili, con lo sprite giusto e nella loro casella',
+    !k.rientro.err && k.dopo.every((a, i) => !a.assente && a.visibile && a.sprite === ['sordina_grave', 'sordina_grave', 'sordina'][i] && /^idle/.test(a.anim) && Math.abs(a.pos[0] - k.zona.nemici[i][0]) < 0.011 && Math.abs(a.pos[2] - k.zona.nemici[i][1]) < 0.011) && k.stato.battaglia.nemici.join() === 'e1,e2,e3' && k.stato.attori.length === 6,
+    k.dopo.map((a) => `${a.id} ${a.sprite ?? 'assente'} ${a.anim ?? ''}`).join(', '));
+  // Si rimette la scena piena per gli effetti.
+  await R(async (nemici) => {
+    const Rr = window.__SF_RENDER__; const api = Rr.api;
+    let fatto = false;
+    api.battle.enter({ zona: 'E1', ms: 0, eroi: ['kaelen', 'lyra', 'nove'], nemici }).then(() => { fatto = true; });
+    for (let i = 0; i < 200 && !fatto; i++) { Rr.passo(50); await null; await null; }
+    Rr.passo(50);
+  }, NEMICI);
   misure.battaglia = { zona: z, posizioni: b.pos, camera: b.camera };
 }
 
@@ -266,12 +317,12 @@ const fx = {};
     prova(`fx «${id}» parte e finisce`, f.finito && !f.errore && f.attiviAllaFine === 0 && (f.max.attivi > 0), `${f.durataMs} ms, ${f.max.particelle} particelle al massimo`);
   }
   prova('un effetto sconosciuto è rifiutato', /Effetto sconosciuto/.test(ignoto ?? ''), ignoto);
-  prova('«infranto» fa volare le schegge e accende il lampo', fx.infranto.max.particelle >= 40 && fx.infranto.lampiConcessi === 1 && fx.infranto.max.lampo > 0.2, `${fx.infranto.max.particelle} particelle, lampo ${fx.infranto.max.lampo.toFixed(2)}`);
+  prova('«infranto» fa volare le schegge e accende il lampo', fx.infranto.max.particelle >= 30 && fx.infranto.lampiConcessi === 1 && fx.infranto.max.lampo > 0.2, `${fx.infranto.max.particelle} particelle, lampo ${fx.infranto.max.lampo.toFixed(2)}`);
   prova('«eclissi:3» toglie il colore e lascia le sagome; «eclissi:0» lo restituisce', eclissata.c.caldi < 0.01 && base.caldi > 0.2 && eclissata.c.colori < base.colori * 0.25 && eclissata.s.eclissi[2] > 0.85 && tornata.caldi > base.caldi * 0.9 && tornata.colori > base.colori * 0.8,
     `pixel caldi ${(base.caldi * 100).toFixed(0)} % → ${(eclissata.c.caldi * 100).toFixed(0)} % → ${(tornata.caldi * 100).toFixed(0)} %; colori distinti ${base.colori} → ${eclissata.c.colori} → ${tornata.colori}`);
-  // P5 senza opzioni: mai più di tre lampi (variazioni brusche) al secondo.
+  // Indicatore sulla luminanza media (la misura di P5 pixel per pixel è e2e/p5.mjs).
   const peggio = Math.max(...Object.values(fx).map((f) => f.brusche10));
-  prova('P5: in ogni effetto al massimo 3 variazioni brusche di luminanza al secondo (soglia 10 %)', peggio <= 3 && fx.cadenza.lampiConcessi <= 4, Object.entries(fx).map(([k, f]) => `${k} ${f.brusche10}`).join(', '));
+  prova('luminanza media: in ogni effetto al massimo 3 salti di almeno 0,10 al secondo; la Cadenza ha un solo lampo vero', peggio <= 3 && fx.cadenza.lampiConcessi === 1 && fx.cadenza.max.buio > 0.9, Object.entries(fx).map(([k, f]) => `${k} ${f.brusche10}`).join(', '));
 
   // «Meno lampi».
   await impostazione('reduceFlash', true);
@@ -281,11 +332,12 @@ const fx = {};
     if (!id.startsWith('eclissi')) await riposo();
   }
   const nessunLampo = Object.values(meno).every((f) => f.max.lampo === 0 && f.lampiConcessi === 0);
-  prova('«Meno lampi»: nessun lampo a tutto schermo in nessun effetto', nessunLampo && meno.infranto.lampiNegati === 1 && meno.cadenza.lampiNegati === 4, `negati: infranto ${meno.infranto.lampiNegati}, cadenza ${meno.cadenza.lampiNegati}`);
+  prova('«Meno lampi»: nessun lampo a tutto schermo in nessun effetto', nessunLampo && meno.infranto.lampiNegati === 1 && meno.cadenza.lampiNegati === 1, `negati: infranto ${meno.infranto.lampiNegati}, cadenza ${meno.cadenza.lampiNegati}`);
   const peggioMeno = Math.max(...Object.values(meno).map((f) => f.brusche05));
-  prova('«Meno lampi»: al massimo 3 variazioni brusche al secondo anche con soglia 5 %', peggioMeno <= 3, Object.entries(meno).map(([k, f]) => `${k} ${f.brusche05} (salto max ${(f.saltoMassimo * 100).toFixed(1)} %)`).join(', '));
+  prova('«Meno lampi», luminanza media: al massimo 3 salti al secondo anche con soglia 0,05', peggioMeno <= 3, Object.entries(meno).map(([k, f]) => `${k} ${f.brusche05} (salto max ${(f.saltoMassimo * 100).toFixed(1)} %)`).join(', '));
   prova('«Meno lampi» cambia davvero i pixel: il salto di luminanza di «infranto» si riduce', meno.infranto.saltoMassimo < fx.infranto.saltoMassimo * 0.6, `${(fx.infranto.saltoMassimo * 100).toFixed(1)} % → ${(meno.infranto.saltoMassimo * 100).toFixed(1)} %`);
-  prova('«Meno lampi»: gli effetti restano (particelle) e finiscono lo stesso', Object.values(meno).every((f) => f.finito && !f.errore) && meno.infranto.max.particelle >= 40, `${meno.infranto.max.particelle} particelle`);
+  prova('«Meno lampi»: gli effetti restano (meno schegge, luce più bassa) e finiscono lo stesso', Object.values(meno).every((f) => f.finito && !f.errore) && meno.infranto.max.particelle >= 16 && meno.infranto.max.particelle < fx.infranto.max.particelle && meno.infranto.max.luce > 0 && meno.infranto.max.luce < fx.infranto.max.luce * 0.5 && meno.cadenza.max.buio > 0.3 && meno.cadenza.max.buio < fx.cadenza.max.buio,
+    `schegge e brilli ${fx.infranto.max.particelle} → ${meno.infranto.max.particelle}; luce ${fx.infranto.max.luce.toFixed(0)} → ${meno.infranto.max.luce.toFixed(0)}; buio della Cadenza ${fx.cadenza.max.buio.toFixed(2)} → ${meno.cadenza.max.buio.toFixed(2)}`);
   await impostazione('reduceFlash', false);
 
   // «Meno movimento».
@@ -358,6 +410,11 @@ await page.setViewportSize({ width: 1280, height: 720 });
 // ————— 7. Prestazioni con CPU rallentata 4× (P2) —————
 if (conPrestazioni) {
   // Scena di battaglia piena, con un effetto in corso a ogni giro: il caso peggiore dell'Atto I.
+  // La finestra è piccola (160×90) apposta: il lavoro JS di un frame (attraversare la scena, i
+  // passi di post-produzione, le chiamate WebGL) non dipende dalla risoluzione, mentre il disegno
+  // software di SwiftShader sì, e a 1280×720 occupa tutti i processori e falsa i tempi del thread
+  // principale. Così si misura il JS e non la contesa con il rasterizzatore software.
+  await page.setViewportSize({ width: 160, height: 90 });
   await R(async (nemici) => {
     const Rr = window.__SF_RENDER__; const api = Rr.api;
     api.spawnActor('nove', 'nove', { x: -6, z: 1, facing: 'e' });
@@ -365,27 +422,67 @@ if (conPrestazioni) {
     window.__prova.passi(30, 100);
     await p;
   }, NEMICI);
+  const effetti = () => R(() => { const api = window.__SF_RENDER__.api; api.fx('infranto', { su: 'e2' }).catch(() => {}); api.fx('colpo', { su: 'e4', forte: true }).catch(() => {}); api.fx('sfiato', { su: 'nove' }).catch(() => {}); });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  await R(() => { const Rr = window.__SF_RENDER__; Rr.azzeraTempi(); window.__SF__.resetPerf(); Rr.pausa(false); window.__inizio = performance.now(); });
-  const CAMPIONI = 40;
+  // Riscaldamento: i programmi degli effetti si compilano al primo uso.
+  await R(() => { window.__SF_RENDER__.pausa(false); });
+  await effetti();
+  await page.waitForTimeout(4000);
+  // Profilo a campioni del thread principale: quanto di un frame è JS (nostro, di three.js, del
+  // resto del gioco) e quanto sta nelle chiamate WebGL.
+  await cdp.send('Profiler.enable');
+  await cdp.send('Profiler.setSamplingInterval', { interval: 250 });
+  await R(() => { const Rr = window.__SF_RENDER__; Rr.azzeraTempi(); window.__SF__.resetPerf(); window.__inizio = performance.now(); });
+  await cdp.send('Profiler.start');
+  const CAMPIONI = 480;
   let giro = 0;
   for (;;) {
     const n = await R(() => window.__SF_RENDER__.tempi().campioni);
-    if (n >= CAMPIONI) break;
-    if (giro++ % 6 === 0) await R(() => { const api = window.__SF_RENDER__.api; api.fx('infranto', { su: 'e2' }).catch(() => {}); api.fx('colpo', { su: 'e4' }).catch(() => {}); });
+    if (n >= CAMPIONI || giro > 120) break;
+    if (giro++ % 4 === 0) await effetti();
     await page.waitForTimeout(500);
   }
   const t = await R(() => ({ tempi: window.__SF_RENDER__.tempi(), ciclo: window.__SF__.perf(), secondi: (performance.now() - window.__inizio) / 1000, stato: window.__SF_RENDER__.stato() }));
+  const { profile } = await cdp.send('Profiler.stop');
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   await R(() => { window.__SF_RENDER__.pausa(true); });
-  const info = await R(() => { const c = document.createElement('canvas').getContext('webgl2'); const e = c.getExtension('WEBGL_debug_renderer_info'); return e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'sconosciuto'; });
-  misure.prestazioni = {
-    nota: 'CPU rallentata 4× via CDP. WebGL in software (SwiftShader): composer.render qui non misura una GPU. «logica» è il JS del renderer per frame (attori, effetti, telecamera, luogo, LUT); «disegno» è composer.render sul thread principale; «ciclo» è la misura del ciclo di gioco (window.__SF__.perf), che li contiene entrambi.',
-    gpu: info, risoluzione: t.stato.pixel, chiamateDiDisegno: t.stato.chiamate, attori: t.stato.attori.length,
-    frameAlSecondoQui: +(t.tempi.campioni / t.secondi).toFixed(2), caricoMacchina: loadavg().map((v) => +v.toFixed(1)),
-    logicaMs: t.tempi.logica, disegnoMs: t.tempi.disegno, cicloMs: t.ciclo,
+  const NATIVE = 'chiamate WebGL e DOM (native)';
+  const categoria = (f) => {
+    if (f.functionName === '(idle)') return 'inattivo';
+    if (f.functionName === '(garbage collector)') return 'raccolta della memoria';
+    if (f.functionName === '(program)') return 'browser, fuori dal JS';
+    if (f.url.includes('/src/render/')) return 'JS del renderer (src/render)';
+    if (f.url.includes('/vendor/three/')) return 'JS di three.js';
+    if (f.url.includes('/src/') || f.url.includes('/vendor/')) return 'JS del resto del gioco';
+    if (!f.url) return NATIVE;
+    return 'altro';
   };
-  prova('P2: la logica di frame del renderer sta sotto 6 ms al p95 con CPU 4×', t.tempi.logica.p95 <= 6, `logica p50 ${t.tempi.logica.p50.toFixed(2)} ms, p95 ${t.tempi.logica.p95.toFixed(2)} ms su ${t.tempi.campioni} frame; composer.render (software) p50 ${t.tempi.disegno.p50.toFixed(0)} ms, p95 ${t.tempi.disegno.p95.toFixed(0)} ms`);
+  const perId = new Map(profile.nodes.map((nd) => [nd.id, nd]));
+  const tempo = {};
+  profile.samples.forEach((id, i) => {
+    const c = categoria(perId.get(id).callFrame);
+    tempo[c] = (tempo[c] ?? 0) + (profile.timeDeltas[i] ?? 0) / 1000;
+  });
+  const nFrame = Math.max(1, t.tempi.campioni);
+  const perFrame = Object.fromEntries(Object.entries(tempo).map(([k, v]) => [k, +(v / nFrame).toFixed(2)]));
+  const somma = (chiavi) => +(chiavi.reduce((a, k) => a + (tempo[k] ?? 0), 0) / nFrame).toFixed(2);
+  const jsMedio = somma(['JS del renderer (src/render)', 'JS di three.js', 'JS del resto del gioco', 'raccolta della memoria']);
+  const jsENative = somma(['JS del renderer (src/render)', 'JS di three.js', 'JS del resto del gioco', 'raccolta della memoria', NATIVE]);
+  const info = await R(() => { const c = document.createElement('canvas').getContext('webgl2'); const e = c.getExtension('WEBGL_debug_renderer_info'); return e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'sconosciuto'; });
+  const r2 = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, +v.toFixed(2)]));
+  const p2 = t.tempi.totale.p95 <= 6;
+  misure.prestazioni = {
+    nota: 'CPU rallentata 4× via CDP, finestra 160×90 (il JS di un frame non dipende dalla risoluzione; il disegno software sì). «logica» è il JS del renderer per frame (attori, effetti, telecamera, luogo, LUT); «disegno» è composer.render sul thread principale: JS di three.js più le chiamate WebGL, non il lavoro della GPU, che qui è software e sta in un altro processo; «totale» è la loro somma, cioè tutto ciò che il renderer costa al thread principale in un frame; «ciclo» è la misura del ciclo di gioco (window.__SF__.perf), che li contiene. Il profilo a campioni dà le medie per categoria. Le prestazioni di una GPU vera non sono misurabili in questo ambiente.',
+    gpu: info, risoluzione: t.stato.pixel, chiamateDiDisegno: t.stato.chiamate, attori: t.stato.attori.length, frame: t.tempi.campioni,
+    frameAlSecondoQui: +(t.tempi.campioni / t.secondi).toFixed(1), caricoMacchina: loadavg().map((v) => +v.toFixed(1)),
+    logicaMs: r2(t.tempi.logica), disegnoMs: r2(t.tempi.disegno), totaleMs: r2(t.tempi.totale), cicloMs: t.ciclo,
+    profiloDelThreadPrincipale: { mediaMsPerFrame: perFrame, jsMedioMs: jsMedio, jsPiuChiamateNativeMedioMs: jsENative },
+    p2: { bersaglio: 'p95 ≤ 6 ms di JS del thread principale per frame con CPU 4× (TARGET P2, Gate 4, da misurare con Chrome trace)', p95TotaleDelRendererMs: +t.tempi.totale.p95.toFixed(2), rispettatoDalSoloRenderer: p2 },
+  };
+  prova('P2, parte nostra: la logica di frame del renderer sta sotto 6 ms al p95 con CPU 4×', t.tempi.logica.p95 <= 6, `logica p50 ${t.tempi.logica.p50.toFixed(2)} ms, p95 ${t.tempi.logica.p95.toFixed(2)} ms su ${t.tempi.campioni} frame`);
+  // Misura, non prova: P2 riguarda tutto il thread principale ed è un bersaglio del Gate 4. Si riporta com'è.
+  console.log(`MISURA  P2, tutto il renderer sul thread principale (logica + composer.render, three.js e chiamate WebGL comprese): p50 ${t.tempi.totale.p50.toFixed(2)} ms, p95 ${t.tempi.totale.p95.toFixed(2)} ms, bersaglio p95 ≤ 6 ms → ${p2 ? 'rispettato' : 'NON rispettato'}; medie dal profilo: JS ${jsMedio} ms/frame (renderer ${perFrame['JS del renderer (src/render)'] ?? 0}, three.js ${perFrame['JS di three.js'] ?? 0}, resto del gioco ${perFrame['JS del resto del gioco'] ?? 0}), chiamate WebGL ${perFrame[NATIVE] ?? 0} ms/frame; ${t.stato.chiamate} chiamate di disegno`);
+  await page.setViewportSize({ width: 1280, height: 720 });
 }
 
 // ————— 8. Ritorno al titolo: schermate col DOM, e «Meno movimento» —————

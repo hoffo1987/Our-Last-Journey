@@ -248,6 +248,52 @@ body[data-finale='C'] .titolo h1 { color: var(--etere); text-shadow: 0 0 24px rg
 .crediti dd { margin: 0.1rem 0 0; color: var(--argento); font-size: 0.95rem; }
 .crediti a { color: var(--etere); }
 
+/* ——— Dialogo (src/ui/dialogue.js) ——— */
+
+.dialogo {
+  place-self: end center;
+  width: min(46rem, 94vw);
+  margin-bottom: clamp(0.8rem, 4vh, 2.2rem);
+  padding: 1rem 1.4rem 0.8rem;
+  display: grid;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+.dialogo[hidden], .dialogo [hidden] { display: none; }
+.dialogo-nome {
+  margin: 0;
+  font: 600 0.95rem/1.2 var(--f-titolo);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--oro);
+}
+.dialogo-testo {
+  margin: 0;
+  min-height: 2.9em;
+  font: 400 1.45rem/1.45 var(--f-prosa);
+  color: var(--avorio);
+}
+/* Il resto della battuta occupa già il suo posto: scrivendo, le righe non si spostano. */
+.dialogo-resto { visibility: hidden; }
+.dialogo.senza-nome .dialogo-testo { font-style: italic; color: var(--argento); }
+.dialogo[data-cat='interfaccia'] .dialogo-testo { font: 400 1.1rem/1.4 var(--f-ui); font-style: normal; color: var(--avorio); }
+.dialogo.titolo-atto .dialogo-testo {
+  font: 600 1.6rem/1.3 var(--f-titolo);
+  font-style: normal;
+  letter-spacing: 0.12em;
+  text-align: center;
+  color: var(--oro-chiaro);
+}
+.dialogo-scelte { display: grid; gap: 0.15rem; margin-top: 0.3rem; }
+.dialogo-scelta { text-transform: none; letter-spacing: 0.02em; font-weight: 600; }
+.dialogo-avanti {
+  justify-self: end;
+  width: auto;
+  min-height: 44px;
+  font-size: 0.85rem;
+  color: var(--argento);
+}
+
 /* ——— Accessibilità del movimento e dei lampi (P5) ——— */
 
 body.meno-movimento *, body.meno-movimento *::before, body.meno-movimento *::after {

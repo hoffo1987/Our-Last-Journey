@@ -28,6 +28,11 @@
 | `story:choice` | `{ choices: [{ index, text }] }` | adattatore della storia | interfaccia del dialogo |
 | `story:command` | `{ name, args }` | adattatore della storia (funzioni esterne di Ink) | scena «gioco» |
 | `world:interact` | `{ id }` | scena «gioco» | storia, audio |
+| `story:end` | `{ ending }` | adattatore della storia, insieme all'ultima battuta (anche quando `ending()` è scritta dopo di lei: `STORIA_CONVENZIONI.md` §5, «La coda di una battuta») | scena «gioco», interfaccia del dialogo |
+| `story:aside` | `{ path, lines: [{ speaker, text, tags, meta }] }` | adattatore della storia (`aside()`, battute di battaglia) | scena di battaglia |
+| `story:interact` | `{ id }` | adattatore della storia, quando un `world:interact` ha preso una scelta «ispezione» | scena «gioco» (che chiama `next()`) |
+
+Campi aggiunti ai carichi della storia (Gate 2b, quelli elencati sopra restano): `story:line` porta anche `meta` (i tag letti come oggetto: `chi`, `beat`, `cat`, `frammento`, `titolo`); ogni scelta di `story:choice` porta anche `tags`, `meta`, `disabled` (scelta spenta) e `inspect` (id dell'ispezione, oppure `null`); `story:command` porta `waiting: true` e `labels` quando il comando aspetta un esito (§4).
 
 `<tipo>` è il valore di `EV` in `src/combat/events.js` (es. `combat:damage`, `combat:broken`, `combat:phase_change`, `combat:eclipse_stage`).
 
@@ -82,8 +87,43 @@ Funzioni esterne di Ink (emesse come `story:command`):
 | `checkpoint("nome")` | salvataggio automatico |
 | `camera("preset")`, `walk("attore", x, z)` | regia nel diorama |
 
+Aggiunte del Gate 2b (le firme e le funzioni qui sopra restano come sono; il contratto per chi scrive il copione è `docs/gate2/STORIA_CONVENZIONI.md`):
+
+```
+load(nome): Promise<info>                // carica l'asset «storia-<nome>» dal manifesto; prima di start() o restore()
+use(json): info                          // come load(), da una storia già compilata (banchi di prova)
+status(): 'idle' | 'waiting' | 'ready' | 'choice' | 'done'
+pending(): { name, args, labels } | null // il comando che aspetta un esito
+resolve(esito): void                     // il gioco restituisce l'esito; il next() successivo riprende
+choices(): [{ index, text, tags, meta, disabled, inspect }]   // le scelte aperte adesso
+interact(id): boolean                    // prende la scelta «ispezione: id», se è aperta
+aside(percorso): { lines }               // esegue un nodo batt_<incontro> senza toccare lo stato
+setFragment(id, stato): void             // la scena allinea lo stato di un Frammento (menu, salvataggio)
+fragmentState(id): stato
+provide(nome, fn): void                  // risposta del gioco a una domanda del copione
+ending: string | null                    // finale dichiarato dal copione
+info: { storia, gruppo, atti, finali, parlanti }
+```
+
+- `next()` restituisce una battuta per chiamata e, oltre ai campi qui sopra, `waiting` (il comando in attesa, oppure `null`) ed `ending`; ogni riga ha anche `meta`, ogni scelta anche `tags`, `meta`, `disabled`, `inspect`.
+- **Comandi con esito.** `battle`, `fragment` e `sequence` fermano la storia: `next()` emette `story:command { …, waiting: true }` e non prosegue finché la scena non chiama `resolve(esito)`. L'esito è il valore di ritorno della funzione in Ink (`"vittoria"`; `"kept" | "kaelen" | "lyra" | "nove"`; `"fatto"`). Il comando in attesa fa parte di `snapshot()`: dopo `restore()` il primo `next()` riemette la regia del passo interrotto e il comando in attesa.
+- **Seme.** Il seme di Ink è fisso (`STORY_SEED` in `src/story/runtime.js`) e viaggia nello snapshot.
+
+Funzioni esterne aggiunte (motivi in STORIA_CONVENZIONI §5):
+
+| Funzione Ink | Effetto |
+|---|---|
+| `sequence("id")` | sequenza giocata senza testo; la storia aspetta l'esito `"fatto"` |
+| `play("attore", "animazione")`, `fx("id")` | regia: animazione di un attore, effetto visivo |
+| `ending("A")` | dichiara il finale; la storia emette `story:end { ending }` |
+| `fragment_state("F1")` | domanda: stato del Frammento (`missing`, `kept`, `kaelen`, `lyra`, `nove`) |
+| `nove_minutes()` | domanda: minuti di gioco dall'ingresso di NOVE |
+
+`music("")` ferma la musica (`music:stop`). `fragment()` consegna alla scena, in `labels`, il testo dei due pulsanti scritto nel copione.
+
 - Sorgente: `story/*.ink`, compilato con il compilatore di inkjs (`vendor/inkjs/dist/ink-full.mjs`) da `tools/story/build.mjs` in `assets/story/*.json`.
 - Il checker (`tools/story/check.mjs`) misura N1 (nodi raggiungibili, nessun vicolo cieco) e N3/T3 (parole obbligatorie e opzionali per atto).
+- Interfaccia del dialogo: `src/ui/dialogue.js`, `createDialogue({ root, bus, settings, onAdvance, onChoose, onDismiss })` → `{ handle(azione, evento), show, showChoices, hide, state, destroy }`. Ascolta `story:line`, `story:choice`, `story:command` (in attesa) e `story:end`; la scena le passa le azioni dell'input con `handle` e collega `onAdvance` a `ctx.story.next()` e `onChoose` a `ctx.story.choose(i)` seguito da `next()`.
 
 ## 5. Battaglia — scena `battaglia` (`src/scenes/battle.js`, `src/ui/battle/`)
 

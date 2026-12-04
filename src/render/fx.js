@@ -5,14 +5,22 @@
 //   sfiato     vapore e bagliore turchese di NOVE
 //   eclissi:N  0 = il mondo torna; 1, 2, 3 = perde colore, si chiude, restano le sagome
 //
-// Fotosensibilità (TARGET P5): i lampi a tutto schermo passano tutti da `lampo()`, che ne concede
-// al massimo tre al secondo; con «Meno lampi» non ne parte nessuno e i cambi di luminosità della
-// regia diventano rampe. Con «Meno movimento» la telecamera non trema.
+// Fotosensibilità (TARGET P5, WCAG 2.3.1; misura in tools/lampi/analisi.mjs):
+//  - ogni variazione di luminanza su una zona ampia (lampo a tutto schermo, buio della Cadenza,
+//    luce degli effetti, anelli e aloni grandi) prenota le sue transizioni nel bilancio di
+//    lampi.js: al massimo quattro al secondo (due lampi), due con «Meno lampi». Se non c'è posto,
+//    l'effetto resta con le sole particelle e con anelli sotto la soglia di 0,1 di luminanza;
+//  - le schegge hanno facce quasi dello stesso tono e girano piano: un pixel le vede passare,
+//    non lampeggiare. Con «Meno lampi» sono meno, non girano, non si sommano alla luce e non
+//    parte nessun lampo a tutto schermo; la luce degli effetti sale piano e resta bassa;
+//  - la scossa della telecamera sposta i bordi di tutto il fotogramma: è un solo andare e tornare
+//    ed entra nello stesso bilancio; con «Meno movimento» non c'è.
+// Gli effetti ripetuti a raffica si diradano da sé (meno schegge, niente anelli forti).
 //
 // Le particelle sono una sola mesh a istanze con memoria fissa: nessuna allocazione per frame.
 
 import * as THREE from 'three';
-import { creaLimitatore, rampa } from './lampi.js';
+import { creaBilancio, creaCaso, creaLimitatore, ondaScossa, rampa } from './lampi.js';
 
 const MAX = 320;
 const FORMA = Object.freeze({ disco: 0, scheggia: 1, anello: 2, scia: 3 });
@@ -50,11 +58,11 @@ const FRAMMENTO = /* glsl */`
     if (vParam.x < 0.5) {            // disco morbido: vapore, aloni, faville
       a = smoothstep(1.0, 0.0, r);
       a *= a;
-    } else if (vParam.x < 1.5) {     // scheggia: rombo allungato, con una faccia più chiara
+    } else if (vParam.x < 1.5) {     // scheggia: rombo allungato; le due facce hanno quasi lo stesso tono
       float d = abs(vUv.x) + abs(vUv.y);
       a = step(d, 1.0);
-      c *= mix(0.55, 1.5, step(0.0, vUv.x * 0.6 + vUv.y));
-      c += vec3(1.0) * step(d, 1.0) * step(0.86, d) * 0.6;
+      c *= mix(0.94, 1.06, step(0.0, vUv.x * 0.6 + vUv.y));
+      c += vec3(1.0) * step(d, 1.0) * step(0.86, d) * 0.1;
     } else if (vParam.x < 2.5) {     // anello: onda d'urto
       a = smoothstep(0.78, 0.92, r) * smoothstep(1.0, 0.94, r);
     } else {                         // scia: scintilla tirata
@@ -86,6 +94,22 @@ const TINTE = Object.freeze({
   tuono: [0xf3e08e, 0xffffff, 0x8a5fb0],
 });
 const PER_ELEMENTO = Object.freeze({ fire: 'fuoco', fuoco: 'fuoco', ice: 'ghiaccio', ghiaccio: 'ghiaccio', thunder: 'tuono', tuono: 'tuono', lightning: 'tuono' });
+
+// Scarti (ms) delle transizioni che ogni variazione ampia prenota: salita e discesa.
+const SCARTI = Object.freeze({
+  impulso: Object.freeze([0, 280]),
+  impulsoLento: Object.freeze([150, 700]),
+  anello: Object.freeze([60, 380]),
+  bagliore: Object.freeze([0, 650]),
+  buio: Object.freeze([120]),
+  buioLento: Object.freeze([400]),
+  risalita: Object.freeze([0]),
+  scossa: Object.freeze([0, 120]),
+  eclissi: Object.freeze([300]),
+});
+const DURATA_SCOSSA = 0.2;
+/** Alfa sotto la quale un anello o un alone del colore più chiaro non fa 0,1 di luminanza. */
+const LIEVE = 0.12;
 
 /**
  * @param opzioni.aria    gruppo fuori dalla profondità di campo
@@ -143,10 +167,13 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
   const luce = new THREE.PointLight(0xffffff, 0, 12, 1.6);
   luci.add(luce);
   let forzaLuce = 0;
+  let piccoLuce = 0;
+  let salitaLuce = 0; // > 0 mentre la luce sale (con «Meno lampi» sale piano)
   let caloLuce = 4;
 
   const tinta = new THREE.Color();
-  const casuale = (a, b) => a + Math.random() * (b - a);
+  const caso = creaCaso();
+  const casuale = (a, b) => a + caso() * (b - a);
 
   /** Fa nascere una particella. Tutti i campi hanno un valore predefinito. */
   function nasce(o) {
@@ -170,7 +197,8 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
   }
 
   // — Regia —
-  const limitatore = creaLimitatore({ max: 3, finestraMs: 1000 });
+  const bilancio = creaBilancio({ max: 4, finestraMs: 1100 });
+  const raffiche = { grande: creaLimitatore({ max: 1, finestraMs: 1000 }), colpo: creaLimitatore({ max: 2, finestraMs: 1000 }) };
   let orologio = 0; // secondi, avanza con aggiorna()
   let lampoAttuale = 0;
   let caloLampo = 8;
@@ -178,10 +206,14 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
   let buioBersaglio = 0;
   const eclissi = [0, 0, 0];
   let stadio = 0;
-  let scossa = 0;
+  let scossaAmpiezza = 0;
+  let scossaT = DURATA_SCOSSA;
+  let scossaX = 0;
+  let scossaY = 1;
   const scuotimento = [0, 0];
   let lampiConcessi = 0;
   let lampiNegati = 0;
+  let variazioniNegate = 0;
 
   // Agenda degli effetti in corso: eventi a tempo e promesse da risolvere. Le voci nascono con
   // l'effetto (non per frame) e si tolgono quando scadono.
@@ -189,26 +221,66 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
   let attivi = 0;
 
   function tra(secondi, fn) { agenda.push({ t: orologio + secondi, fn }); }
+  const meno = () => !!impostazioni().reduceFlash;
 
-  /** Lampo a tutto schermo, se le impostazioni e il limite di tre al secondo lo consentono. */
-  function lampo(hex, forza, calo = 8) {
-    if (impostazioni().reduceFlash || !limitatore.consenti(orologio * 1000)) { lampiNegati++; return false; }
-    lampiConcessi++;
-    regia.uColoreLampo.value.setHex(hex);
-    lampoAttuale = Math.max(lampoAttuale, forza);
-    caloLampo = calo;
+  /** Prenota le transizioni di una variazione ampia; false se nel secondo non c'è più posto. */
+  function prenota(scarti) {
+    bilancio.max = meno() ? 2 : 4;
+    if (bilancio.prenota(orologio * 1000, scarti)) return true;
+    variazioniNegate++;
+    return false;
+  }
+
+  /**
+   * Impulso di luce: lampo a tutto schermo e luce dell'effetto, che salgono e calano insieme
+   * (per un pixel sono un lampo solo). Con «Meno lampi» il lampo non parte e la luce sale piano
+   * e resta bassa. Risponde false se il bilancio lo nega: allora non parte niente.
+   */
+  function impulso(hexLampo, forzaLampo, calo, hexLuce, forzaDellaLuce, x, y, z, caloDellaLuce) {
+    const ridotto = meno();
+    if (!prenota(ridotto ? SCARTI.impulsoLento : SCARTI.impulso)) {
+      if (forzaLampo > 0) lampiNegati++;
+      return false;
+    }
+    if (forzaLampo > 0) {
+      if (ridotto) lampiNegati++;
+      else {
+        lampiConcessi++;
+        regia.uColoreLampo.value.setHex(hexLampo);
+        lampoAttuale = Math.max(lampoAttuale, forzaLampo);
+        caloLampo = calo;
+      }
+    }
+    luce.color.setHex(hexLuce);
+    luce.position.set(x, y, z);
+    piccoLuce = ridotto ? forzaDellaLuce * 0.3 : forzaDellaLuce;
+    caloLuce = ridotto ? caloDellaLuce * 0.6 : caloDellaLuce;
+    if (ridotto) { salitaLuce = piccoLuce / 0.3; forzaLuce = Math.min(forzaLuce, piccoLuce); } else { salitaLuce = 0; forzaLuce = piccoLuce; }
     return true;
   }
-  function scuoti(forza) {
-    if (!impostazioni().reduceMotion) scossa = Math.max(scossa, forza);
+
+  /** Velo di colore sotto la soglia di un lampo (meno di 0,1 di luminanza): i battiti della Cadenza. */
+  function velo(hex, calo) {
+    if (meno() || lampoAttuale > 0.1) return;
+    regia.uColoreLampo.value.setHex(hex);
+    lampoAttuale = 0.1;
+    caloLampo = calo;
   }
-  function accendi(hex, forza, x, y, z, calo = 4) {
-    // Con «Meno lampi» la luce degli effetti resta, ma più bassa e più lenta a salire non serve:
-    // è locale e decade soltanto.
-    luce.color.setHex(hex);
-    luce.position.set(x, y, z);
-    forzaLuce = impostazioni().reduceFlash ? forza * 0.45 : forza;
-    caloLuce = calo;
+
+  /** Anello d'urto: forte se il bilancio lo concede, altrimenti sotto soglia. */
+  function anello(x, y, z, sx, cresce, durata, hex, alfaForte, ritardo = 0) {
+    const forte = alfaForte > LIEVE && !meno() && prenota(SCARTI.anello);
+    nasce({ x, y, z, sx, cresce, forma: FORMA.anello, colore: hex, durata, ritardo, alfa: forte ? alfaForte : Math.min(alfaForte, LIEVE) });
+  }
+
+  function scuoti(forza) {
+    if (impostazioni().reduceMotion) return;
+    if (scossaT < DURATA_SCOSSA || !prenota(SCARTI.scossa)) return; // una alla volta, e solo se il bilancio la concede
+    scossaAmpiezza = forza;
+    scossaT = 0;
+    const ang = casuale(0.9, 2.2) * (caso() < 0.5 ? 1 : -1); // soprattutto in verticale
+    scossaX = Math.cos(ang);
+    scossaY = Math.sin(ang);
   }
 
   function avvia(durata, costruisci) {
@@ -225,46 +297,57 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
       const nome = PER_ELEMENTO[o.elemento] ?? 'oro';
       const t = TINTE[nome];
       return avvia(0.32, () => {
-        for (let k = 0; k < 9; k++) {
+        // A raffica (più di due colpi in un secondo) restano solo le scintille.
+        const pieno = raffiche.colpo.consenti(orologio * 1000);
+        const n = pieno ? 9 : 5;
+        for (let k = 0; k < n; k++) {
           const ang = casuale(0, Math.PI * 2);
           const v = casuale(2.5, 5.5);
           nasce({ x: p[0], y: p[1], z: p[2] + 0.1, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, attrito: 5, sx: casuale(0.3, 0.55), sy: 0.07, rot: ang, forma: FORMA.scia, colore: t[k % t.length], durata: casuale(0.16, 0.3) });
         }
-        nasce({ x: p[0], y: p[1], z: p[2] + 0.1, sx: 0.3, cresce: 5.5, forma: FORMA.anello, colore: t[0], durata: 0.22, alfa: 0.9 });
-        nasce({ x: p[0], y: p[1], z: p[2] + 0.1, sx: 0.9, cresce: -2, colore: t[2 % t.length], durata: 0.14, alfa: 0.7 });
-        scuoti(o.forte ? 0.1 : 0.045);
+        const ridotto = meno();
+        nasce({ x: p[0], y: p[1], z: p[2] + 0.1, sx: 0.3, cresce: 5.5, forma: FORMA.anello, colore: t[0], durata: 0.22, alfa: pieno && !ridotto ? 0.9 : LIEVE });
+        nasce({ x: p[0], y: p[1], z: p[2] + 0.1, sx: 0.9, cresce: -2, colore: t[2 % t.length], durata: 0.14, alfa: pieno && !ridotto ? 0.7 : LIEVE });
+        if (o.forte) scuoti(0.1); // solo i colpi forti scuotono la telecamera
       });
     },
 
     infranto(p) {
       const t = TINTE.cristallo;
       return avvia(1.1, () => {
-        for (let k = 0; k < 44; k++) {
-          const ang = casuale(0, Math.PI * 2);
-          const su = casuale(-0.25, 1);
+        const ridotto = meno();
+        // Il primo Infranto del secondo è pieno; quelli che lo seguono a raffica hanno un terzo delle schegge.
+        const pieno = raffiche.grande.consenti(orologio * 1000);
+        const n = Math.round((ridotto ? 16 : 30) * (pieno ? 1 : 0.35));
+        for (let k = 0; k < n; k++) {
+          // Direzioni distribuite: le schegge si aprono a ventaglio invece di passare l'una sull'altra.
+          const ang = ((k + casuale(0.15, 0.85)) / n) * Math.PI * 2;
+          const su = Math.sin(ang) * 0.6 + 0.4;
           const v = casuale(2.2, 6.5);
           nasce({
-            x: p[0] + Math.cos(ang) * 0.2, y: p[1] + casuale(-0.3, 0.4), z: p[2] + 0.15 + casuale(0, 0.3),
+            x: p[0] + Math.cos(ang) * 0.25, y: p[1] + Math.sin(ang) * 0.25, z: p[2] + 0.15 + casuale(0, 0.3),
             vx: Math.cos(ang) * v, vy: su * v * 0.9 + 1.5, vz: casuale(-0.6, 1.4), gravita: -11, attrito: 0.6,
-            sx: casuale(0.09, 0.22), sy: casuale(0.22, 0.5), rot: casuale(0, Math.PI), giro: casuale(-9, 9),
-            forma: FORMA.scheggia, colore: t[k % t.length], durata: casuale(0.7, 1.05), additivo: k % 3 !== 0,
+            sx: casuale(0.09, 0.22), sy: casuale(0.22, 0.5), rot: ang + Math.PI / 2, giro: ridotto ? 0 : casuale(-2.5, 2.5),
+            forma: FORMA.scheggia, colore: t[k % t.length], durata: casuale(0.7, 1.05),
+            additivo: !ridotto && k % 3 === 0, alfa: ridotto ? 0.8 : 1,
           });
         }
-        nasce({ x: p[0], y: p[1], z: p[2] + 0.2, sx: 0.5, cresce: 11, forma: FORMA.anello, colore: 0xffffff, durata: 0.34, alfa: 0.7 });
-        nasce({ x: p[0], y: p[1], z: p[2] + 0.2, sx: 0.4, cresce: 6, forma: FORMA.anello, colore: t[0], durata: 0.5, ritardo: 0.08, alfa: 0.6 });
-        nasce({ x: p[0], y: p[1], z: p[2] + 0.2, sx: 2.2, cresce: -4, colore: t[0], durata: 0.35, alfa: 0.45 });
-        for (let k = 0; k < 10; k++) {
+        const luceOk = impulso(0xd5dee9, 0.5, 7, t[0], 60, p[0], p[1] + 0.4, p[2] + 1.2, 3.2);
+        scuoti(0.16);
+        anello(p[0], p[1], p[2] + 0.2, 0.5, 11, 0.34, t[0], 0.7);
+        anello(p[0], p[1], p[2] + 0.2, 0.4, 6, 0.5, t[0], LIEVE, 0.08);
+        // Alone al centro: sale e cala con l'impulso, altrimenti resta sotto soglia.
+        nasce({ x: p[0], y: p[1], z: p[2] + 0.2, sx: 2.2, cresce: -4, colore: t[0], durata: 0.35, alfa: luceOk && !ridotto ? 0.45 : LIEVE });
+        const brilli = ridotto ? 5 : 10;
+        for (let k = 0; k < brilli; k++) {
           nasce({ x: p[0] + casuale(-1.1, 1.1), y: p[1] + casuale(-0.7, 1.1), z: p[2] + 0.3, sx: 0.12, cresce: 0.5, colore: 0xffffff, durata: casuale(0.3, 0.6), ritardo: casuale(0.1, 0.5) });
         }
-        lampo(0xd5dee9, 0.5, 7);
-        scuoti(0.16);
-        accendi(t[0], 60, p[0], p[1] + 0.4, p[2] + 1.2, 3.2);
       });
     },
 
     cadenza(p) {
       const t = TINTE.oro;
-      const battito = (forza, n, anello) => {
+      const faville = (n) => {
         for (let k = 0; k < n; k++) {
           nasce({
             x: p[0] + casuale(-3.2, 3.2), y: casuale(0.1, 0.5), z: p[2] + casuale(-1.4, 1.4),
@@ -272,24 +355,36 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
             colore: t[k % t.length], durata: casuale(0.8, 1.4), ritardo: casuale(0, 0.18),
           });
         }
-        nasce({ x: p[0], y: p[1], z: p[2] + 0.2, sx: 0.6, cresce: anello, forma: FORMA.anello, colore: t[0], durata: 0.5 });
-        lampo(0xf3e08e, forza, 6);
       };
-      return avvia(2.1, () => {
-        buioBersaglio = 1;
-        battito(0.16, 12, 7);
-        tra(0.42, () => battito(0.16, 12, 7));
-        tra(0.84, () => battito(0.16, 12, 7));
+      // Tre battiti lievi: faville, un anello e un velo d'oro sotto la soglia di un lampo.
+      const battito = () => {
+        faville(12);
+        anello(p[0], p[1], p[2] + 0.2, 0.6, 7, 0.5, t[0], LIEVE);
+        velo(0xf3e08e, 6);
+      };
+      return avvia(2.3, () => {
+        const ridotto = meno();
+        // Il mondo arretra nel buio, se il bilancio lo concede; risale insieme alla chiusa, così
+        // per un pixel la risalita e il lampo sono una sola transizione.
+        const alBuio = prenota(ridotto ? SCARTI.buioLento : SCARTI.buio);
+        if (alBuio) buioBersaglio = ridotto ? 0.6 : 1;
+        battito();
+        tra(0.42, battito);
+        tra(0.84, battito);
+        // La chiusa: l'unico lampo vero della Cadenza.
         tra(1.38, () => {
-          battito(0.5, 34, 16);
-          for (let k = 0; k < 16; k++) {
-            const ang = (k / 16) * Math.PI * 2;
-            nasce({ x: p[0], y: p[1], z: p[2] + 0.2, vx: Math.cos(ang) * 7, vy: Math.sin(ang) * 7, attrito: 3, sx: 0.9, sy: 0.08, rot: ang, forma: FORMA.scia, colore: t[k % t.length], durata: 0.45 });
-          }
+          faville(ridotto ? 20 : 34);
+          buioBersaglio = 0;
+          const luceOk = impulso(0xf3e08e, 0.5, 6, t[0], 70, p[0], p[1] + 0.6, p[2] + 1.5, 2.6);
+          if (alBuio && !luceOk) bilancio.registra(orologio * 1000, SCARTI.risalita); // il buio risale comunque
           scuoti(0.14);
-          accendi(t[0], 70, p[0], p[1] + 0.6, p[2] + 1.5, 2.6);
+          anello(p[0], p[1], p[2] + 0.2, 0.6, 16, 0.5, t[0], 0.8);
+          const raggi = ridotto ? 8 : 16;
+          for (let k = 0; k < raggi; k++) {
+            const ang = (k / raggi) * Math.PI * 2;
+            nasce({ x: p[0], y: p[1], z: p[2] + 0.2, vx: Math.cos(ang) * 7, vy: Math.sin(ang) * 7, attrito: 3, sx: 0.9, sy: 0.08, rot: ang, forma: FORMA.scia, colore: t[k % t.length], durata: 0.45, alfa: ridotto ? 0.7 : 1 });
+          }
         });
-        tra(1.6, () => { buioBersaglio = 0; });
       });
     },
 
@@ -310,19 +405,29 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
       return avvia(1.5, () => {
         sbuffo();
         tra(0.14, sbuffo); tra(0.3, sbuffo); tra(0.48, sbuffo); tra(0.7, sbuffo);
-        // Bagliore turchese: il nucleo che si raffredda.
-        nasce({ x: p[0], y: alto * 0.62, z: p[2] + 0.25, sx: 1.2, cresce: 1.4, colore: 0x3dbfb0, durata: 1.3, alfa: 0.55 });
-        nasce({ x: p[0], y: alto * 0.62, z: p[2] + 0.25, sx: 0.5, cresce: 0.5, colore: 0x8ae8d8, durata: 0.9, alfa: 0.8 });
+        // Bagliore turchese: il nucleo che si raffredda. Pieno se il bilancio lo concede.
+        const pieno = prenota(SCARTI.bagliore);
+        const ridotto = meno();
+        nasce({ x: p[0], y: alto * 0.62, z: p[2] + 0.25, sx: 1.2, cresce: 1.4, colore: 0x3dbfb0, durata: 1.3, alfa: pieno ? (ridotto ? 0.35 : 0.55) : 0.2 });
+        nasce({ x: p[0], y: alto * 0.62, z: p[2] + 0.25, sx: 0.5, cresce: 0.5, colore: 0x8ae8d8, durata: 0.9, alfa: pieno ? 0.8 : 0.3 });
         for (let k = 0; k < 8; k++) {
           nasce({ x: p[0] + casuale(-0.5, 0.5), y: casuale(0.4, 1.4), z: p[2] + 0.2, vy: casuale(0.4, 1.2), sx: 0.07, colore: 0x8ae8d8, durata: casuale(0.6, 1.2), ritardo: casuale(0, 0.6) });
         }
-        accendi(0x3dbfb0, 46, p[0], alto * 0.7, p[2] + 0.9, 1.5);
+        if (pieno) {
+          luce.color.setHex(0x3dbfb0);
+          luce.position.set(p[0], alto * 0.7, p[2] + 0.9);
+          piccoLuce = ridotto ? 14 : 46;
+          caloLuce = ridotto ? 0.9 : 1.5;
+          if (ridotto) { salitaLuce = piccoLuce / 0.3; forzaLuce = Math.min(forzaLuce, piccoLuce); } else { salitaLuce = 0; forzaLuce = piccoLuce; }
+        }
       });
     },
   };
 
   function eclissiA(n) {
     if (!(n >= 0 && n < STADI_ECLISSI.length)) return Promise.reject(new Error(`Stadio dell'Eclissi non valido: ${n}`));
+    // L'Eclissi la impone la storia: la sua rampa entra nel bilancio senza poter essere negata.
+    if (n !== stadio) bilancio.registra(orologio * 1000, SCARTI.eclissi);
     stadio = n;
     // La promessa si risolve quando la rampa è arrivata (controllata in aggiorna).
     attivi++;
@@ -341,7 +446,7 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
     return f(punto, opts);
   }
 
-  function aggiorna(dt, t) {
+  function aggiorna(dt) {
     orologio += dt;
     // Agenda.
     for (let i = 0; i < agenda.length; i++) {
@@ -383,12 +488,12 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
     mesh.visible = j > 0;
 
     // Regia.
-    const meno = impostazioni().reduceFlash;
-    lampoAttuale = meno ? 0 : lampoAttuale * Math.exp(-caloLampo * dt);
+    const ridotto = meno();
+    lampoAttuale = ridotto ? 0 : lampoAttuale * Math.exp(-caloLampo * dt);
     if (lampoAttuale < 0.004) lampoAttuale = 0;
-    buio = rampa(buio, buioBersaglio, meno ? 0.9 : 3.5, dt);
+    buio = rampa(buio, buioBersaglio, ridotto ? 0.9 : 3.5, dt);
     const bersaglio = STADI_ECLISSI[stadio];
-    const passo = meno ? 0.45 : 0.85;
+    const passo = ridotto ? 0.45 : 0.85;
     let arrivata = true;
     for (let i = 0; i < 3; i++) {
       eclissi[i] = rampa(eclissi[i], bersaglio[i], passo, dt);
@@ -406,14 +511,27 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
     regia.uSagome.value = eclissi[2];
     passoRegia.enabled = lampoAttuale > 0 || buio > 0 || eclissi[0] > 0 || eclissi[1] > 0 || eclissi[2] > 0;
 
-    // Luce degli effetti e scossa della telecamera.
-    forzaLuce *= Math.exp(-caloLuce * dt);
-    if (forzaLuce < 0.05) forzaLuce = 0;
+    // Luce degli effetti: sale (subito, o piano con «Meno lampi») e poi cala.
+    if (salitaLuce > 0) {
+      forzaLuce += salitaLuce * dt;
+      if (forzaLuce >= piccoLuce) { forzaLuce = piccoLuce; salitaLuce = 0; }
+    } else {
+      forzaLuce *= Math.exp(-caloLuce * dt);
+      if (forzaLuce < 0.05) forzaLuce = 0;
+    }
     luce.intensity = forzaLuce;
-    scossa *= Math.exp(-9 * dt);
-    if (scossa < 0.002 || impostazioni().reduceMotion) scossa = 0;
-    scuotimento[0] = scossa * Math.sin(t * 61.0);
-    scuotimento[1] = scossa * Math.sin(t * 47.0 + 1.3);
+
+    // Scossa della telecamera: un solo andare e tornare.
+    if (scossaT < DURATA_SCOSSA && !impostazioni().reduceMotion) {
+      scossaT += dt;
+      const w = scossaAmpiezza * ondaScossa(scossaT, DURATA_SCOSSA);
+      scuotimento[0] = w * scossaX;
+      scuotimento[1] = w * scossaY;
+    } else {
+      scossaT = DURATA_SCOSSA;
+      scuotimento[0] = 0;
+      scuotimento[1] = 0;
+    }
   }
 
   return {
@@ -427,14 +545,21 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
         const ang = casuale(0, Math.PI * 2);
         nasce({ x, y: 0.15, z: z + 0.1, vx: Math.cos(ang) * casuale(1.5, 4), vy: casuale(0.3, 1.4), vz: Math.sin(ang) * 0.8, attrito: 2.6, sx: casuale(0.3, 0.6), cresce: 1.3, colore: 0xa5b3c7, durata: casuale(0.5, 0.9), alfa: 0.4, additivo: false });
       }
-      nasce({ x, y: 0.2, z: z + 0.1, sx: 0.5, cresce: 8, forma: FORMA.anello, colore: 0xd5dee9, durata: 0.35, alfa: 0.7 });
       scuoti(0.22);
+      anello(x, 0.2, z + 0.1, 0.5, 8, 0.35, 0xd5dee9, 0.7);
     },
     stato() {
-      return { attivi, particelle: vive, stadio, lampo: lampoAttuale, buio, eclissi: [eclissi[0], eclissi[1], eclissi[2]], scossa, luce: forzaLuce, lampiConcessi, lampiNegati, regiaAccesa: passoRegia.enabled };
+      return {
+        attivi, particelle: vive, stadio, lampo: lampoAttuale, buio, eclissi: [eclissi[0], eclissi[1], eclissi[2]],
+        scossa: scossaT < DURATA_SCOSSA ? scossaAmpiezza : 0, luce: forzaLuce, lampiConcessi, lampiNegati, variazioniNegate,
+        transizioniNelSecondo: bilancio.picco(), regiaAccesa: passoRegia.enabled,
+      };
     },
+    /** Seme del caso degli effetti: le prove li ripetono identici. */
+    seme(v) { caso.seme(v); },
     azzera() {
-      stadio = 0; buioBersaglio = 0; buio = 0; lampoAttuale = 0; scossa = 0; forzaLuce = 0;
+      stadio = 0; buioBersaglio = 0; buio = 0; lampoAttuale = 0; forzaLuce = 0; salitaLuce = 0;
+      scossaT = DURATA_SCOSSA; scuotimento[0] = scuotimento[1] = 0;
       eclissi[0] = eclissi[1] = eclissi[2] = 0;
       P.vita.fill(0);
     },

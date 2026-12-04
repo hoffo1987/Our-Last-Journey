@@ -1,0 +1,424 @@
+{
+  "ok": true,
+  "controlli": [
+    {
+      "name": "A: la prima battuta si apre con il nome di chi parla",
+      "ok": true,
+      "detail": "{\"speaker\":\"Lyra\",\"text\":\"Questa è la prima riga di prova.\"}"
+    },
+    {
+      "name": "A: a velocità «normale» il testo non compare tutto subito",
+      "ok": true,
+      "detail": "0/32 caratteri"
+    },
+    {
+      "name": "A: la regione aria-live (polite, atomic) riceve subito nome e battuta interi",
+      "ok": true,
+      "detail": "{\"label\":\"Dialogo\",\"live\":\"polite\",\"atomic\":\"true\",\"liveText\":\"Lyra: Questa è la prima riga di prova.\",\"textHidden\":\"true\",\"nameHidden\":\"true\",\"layoutText\":\"Questa è la prima riga di prova.\"}"
+    },
+    {
+      "name": "A: il testo che si scrive è nascosto ai lettori di schermo (non letto lettera per lettera)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: la battuta occupa da subito tutto il suo spazio (le righe non si spostano scrivendo)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: il focus entra nella finestra, sul pulsante «Avanti»",
+      "ok": true,
+      "detail": "Avanti"
+    },
+    {
+      "name": "A: «normale» scrive a circa 48 caratteri al secondo",
+      "ok": true,
+      "detail": "644 ms misurati, 667 attesi per 32 caratteri"
+    },
+    {
+      "name": "A: a testo completo, Invio va alla battuta successiva",
+      "ok": true,
+      "detail": "{\"speaker\":\"Kaelen\",\"advances\":1}"
+    },
+    {
+      "name": "A: la nuova battuta riparte da capo",
+      "ok": true,
+      "detail": "0/36"
+    },
+    {
+      "name": "A: il primo input completa il testo senza avanzare",
+      "ok": true,
+      "detail": "{\"typing\":false,\"advances\":1}"
+    },
+    {
+      "name": "A: quando la storia aspetta un comando del gioco la finestra si chiude",
+      "ok": true,
+      "detail": "{\"open\":false,\"story\":\"waiting\",\"pending\":{\"name\":\"battle\",\"args\":[\"E1\"],\"labels\":{}}}"
+    },
+    {
+      "name": "A: alla chiusura il focus torna dove era prima del dialogo",
+      "ok": true,
+      "detail": "mondo"
+    },
+    {
+      "name": "A: la battuta di titolo del Frammento non ha nome e ha lo stile del titolo",
+      "ok": true,
+      "detail": "Una scheggia di prova"
+    },
+    {
+      "name": "A: senza nome, la regione aria-live porta solo la battuta",
+      "ok": true,
+      "detail": "Una scheggia di prova"
+    },
+    {
+      "name": "A: Invio tenuto premuto completa il testo e non avanza",
+      "ok": true,
+      "detail": "{\"typing\":false,\"text\":\"Una scheggia di prova\",\"advances\":2}"
+    },
+    {
+      "name": "A: Z avanza come Invio",
+      "ok": true,
+      "detail": "Il testo del Frammento sta in questa riga."
+    },
+    {
+      "name": "A: «lenta» scrive a circa 24 caratteri al secondo",
+      "ok": true,
+      "detail": "1743 ms misurati, 1750 attesi per 42 caratteri"
+    },
+    {
+      "name": "A: Z tenuto premuto avanza una volta sola (la storia aspetta il Frammento)",
+      "ok": true,
+      "detail": "{\"pending\":\"fragment\",\"advances\":4}"
+    },
+    {
+      "name": "A: le etichette del Frammento arrivano con il comando, non come battute",
+      "ok": true,
+      "detail": "{\"incastona\":\"Incastona: il testo brucia.\",\"custodisci\":\"Custodisci: resta nel Cantario.\"}"
+    },
+    {
+      "name": "A: «istantanea» mostra la battuta tutta al primo fotogramma",
+      "ok": true,
+      "detail": "{\"typing\":false,\"shown\":\"L'ho tenuto nel Cantario.\"}"
+    },
+    {
+      "name": "A: Spazio avanza di una battuta sola",
+      "ok": true,
+      "detail": "{\"text\":\"Qui si può guardare intorno.\",\"advances\":5}"
+    },
+    {
+      "name": "A: le ispezioni nel mondo non compaiono come scelte di dialogo",
+      "ok": true,
+      "detail": "{\"choices\":null,\"worldOnly\":true}"
+    },
+    {
+      "name": "A: con sole ispezioni aperte, la conferma congeda la finestra senza far avanzare la storia",
+      "ok": true,
+      "detail": "{\"open\":false,\"story\":\"choice\",\"advances\":5,\"focus\":\"mondo\"}"
+    },
+    {
+      "name": "A: a finestra chiusa i tasti di conferma non toccano la storia",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: la battuta prima della scelta si scrive e le scelte aspettano",
+      "ok": true,
+      "detail": "{\"text\":\"Ci sediamo un momento.\",\"typing\":true}"
+    },
+    {
+      "name": "A: a testo completo compaiono le scelte, la prima ha il focus",
+      "ok": true,
+      "detail": "{\"choices\":[{\"index\":0,\"text\":\"Resta\",\"disabled\":false},{\"index\":1,\"text\":\"Alzati\",\"disabled\":false}],\"focus\":\"Resta\"}"
+    },
+    {
+      "name": "A: il tasto che ha completato il testo, tenuto premuto, non attiva la scelta che ha ricevuto il focus",
+      "ok": true,
+      "detail": "scelte prese: 0"
+    },
+    {
+      "name": "A: nemmeno il rilascio del tasto attiva la scelta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: le scelte sono un gruppo con nome, con un solo elemento raggiungibile con Tab; «Avanti» sparisce",
+      "ok": true,
+      "detail": "{\"role\":\"group\",\"label\":\"Scelte\",\"next\":true,\"tab\":[0,-1]}"
+    },
+    {
+      "name": "A: frecce (e W/S) spostano il focus fra le scelte, con ritorno a capo",
+      "ok": true,
+      "detail": "Alzati → Resta → Alzati → Resta → Alzati"
+    },
+    {
+      "name": "A: Invio prende la scelta col focus, una volta",
+      "ok": true,
+      "detail": "{\"chosen\":1,\"text\":\"Si sale.\",\"focus\":\"Avanti\"}"
+    },
+    {
+      "name": "A: le scelte dell'altare dipendono da una domanda al gioco: arrivano al passo dopo la battuta",
+      "ok": true,
+      "detail": "{\"text\":\"Adesso bisogna scegliere.\",\"story\":\"ready\"}"
+    },
+    {
+      "name": "A: all'altare le scelte sono quattro e l'ultima è spenta",
+      "ok": true,
+      "detail": "[{\"index\":0,\"text\":\"Accendere\",\"disabled\":false},{\"index\":1,\"text\":\"Spezzare\",\"disabled\":false},{\"index\":2,\"text\":\"Raccontare: manca qualcosa\",\"disabled\":true}]"
+    },
+    {
+      "name": "A: la scelta spenta è annunciata come non disponibile ma resta leggibile (aria-disabled, non disabled)",
+      "ok": true,
+      "detail": "{\"aria\":\"true\",\"disabled\":false,\"text\":\"Raccontare: manca qualcosa (non disponibile)\",\"color\":\"rgb(140, 144, 163)\"}"
+    },
+    {
+      "name": "A: sulla scelta spenta Invio, Z e Spazio non fanno niente",
+      "ok": true,
+      "detail": "{\"focus\":\"Raccontare: manca qualcosa (non disponibile)\",\"chosen\":1}"
+    },
+    {
+      "name": "A: Z prende la scelta col focus; l'avviso del sistema ha le sue due scelte",
+      "ok": true,
+      "detail": "{\"chosen\":2,\"text\":\"Questa scelta cancella i testi di prova.\",\"choices\":[{\"index\":0,\"text\":\"Continua\",\"disabled\":false},{\"index\":1,\"text\":\"Torna alla scelta\",\"disabled\":false}],\"focus\":\"Continua\"}"
+    },
+    {
+      "name": "A: Z tenuto premuto prende una scelta sola",
+      "ok": true,
+      "detail": "{\"chosen\":3,\"text\":\"Si accende tutto e si dimentica.\"}"
+    },
+    {
+      "name": "A: alla fine della storia la finestra si chiude e il finale è dichiarato",
+      "ok": true,
+      "detail": "{\"open\":false,\"story\":\"done\",\"ending\":\"A\",\"focus\":\"mondo\"}"
+    },
+    {
+      "name": "A: nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: la battuta si sta scrivendo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: la schermata è presa a metà battuta (velocità «lenta»)",
+      "ok": true,
+      "detail": "14/32 caratteri"
+    },
+    {
+      "name": "B: il primo clic su «Avanti» completa il testo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: il secondo clic avanza",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: un clic sul testo vale come conferma (completa)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: e il clic successivo avanza (la storia aspetta la battaglia)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: l'esito del comando decide la variante (Frammento incastonato su NOVE)",
+      "ok": true,
+      "detail": "Il testo è bruciato."
+    },
+    {
+      "name": "B: con sole ispezioni il clic congeda la finestra",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: l'ispezione riapre il dialogo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: scelte in attesa mentre il testo si scrive",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: il (doppio) clic che completa il testo mostra le scelte e non ne prende nessuna",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: con le scelte aperte un clic fuori dalle scelte non avanza e non sceglie",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: la scelta sotto il puntatore si evidenzia",
+      "ok": true,
+      "detail": "rgba(220, 185, 78, 0.55)"
+    },
+    {
+      "name": "B: il clic prende la scelta",
+      "ok": true,
+      "detail": "Resto volentieri ad ascoltare."
+    },
+    {
+      "name": "B: la variante segue lo stato del Frammento",
+      "ok": true,
+      "detail": "Me l'hai letto tu, sul Ponte."
+    },
+    {
+      "name": "B: col patto e il Frammento, la terza scelta è accesa",
+      "ok": true,
+      "detail": "[{\"index\":0,\"text\":\"Accendere\",\"disabled\":false},{\"index\":1,\"text\":\"Spezzare\",\"disabled\":false},{\"index\":2,\"text\":\"Raccontare\",\"disabled\":false}]"
+    },
+    {
+      "name": "B: dall'avviso si torna alla scelta",
+      "ok": true,
+      "detail": "{\"choices\":3,\"chosen\":3}"
+    },
+    {
+      "name": "B: un doppio clic sulla scelta la prende una volta sola e non salta la battuta",
+      "ok": true,
+      "detail": "{\"chosen\":4,\"text\":\"Resta il buio e resta la memoria.\",\"advances\":13}"
+    },
+    {
+      "name": "B: finale B raggiunto col solo mouse",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C: con «Meno movimento» il testo compare intero anche a velocità «lenta»",
+      "ok": true,
+      "detail": "{\"typing\":false}"
+    },
+    {
+      "name": "C: e il primo input avanza subito",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C: le transizioni dei pulsanti sono azzerate",
+      "ok": true,
+      "detail": "0.001s"
+    },
+    {
+      "name": "C: tolta l'impostazione, il testo torna a scriversi",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C: nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C: con la preferenza del sistema (prefers-reduced-motion) il testo compare intero",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C: il clic sulla scelta spenta non fa niente",
+      "ok": true,
+      "detail": "{\"chosen\":1,\"story\":\"choice\"}"
+    },
+    {
+      "name": "C: nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D: all'avvio su un giro di sole ispezioni la finestra resta chiusa",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":0,\"ended\":0}"
+    },
+    {
+      "name": "D: e la conferma del giocatore non serve a chiudere niente",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":0,\"ended\":0}"
+    },
+    {
+      "name": "D: un'ispezione avvia una battaglia: finestra chiusa, storia in attesa",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"waiting\",\"pending\":\"battle\",\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":0,\"ended\":0}"
+    },
+    {
+      "name": "D: dopo la battaglia si torna al giro e la finestra non si riapre vuota",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":0,\"ended\":0}"
+    },
+    {
+      "name": "D: l'ispezione apre la sua battuta",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"height\":187,\"text\":\"La porta è chiusa.\",\"live\":\"Lyra: La porta è chiusa.\",\"open\":true,\"story\":\"ready\",\"pending\":null,\"line\":\"La porta è chiusa.\",\"advances\":0,\"focusIn\":true,\"focus\":\"Avanti\",\"dismissed\":0,\"ended\":0}"
+    },
+    {
+      "name": "D: confermata la battuta, se restano solo ispezioni la finestra si chiude da sola (una pressione)",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":1,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "D: story:end arriva insieme all'ultima battuta, che resta da leggere",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"height\":187,\"text\":\"Ultima riga di prova.\",\"live\":\"Lyra: Ultima riga di prova.\",\"open\":true,\"story\":\"done\",\"pending\":null,\"line\":\"Ultima riga di prova.\",\"advances\":2,\"focusIn\":true,\"focus\":\"Avanti\",\"dismissed\":1,\"ended\":1}"
+    },
+    {
+      "name": "D: una sola conferma chiude l'ultima battuta",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":2,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":2,\"ended\":1}"
+    },
+    {
+      "name": "D (giro): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D: l'ispezione del parapetto mostra la battuta del Frammento",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"height\":187,\"text\":\"Sul parapetto c'è un secondo Frammento.\",\"live\":\"Lyra: Sul parapetto c'è un secondo Frammento.\",\"open\":true,\"story\":\"ready\",\"pending\":null,\"line\":\"Sul parapetto c'è un secondo Frammento.\",\"advances\":5,\"focusIn\":true,\"focus\":\"Avanti\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "D: la storia aspetta la scelta sul Frammento, finestra chiusa",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"waiting\",\"pending\":\"fragment\",\"line\":null,\"advances\":6,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "D: dopo l'esito si torna al giro: la finestra non si riapre con la battuta già letta",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":6,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "D: la prima conferma nel mondo non è spesa per chiudere un pannello",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":6,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "D: e il giro continua a funzionare (uscita → sequenza in attesa)",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"waiting\",\"pending\":\"sequence\",\"line\":null,\"advances\":6,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "D (fixture buona): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "numeri": {
+    "normale_ms": 644,
+    "normale_attesi_ms": 667,
+    "lenta_ms": 1743,
+    "lenta_attesi_ms": 1750,
+    "schermata_tastiera": "docs/gate2/evidence/storia/dialogo-tastiera.png",
+    "schermata_mouse": "docs/gate2/evidence/storia/dialogo-mouse.png",
+    "schermata_giro": "docs/gate2/evidence/storia/dialogo-giro.png"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "descrizione": "Tetti che tools/story/check.mjs applica al copione. Ogni tetto NON ha un numero proprio: ha il frammento di testo del documento che lo fissa, e il checker legge il numero da quel frammento. Se il documento cambia e il frammento non vi compare più, il checker si ferma e test/story.limits.test.js fallisce: il tetto va riallineato qui, in un posto solo. «tipo»: max (ultimo intero del frammento), tempo_max (ultimo m:ss), banda (due m:ss), quota_max (percento).",
+  "tetti": {
+    "N3.riga1": { "file": "docs/gate0/TARGET.md", "riga": "| N3 |", "testo": "fra A e B): ≤ 750", "tipo": "max" },
+    "N3.riga2": { "file": "docs/gate0/TARGET.md", "riga": "| N3 |", "testo": "fra A, B e C): ≤ 1.200", "tipo": "max" },
+    "N3.riga3": { "file": "docs/gate0/TARGET.md", "riga": "| N3 |", "testo": "e le varianti): ≤ 2.600", "tipo": "max" },
+    "N3.riga4": { "file": "docs/gate0/TARGET.md", "riga": "| N3 |", "testo": "riga 4, interfaccia a schermo della build di gioco: ≤ 400", "tipo": "max" },
+    "N3.battaglia": { "file": "docs/gate0/TARGET.md", "riga": "| N3 |", "testo": "battute di battaglia ≤ 250 parole", "tipo": "max" },
+    "N3.battuta_battaglia": { "file": "docs/gate0/TARGET.md", "riga": "| N3 |", "testo": "al massimo 7 l'una", "tipo": "max" },
+    "N3.battuta": { "file": "docs/gate0/NARRATIVA_STRUTTURA.md", "riga": "Nessuna battuta oltre", "testo": "Nessuna battuta oltre le 25 parole", "tipo": "max" },
+    "T1.completo": { "file": "docs/gate0/TARGET.md", "riga": "| T1 |", "testo": "percorso completo senza sconfitte ≤ 23:00", "tipo": "tempo_max" },
+    "T1.ripresa": { "file": "docs/gate0/TARGET.md", "riga": "| T1 |", "testo": "sulla fase più lunga del boss, §0) ≤ 25:00", "tipo": "tempo_max" },
+    "T1.minimo": { "file": "docs/gate0/TARGET.md", "riga": "| T1 |", "testo": "percorso minimo 17:00–21:00", "tipo": "banda" },
+    "T2.atto1": { "file": "docs/gate0/TARGET.md", "riga": "| T2 |", "testo": "| I 4:30–6:00 ·", "tipo": "banda" },
+    "T2.atto2": { "file": "docs/gate0/TARGET.md", "riga": "| T2 |", "testo": "· II 7:00–9:00 ·", "tipo": "banda" },
+    "T2.atto3": { "file": "docs/gate0/TARGET.md", "riga": "| T2 |", "testo": "· III 7:00–8:30 |", "tipo": "banda" },
+    "T3.lettura": { "file": "docs/gate0/TARGET.md", "riga": "| T3 |", "testo": "≤ 40 % del percorso completo", "tipo": "quota_max" }
+  },
+  "strumento": {
+    "descrizione": "Parametri del checker, non target del gioco. max_stati: oltre questo numero di stati l'esplorazione si dichiara troncata e N1 fallisce. tolleranza_beat_parole: scostamento ammesso fra le parole misurate di un beat e quelle dichiarate in beats.json; zero perché beats.json è la fonte di verità dei tempi (D-32) e va aggiornato insieme al testo.",
+    "max_stati": 400000,
+    "tolleranza_beat_parole": 0
+  }
+}

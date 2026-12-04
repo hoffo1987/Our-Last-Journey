@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { direzioneDi, durata, fotogramma, risolviAnim, risolviConSinonimi } from '../src/render/anim.js';
 import { altezzaVisibile, dolce, interpola, pixelPerTexel, posaDa, posizioneCamera } from '../src/render/inquadratura.js';
 import { LATO_LUT, RICETTE, grada, mescolaTabelle, testoCube } from '../src/render/lut.js';
-import { creaLimitatore, rampa, variazioniBruscheAlSecondo } from '../src/render/lampi.js';
+import { creaBilancio, creaCaso, creaLimitatore, ondaScossa, rampa, variazioniBruscheAlSecondo } from '../src/render/lampi.js';
 import { creaRenderMuto } from '../src/render/muto.js';
 
 const atlante = (nome) => JSON.parse(readFileSync(new URL(`../assets/sprites/${nome}.json`, import.meta.url), 'utf8'));
@@ -167,6 +167,66 @@ test('P5: rampa e conteggio delle variazioni brusche', () => {
   for (let k = 0; k < 120; k++) serie.push(0.2 + (k % 15 === 0 ? 0.5 : Math.max(0, 0.5 - (k % 15) * 0.05)));
   assert.equal(variazioniBruscheAlSecondo(serie, 60, 0.1), 4);
   assert.equal(variazioniBruscheAlSecondo(serie.map(() => 0.3), 60, 0.1), 0);
+});
+
+test('P5: il bilancio non lascia mai più di `max` transizioni in una finestra, comunque arrivino le richieste', () => {
+  const caso = creaCaso(7);
+  for (const max of [2, 4]) {
+    const b = creaBilancio({ max, finestraMs: 1000 });
+    const concesse = [];
+    let t = 0;
+    for (let k = 0; k < 400; k++) {
+      t += caso() * 300;
+      const scarti = caso() < 0.5 ? [0, 280] : [120, 1750];
+      if (b.prenota(t, scarti)) for (const s of scarti) concesse.push(t + s);
+      assert.ok(b.picco() <= max);
+    }
+    assert.ok(concesse.length > 40, 'qualcosa lo concede');
+    for (const a of concesse) {
+      const n = concesse.filter((x) => x >= a && x < a + 1000).length;
+      assert.ok(n <= max, `${n} transizioni nel secondo che parte a ${a.toFixed(0)} ms (max ${max})`);
+    }
+  }
+});
+
+test('P5: il bilancio rifiuta in blocco, cambia tetto e registra le variazioni imposte', () => {
+  const b = creaBilancio({ max: 4, finestraMs: 1000 });
+  assert.equal(b.prenota(0, [0, 280]), true);
+  assert.equal(b.prenota(100, [0, 280]), true);
+  assert.equal(b.prenota(200, [0, 280]), false, 'la terza coppia nel secondo non entra');
+  assert.equal(b.picco(), 4);
+  assert.equal(b.prenota(1300, [0, 280]), true, 'passata la finestra torna il posto');
+  b.max = 2;
+  assert.equal(b.prenota(1400, [0]), false);
+  b.registra(1400, [0]);
+  assert.equal(b.picco(), 3, 'una variazione imposta si registra anche oltre il tetto');
+  b.azzera();
+  assert.equal(b.picco(), 0);
+  assert.equal(b.prenota(1500, [0, 1, 2]), false, 'più transizioni del tetto in una richiesta sola');
+});
+
+test('P5: la scossa è un solo andare e tornare', () => {
+  assert.equal(ondaScossa(0, 0.2), 0);
+  assert.equal(ondaScossa(0.2, 0.2), 0);
+  assert.equal(ondaScossa(0.5, 0.2), 0);
+  let segni = 0; let prima = 0; let massimo = 0;
+  for (let t = 0.002; t < 0.2; t += 0.002) {
+    const v = ondaScossa(t, 0.2);
+    assert.ok(v >= 0, 'non cambia mai verso');
+    const d = Math.sign(v - prima);
+    if (d !== 0 && d !== segni) { segni = d; if (d < 0) massimo++; }
+    prima = v;
+  }
+  assert.equal(massimo, 1, 'un solo massimo');
+});
+
+test('il caso con seme è ripetibile e sta in [0, 1)', () => {
+  const a = creaCaso(42); const b = creaCaso(42);
+  const va = Array.from({ length: 50 }, () => a());
+  assert.deepEqual(va, Array.from({ length: 50 }, () => b()));
+  assert.ok(va.every((v) => v >= 0 && v < 1));
+  a.seme(42);
+  assert.equal(a(), va[0]);
 });
 
 test('renderer muto: stessa interfaccia, promesse che si risolvono', async () => {

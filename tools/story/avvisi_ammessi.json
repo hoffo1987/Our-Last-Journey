@@ -1,0 +1,4 @@
+{
+  "descrizione": "Avvisi del compilatore di inkjs che tools/story/compile.mjs lascia passare. Ogni voce: «contiene» (testo che compare nell'avviso) e «motivo» (perché l'avviso non segnala un difetto del copione). Tutti gli altri avvisi, e le note d'autore TODO, fermano la compilazione. L'elenco è vuoto finché un avviso vero non merita un'eccezione scritta.",
+  "ammessi": []
+}

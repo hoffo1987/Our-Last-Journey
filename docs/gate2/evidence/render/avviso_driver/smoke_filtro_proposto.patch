@@ -1,16 +1,29 @@
 --- a/e2e/smoke.mjs
 +++ b/e2e/smoke.mjs
-@@ -18,7 +18,12 @@
+@@ -18,7 +18,16 @@
  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
  
  const problems = [];
 -page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`console.${m.type()}: ${m.text()}`); });
-+// Chromium headless copia ogni canvas WebGL al compositore software e il driver lo segnala quattro
-+// volte per processo: non è un errore del gioco (docs/gate2/evidence/render/avviso_driver/).
-+const AVVISO_DRIVER = /GL Driver Message \(OpenGL, Performance, [^)]*\): GPU stall due to ReadPixels/;
++// Chromium headless legge ogni canvas WebGL verso il compositore software e il driver lo segnala
++// (quattro volte per contesto): non è un errore del gioco. Il filtro riconosce solo quel messaggio,
++// lo conta e ne stampa il numero (prove in docs/gate2/evidence/render/avviso_driver/).
++const AVVISO_DRIVER = /^\[\.WebGL-0x[0-9a-f]+\]\s?GL Driver Message \(OpenGL, Performance, [^)]*\): GPU stall due to ReadPixels( \(this message will no longer repeat\))?$/;
++let avvisiDriver = 0;
 +page.on('console', (m) => {
-+  if ((m.type() === 'error' || m.type() === 'warning') && !AVVISO_DRIVER.test(m.text())) problems.push(`console.${m.type()}: ${m.text()}`);
++  if (m.type() !== 'error' && m.type() !== 'warning') return;
++  if (m.type() === 'warning' && AVVISO_DRIVER.test(m.text())) { avvisiDriver++; return; }
++  problems.push(`console.${m.type()}: ${m.text()}`);
 +});
  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
  page.on('requestfailed', (r) => problems.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`));
  page.on('response', (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
+@@ -65,7 +74,7 @@
+ 
+ const perf = await page.evaluate(() => window.__SF__.perf());
+ check('il ciclo gira', perf.count > 10, JSON.stringify(perf));
+-check('nessun errore in console né richiesta fallita (P1)', problems.length === 0, problems.join(' | '));
++check('nessun errore in console né richiesta fallita (P1)', problems.length === 0, problems.length ? problems.join(' | ') : `${avvisiDriver} avvisi del driver GL ignorati (GPU stall due to ReadPixels)`);
+ 
+ await browser.close();
+ server.close();

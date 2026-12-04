@@ -1,10 +1,9 @@
 // Attori del diorama: sprite in pixel su figure dritte, con ombra a macchia (CONTRATTI §3: actor).
 // Ogni attore ha la propria copia leggera della texture (stessa immagine sulla GPU, ritaglio
-// proprio) e due materiali: colore e profondità. L'aggiornamento per frame non alloca.
+// proprio) e il suo materiale. L'aggiornamento per frame non alloca.
 
 import * as THREE from 'three';
 import { creaQuadro, creaTexture } from './geometria.js';
-import { materialeProfondita } from './diorama.js';
 import { TENUTE, direzioneDi, fotogramma, risolviConSinonimi } from './anim.js';
 
 const VELOCITA_PASSO = 3.4; // metri al secondo
@@ -17,9 +16,9 @@ const GRAVITA = 26; // la caduta di NOVE: più pesante del vero, si legge meglio
  * @param opzioni.figure   gruppo delle figure ritagliate
  * @param opzioni.aria     gruppo per le ombre
  * @param opzioni.macchia  texture dell'ombra
- * @param opzioni.ritagliate  lista condivisa col passo di profondità di campo
+ * @param opzioni.allaRimozione  (id) => void, chiamata quando un attore viene tolto
  */
-export function creaAttori({ figure, aria, macchia, ritagliate }) {
+export function creaAttori({ figure, aria, macchia, allaRimozione = null }) {
   const attori = new Map(); // id → attore
   const lista = []; // stessa cosa, per il ciclo di frame
   const risorse = new Map(); // spriteId → { atlante, base, quadro }
@@ -66,7 +65,6 @@ export function creaAttori({ figure, aria, macchia, ritagliate }) {
     tex.needsUpdate = true;
     const materiale = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, forceSinglePass: true, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: LUCE_PROPRIA });
     const mesh = new THREE.Mesh(r.quadro, materiale);
-    mesh.userData.profondita = materialeProfondita(tex);
     const larg = Math.min(1.6, (r.atlante.frameW / r.atlante.pxPerMetro) * 0.42);
     const ombra = new THREE.Mesh(geoOmbra, new THREE.MeshBasicMaterial({ map: macchia, color: 0x05060f, transparent: true, opacity: 0.55, depthWrite: false }));
     ombra.scale.set(larg * 1.5, 1, larg * 0.62);
@@ -77,13 +75,12 @@ export function creaAttori({ figure, aria, macchia, ritagliate }) {
       animNome: '', animDef: null, animRichiesta: '', animT: 0, specchio: false, fineAnim: null, animConclusa: false, tenuta: false,
       versoX: 0, versoZ: 0, velocita: 0, fineCammino: null,
       vy: 0, vx: 0, vz: 0, inCaduta: false, fineCaduta: null,
-      lampo: 0, sagoma: 0, sagomaBersaglio: 0, dissolvenza: 0, opacita: 1,
+      lampo: 0, sagoma: 0, sagomaBersaglio: 0, dissolvenza: 0, opacita: 1, fineDissolvenza: null,
       api: null,
     };
     imposta(a, 'idle');
     figure.add(mesh);
     aria.add(ombra);
-    ritagliate.push(mesh);
     attori.set(id, a);
     lista.push(a);
     a.api = creaApi(a);
@@ -92,17 +89,16 @@ export function creaAttori({ figure, aria, macchia, ritagliate }) {
   }
 
   function rimuovi(a) {
-    if (!attori.has(a.id)) return;
-    chiudi(a, 'fineAnim'); chiudi(a, 'fineCammino'); chiudi(a, 'fineCaduta');
+    if (attori.get(a.id) !== a) return; // già tolto (o un altro attore ha preso il suo id)
+    chiudi(a, 'fineAnim'); chiudi(a, 'fineCammino'); chiudi(a, 'fineCaduta'); chiudi(a, 'fineDissolvenza');
     attori.delete(a.id);
     lista.splice(lista.indexOf(a), 1);
-    ritagliate.splice(ritagliate.indexOf(a.mesh), 1);
     figure.remove(a.mesh);
     aria.remove(a.ombra);
     a.tex.dispose();
     a.materiale.dispose();
-    a.mesh.userData.profondita.dispose();
     a.ombra.material.dispose();
+    allaRimozione?.(a.id);
   }
 
   function creaApi(a) {
@@ -163,8 +159,18 @@ export function creaAttori({ figure, aria, macchia, ritagliate }) {
       flash(forza = 1) { a.lampo = Math.max(a.lampo, forza); },
       /** Sagoma nera (eroe cancellato dall'Eclissi) o ritorno alla figura. */
       silhouette(on) { a.sagomaBersaglio = on ? 1 : 0; },
-      /** Dissolve la figura in `ms` e poi la nasconde (nemico sconfitto). */
-      fadeOut(ms = 450) { a.dissolvenza = 1 / Math.max(1, ms / 1000); a.materiale.transparent = true; },
+      /** Dissolve la figura in `ms` e poi la nasconde (nemico sconfitto). La promessa si risolve a figura sparita. */
+      fadeOut(ms = 450) {
+        if (attori.get(a.id) !== a) return Promise.resolve(); // già tolto
+        chiudi(a, 'fineDissolvenza');
+        a.dissolvenza = 1 / Math.max(0.001, ms / 1000);
+        a.materiale.transparent = true;
+        if (a.opacita === 0) return Promise.resolve();
+        return new Promise((ok) => { a.fineDissolvenza = ok; });
+      },
+      /** Sprite dell'attore e se si vede ancora (falso mentre si dissolve o dopo). */
+      get sprite() { return a.spriteId; },
+      get visibile() { return a.mesh.visible && a.dissolvenza === 0; },
     };
   }
 
@@ -231,7 +237,7 @@ export function creaAttori({ figure, aria, macchia, ritagliate }) {
       if (a.dissolvenza > 0 && a.opacita > 0) {
         a.opacita = Math.max(0, a.opacita - a.dissolvenza * dt);
         a.materiale.opacity = a.opacita;
-        if (a.opacita === 0) { a.mesh.visible = false; a.ombra.visible = false; }
+        if (a.opacita === 0) { a.mesh.visible = false; a.ombra.visible = false; chiudi(a, 'fineDissolvenza'); }
       }
     }
   }

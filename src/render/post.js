@@ -1,5 +1,5 @@
 // Catena di post-produzione del diorama (CONTRATTI §3):
-//   scena → profondità di campo (BokehPass) → bloom (UnrealBloomPass) → regia (Eclissi, lampi,
+//   scena (con la sua texture di profondità) → profondità di campo (BokehPass) → bloom (UnrealBloomPass) → regia (Eclissi, lampi,
 //   buio della Cadenza) → uscita sRGB (OutputPass) → LUT dell'atto (LUTPass).
 // La regia è un passo nostro e si spegne quando non ha niente da fare.
 
@@ -14,75 +14,56 @@ import { LUTPass } from 'three/addons/postprocessing/LUTPass.js';
 
 /**
  * BokehPass per il diorama. Due differenze dall'originale:
- *  1. la profondità si scrive in due tempi: la geometria piena con il materiale unico del passo,
- *     poi le figure ritagliate, ciascuna col proprio materiale di profondità (stessa texture e
- *     stessa soglia d'alfa). Senza questo, attorno a ogni sprite resterebbe un rettangolo a fuoco;
+ *  1. la profondità non si ridisegna: è la texture di profondità del bersaglio su cui RenderPass ha
+ *     appena disegnato la scena. Le figure ritagliate ci scrivono già con la loro alfa (alphaTest),
+ *     quindi attorno a uno sprite non resta un rettangolo a fuoco; particelle e ombre non ci
+ *     scrivono e prendono la sfocatura di ciò che hanno dietro. Così la scena si attraversa una
+ *     volta per frame invece di tre;
  *  2. attorno al piano a fuoco c'è una fascia nitida (`fascia`, in metri): tutta la zona dove
  *     stanno gli attori resta leggibile, e sfocano solo il fondo e il primo piano (tilt-shift).
  */
 class BokehDiorama extends BokehPass {
-  constructor(scena, camera, gruppi, parametri) {
+  constructor(scena, camera, parametri) {
     super(scena, camera, parametri);
-    this.gruppi = gruppi;
-    /** Mesh ritagliate: ognuna ha userData.profondita. La lista è tenuta dal renderer. */
-    this.ritagliate = [];
-    this._colori = [];
+    // Il bersaglio e il materiale di profondità dell'originale non servono.
+    this._renderTargetDepth.dispose();
+    this._materialDepth.dispose();
     const originale = 'float factor = ( focus + viewZ );';
     const sorgente = this.materialBokeh.fragmentShader;
-    if (!sorgente.includes(originale)) throw new Error('BokehShader di three.js è cambiato: la fascia nitida non si può innestare');
+    if (!sorgente.includes(originale) || !sorgente.includes('DEPTH_PACKING == 1')) throw new Error('BokehShader di three.js è cambiato: la fascia nitida non si può innestare');
     this.materialBokeh.fragmentShader = sorgente
       .replace('uniform float focus;', 'uniform float focus;\n\t\tuniform float fascia;')
       .replace(originale, 'float scarto = focus + viewZ;\n\t\t\tfloat factor = sign( scarto ) * max( abs( scarto ) - fascia, 0.0 );');
+    this.materialBokeh.defines.DEPTH_PACKING = 0; // la texture di profondità non è impacchettata in RGBA
     this.uniforms.fascia = { value: parametri.fascia ?? 2 };
     this.materialBokeh.needsUpdate = true;
   }
 
   render(renderer, writeBuffer, readBuffer) {
-    const { mondo, figure, aria } = this.gruppi;
-    renderer.getClearColor(this._oldClearColor);
-    const alfa = renderer.getClearAlpha();
-    const autoClear = renderer.autoClear;
-    renderer.autoClear = false;
-    renderer.setClearColor(0xffffff);
-    renderer.setClearAlpha(1.0);
-    renderer.setRenderTarget(this._renderTargetDepth);
-    renderer.clear();
-
-    // Primo tempo: la geometria piena.
-    figure.visible = false;
-    aria.visible = false;
-    this.scene.overrideMaterial = this._materialDepth;
-    renderer.render(this.scene, this.camera);
-    this.scene.overrideMaterial = null;
-
-    // Secondo tempo: le figure ritagliate, con la loro alfa.
-    const lista = this.ritagliate;
-    const colori = this._colori;
-    for (let i = 0; i < lista.length; i++) {
-      colori[i] = lista[i].material;
-      lista[i].material = lista[i].userData.profondita;
-    }
-    mondo.visible = false;
-    figure.visible = true;
-    renderer.render(this.scene, this.camera);
-    for (let i = 0; i < lista.length; i++) lista[i].material = colori[i];
-    mondo.visible = true;
-    aria.visible = true;
-
     this.uniforms.tColor.value = readBuffer.texture;
+    this.uniforms.tDepth.value = readBuffer.depthTexture;
     this.uniforms.nearClip.value = this.camera.near;
     this.uniforms.farClip.value = this.camera.far;
     if (this.renderToScreen) {
       renderer.setRenderTarget(null);
       this._fsQuad.render(renderer);
     } else {
+      const autoClear = renderer.autoClear;
+      renderer.autoClear = false;
       renderer.setRenderTarget(writeBuffer);
       renderer.clear();
       this._fsQuad.render(renderer);
+      renderer.autoClear = autoClear;
     }
-    renderer.setClearColor(this._oldClearColor);
-    renderer.setClearAlpha(alfa);
-    renderer.autoClear = autoClear;
+  }
+
+  setSize(larghezza, altezza) {
+    this.materialBokeh.uniforms.aspect.value = larghezza / altezza;
+  }
+
+  dispose() {
+    this.materialBokeh.dispose();
+    this._fsQuad.dispose();
   }
 }
 
@@ -142,13 +123,14 @@ const SHADER_REGIA = {
 };
 
 /**
- * Crea la catena. `gruppi` = { mondo, figure, aria } della scena.
- * Restituisce { composer, bokeh, bloom, regia (uniformi), lut, dimensiona(w, h, rapporto) }.
+ * Crea la catena. Restituisce { composer, bokeh, bloom, regia (uniformi), lut, dimensiona(w, h, rapporto) }.
  */
-export function creaPost(renderer, scena, camera, gruppi) {
-  const composer = new EffectComposer(renderer);
+export function creaPost(renderer, scena, camera) {
+  // I due bersagli del compositore portano una texture di profondità: la legge la profondità di campo.
+  const bersaglio = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(1, 1) });
+  const composer = new EffectComposer(renderer, bersaglio);
   composer.addPass(new RenderPass(scena, camera));
-  const bokeh = new BokehDiorama(scena, camera, gruppi, { focus: 20, aperture: 0.0016, maxblur: 0.011, fascia: 2.6 });
+  const bokeh = new BokehDiorama(scena, camera, { focus: 20, aperture: 0.0016, maxblur: 0.011, fascia: 2.6 });
   composer.addPass(bokeh);
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.55, 0.92);
   composer.addPass(bloom);

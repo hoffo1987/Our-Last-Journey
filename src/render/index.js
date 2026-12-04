@@ -60,14 +60,23 @@ export async function install(ctx) {
   const gruppi = { mondo: new THREE.Group(), figure: new THREE.Group(), aria: new THREE.Group(), luci: new THREE.Group() };
   scena.add(gruppi.mondo, gruppi.figure, gruppi.aria, gruppi.luci);
   const camera = new THREE.PerspectiveCamera(20, 16 / 9, 1, 900);
-  const post = creaPost(gl, scena, camera, gruppi);
+  const post = creaPost(gl, scena, camera);
   const cam = creaCamera({ camera, bokeh: post.bokeh });
 
   let diorama = null;
   let attori = null;
   let fx = null;
   let zona = null; // zona di battaglia attiva
-  const inBattaglia = { eroi: [], nemici: new Map() }; // nemici: id → indice di casella (−1 = grande)
+  // nemici: id → indice di casella (−1 = grande); caduti: nemici sconfitti che si stanno dissolvendo
+  // (la casella è già libera per le ondate, l'attore si toglie a dissolvenza finita o all'uscita).
+  const inBattaglia = { eroi: [], nemici: new Map(), caduti: new Set() };
+  /** Un attore è stato tolto, da chiunque: esce anche dai conti della battaglia. */
+  function attoreTolto(id) {
+    inBattaglia.nemici.delete(id);
+    inBattaglia.caduti.delete(id);
+    const i = inBattaglia.eroi.indexOf(id);
+    if (i >= 0) inBattaglia.eroi.splice(i, 1);
+  }
   const manifesto = { promessa: null };
   const immagini = new Map();
   const punto = [0, 0, 0];
@@ -82,6 +91,7 @@ export async function install(ctx) {
   // — Misure (per e2e/render.mjs e per P2): tempo della logica e del disegno, per frame. —
   const tLogica = new Float32Array(CAMPIONI);
   const tDisegno = new Float32Array(CAMPIONI);
+  const tTotale = new Float32Array(CAMPIONI);
   let nMisure = 0;
   let chiamate = 0;
 
@@ -178,8 +188,7 @@ export async function install(ctx) {
         gruppi.aria.add(diorama.aria);
         gruppi.luci.add(diorama.luci);
         scena.fog = diorama.nebbia;
-        for (const m of diorama.figure.children) if (m.userData.profondita) post.bokeh.ritagliate.push(m);
-        attori = creaAttori({ figure: gruppi.figure, aria: gruppi.aria, macchia: diorama.macchia, ritagliate: post.bokeh.ritagliate });
+        attori = creaAttori({ figure: gruppi.figure, aria: gruppi.aria, macchia: diorama.macchia, allaRimozione: attoreTolto });
         fx = creaFx({ aria: gruppi.aria, luci: gruppi.luci, regia: post.regia, passoRegia: post.passoRegia, impostazioni: () => ctx.settings });
         await setLut(dati.lut, { ms: 0 });
         await cam.imposta(dati.camere.esplorazione, { ms: 0 });
@@ -196,12 +205,12 @@ export async function install(ctx) {
     attori.libera();
     fx.libera();
     for (const k of ['mondo', 'figure', 'aria', 'luci']) gruppi[k].remove(diorama[k]);
-    post.bokeh.ritagliate.length = 0;
     diorama.libera();
     diorama = null;
     zona = null;
     inBattaglia.eroi.length = 0;
     inBattaglia.nemici.clear();
+    inBattaglia.caduti.clear();
     cam.segui(null);
   }
 
@@ -280,11 +289,23 @@ export async function install(ctx) {
       const i = casellaLibera(v.grande ?? v.sprite === 'campanaro');
       if (i === -2) throw new Error(`Troppi nemici per la zona di battaglia (${zona.nemici.length} caselle)`);
       const [x, z] = i === -1 ? zona.grande : zona.nemici[i];
+      // Un attore con lo stesso id si riusa solo se è proprio quel nemico, ancora in piedi (la storia
+      // può averlo messo in scena prima); un caduto o un altro sprite si sostituisce: il motore
+      // ricomincia da «e1» a ogni battaglia.
+      let a = attori.get(v.id);
+      if (a && (inBattaglia.caduti.has(v.id) || !a.visibile || a.sprite !== v.sprite)) { a.remove(); a = null; }
       inBattaglia.nemici.set(v.id, i);
-      if (attori.get(v.id)) attese.push(attori.get(v.id).walkTo(x, z).then(() => attori.get(v.id)?.face('w')));
+      if (a) attese.push(a.walkTo(x, z).then(() => { if (attori.get(v.id) === a) a.face('w'); }));
       else spawnActor(v.id, v.sprite, { x, z, facing: 'w' });
     }
     await Promise.all(attese);
+  }
+
+  /** Toglie tutti i nemici della battaglia, in piedi o caduti. */
+  function sgombra() {
+    for (const id of [...inBattaglia.nemici.keys(), ...inBattaglia.caduti]) attori.get(id)?.remove();
+    inBattaglia.nemici.clear();
+    inBattaglia.caduti.clear();
   }
 
   const battle = {
@@ -297,17 +318,16 @@ export async function install(ctx) {
      */
     async enter(layout = {}) {
       const dati = esigi();
+      sgombra(); // «Riprova» può rientrare senza essere uscita: i nemici di prima se ne vanno
       zona = zonaDiBattaglia(dati, layout.zona);
       inBattaglia.eroi.length = 0;
-      inBattaglia.nemici.clear();
       await Promise.all([setCamera('battaglia', { ms: layout.ms ?? 900 }), aggiungi(layout)]);
     },
     add: aggiungi,
     /** Esce: toglie i nemici, scioglie l'Eclissi e torna all'inquadratura d'esplorazione. */
     async exit({ ms = 900 } = {}) {
       if (!zona) return;
-      for (const id of inBattaglia.nemici.keys()) attori.get(id)?.remove();
-      inBattaglia.nemici.clear();
+      sgombra();
       inBattaglia.eroi.length = 0;
       zona = null;
       fx.avvia('eclissi:0').catch(() => {});
@@ -370,7 +390,13 @@ export async function install(ctx) {
     [EV.KO]: ({ unitId, side }) => {
       const a = actor(unitId);
       if (!a) return;
-      a.play('down').then(() => { if (side === 'enemy') { a.fadeOut(); inBattaglia.nemici.delete(unitId); } }, silenzio);
+      // Il nemico cade, si dissolve e poi l'attore si toglie davvero. `a.remove()` agisce solo su
+      // questo attore: se nel frattempo la battaglia è ricominciata, quello nuovo con lo stesso id resta.
+      if (side === 'enemy' && inBattaglia.nemici.has(unitId)) {
+        inBattaglia.nemici.delete(unitId); // la casella è libera per l'ondata successiva
+        inBattaglia.caduti.add(unitId);
+      }
+      a.play('down').then(() => (side === 'enemy' ? a.fadeOut().then(() => a.remove()) : null), silenzio);
     },
     [EV.REVIVE]: ({ targetId }) => { actor(targetId)?.play('idle').catch(silenzio); },
     [EV.SFIATO]: ({ unitId }) => { if (actor(unitId)) effetto('sfiato', { su: unitId }).catch(silenzio); },
@@ -415,7 +441,7 @@ export async function install(ctx) {
     return true;
   }
 
-  function passo(dt) {
+  function passo(dt, disegna = true) {
     const t0 = performance.now();
     if (!diorama || persa || !dimensiona()) return;
     tempo += dt;
@@ -425,12 +451,14 @@ export async function install(ctx) {
     diorama.aggiorna(tempo, cam.imbardata(), cam.stiramento());
     aggiornaLut(dt);
     const t1 = performance.now();
+    if (!disegna) return; // solo la simulazione (le prove fanno passare il tempo senza disegnare)
     gl.info.reset();
     post.composer.render(dt);
     chiamate = gl.info.render.calls;
     const t2 = performance.now();
     tLogica[nMisure % CAMPIONI] = t1 - t0;
     tDisegno[nMisure % CAMPIONI] = t2 - t1;
+    tTotale[nMisure % CAMPIONI] = t2 - t0;
     nMisure++;
   }
 
@@ -506,19 +534,24 @@ export async function install(ctx) {
     globalThis.__SF_RENDER__ = Object.freeze({
       api: ctx.render,
       stato,
-      /** Tempi per frame in ms: logica del renderer (JS nostro) e composer.render, separati. */
+      /** Tempi per frame in ms: logica del renderer (JS nostro), composer.render e la loro somma. */
       tempi() {
         return {
           campioni: Math.min(nMisure, CAMPIONI),
           logica: { p50: quantile(tLogica, nMisure, 0.5), p95: quantile(tLogica, nMisure, 0.95), max: quantile(tLogica, nMisure, 1) },
           disegno: { p50: quantile(tDisegno, nMisure, 0.5), p95: quantile(tDisegno, nMisure, 0.95), max: quantile(tDisegno, nMisure, 1) },
+          totale: { p50: quantile(tTotale, nMisure, 0.5), p95: quantile(tTotale, nMisure, 0.95), max: quantile(tTotale, nMisure, 1) },
         };
       },
       azzeraTempi() { nMisure = 0; },
+      /** Emette un evento di battaglia sul bus, come farebbe il motore (CONTRATTI §1). */
+      evento(tipo, carico) { bus.emit(`combat:${tipo}`, carico); },
+      /** Seme del caso degli effetti: le prove li ripetono identici. */
+      seme(v) { fx?.seme(v); },
       /** Ferma il disegno automatico: il tempo avanza solo con passo(). */
       pausa(on) { pausa = !!on; ultimo = performance.now(); },
-      /** Avanza di `ms` millisecondi e disegna un frame (deterministico nel tempo). */
-      passo(ms) { passo(ms / 1000); },
+      /** Avanza di `ms` millisecondi e disegna un frame (deterministico nel tempo); con `disegna` falso solo la simulazione. */
+      passo(ms, disegna = true) { passo(ms / 1000, disegna); },
     });
   }
 

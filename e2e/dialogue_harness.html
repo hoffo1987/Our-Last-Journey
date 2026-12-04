@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banco di prova del dialogo (e2e/dialogue.mjs)</title>
+  <link rel="stylesheet" href="../styles/main.css">
+</head>
+<body>
+  <!-- Banco: la storia vera (src/story) e la finestra vera (src/ui/dialogue.js), senza il resto del gioco.
+       e2e/dialogue.mjs compila il copione di prova di test/fixtures/story/buona e lo consegna a __DLG__.start(). -->
+  <main id="ui" aria-live="off">
+    <button id="mondo" type="button" class="sr-only">mondo</button>
+  </main>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <script type="module">
+    import { createBus } from '../src/core/bus.js';
+    import { attachInput } from '../src/core/input.js';
+    import { install as installStory } from '../src/story/index.js';
+    import { createDialogue } from '../src/ui/dialogue.js';
+
+    const bus = createBus();
+    const ctx = { bus, settings: { textSpeed: 'normale', reduceMotion: false } };
+    installStory(ctx);
+    const events = [];
+    bus.onAny((type, payload) => events.push({ type, payload }));
+
+    const dialogue = createDialogue({
+      root: document.getElementById('ui'),
+      bus,
+      settings: () => ctx.settings,
+      onAdvance: () => ctx.story.next(),
+      onChoose: (index) => { ctx.story.choose(index); ctx.story.next(); },
+      onDismiss: () => events.push({ type: 'banco:congedo', payload: {} }),
+    });
+    // Come in src/main.js: i tasti diventano azioni, e l'azione va a chi è in primo piano.
+    attachInput(window, { bus, onAction: (action, e) => dialogue.handle(action, e) });
+
+    window.__DLG__ = {
+      /** Avvia la storia compilata con le impostazioni date e mostra la prima battuta. */
+      start(json, settings = {}) {
+        Object.assign(ctx.settings, settings);
+        document.body.classList.toggle('meno-movimento', ctx.settings.reduceMotion);
+        document.getElementById('mondo').focus();
+        ctx.story.use(json);
+        ctx.story.start();
+        ctx.story.next();
+      },
+      settings(settings) { Object.assign(ctx.settings, settings); bus.emit('settings:changed', { ...ctx.settings }); },
+      /** Il gioco restituisce l'esito del comando in attesa e la storia riprende. */
+      resolve(outcome) { ctx.story.resolve(outcome); ctx.story.next(); },
+      /** Un'interazione nel mondo (ispezione). */
+      interact(id) { bus.emit('world:interact', { id }); ctx.story.next(); },
+      state: () => ({
+        ...dialogue.state(),
+        story: ctx.story.status(),
+        pending: ctx.story.pending(),
+        ending: ctx.story.ending,
+        focus: document.activeElement?.id || document.activeElement?.textContent?.trim() || null,
+        focusInDialogue: dialogue.element.contains(document.activeElement),
+      }),
+      events: () => events.slice(),
+    };
+  </script>
+</body>
+</html>

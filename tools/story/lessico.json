@@ -1,0 +1,52 @@
+{
+  "descrizione": "Il Lessico a schermo, come lo fissa NARRATIVA_STRUTTURA §12 (D-27): venti termini, un solo nome per ogni cosa. Il checker controlla ogni parola con l'iniziale maiuscola che non apre una frase: deve essere una forma di un termine, oppure un nome ammesso. test/story.limits.test.js controlla che i venti termini siano quelli della tabella di §12.",
+  "fonte": { "file": "docs/gate0/NARRATIVA_STRUTTURA.md", "sezione": "## 12. Lessico (D-27)" },
+  "termini": [
+    { "termine": "Canto", "si_impara": ["I.02"], "forme": ["Canto"] },
+    { "termine": "Accensione", "si_impara": ["I.02", "III.03"], "forme": ["Accensione", "Accensioni"] },
+    { "termine": "Cantario", "si_impara": ["I.02", "I.07"], "forme": ["Cantario"] },
+    { "termine": "Egida", "si_impara": ["I.03"], "forme": ["Egida"] },
+    { "termine": "Ordito", "si_impara": ["I.04"], "forme": ["Ordito"] },
+    { "termine": "Indugio", "si_impara": ["I.04"], "forme": ["Indugio"] },
+    { "termine": "Fuorigiri", "si_impara": ["I.05"], "forme": ["Fuorigiri"] },
+    { "termine": "Sfiato", "si_impara": ["I.05"], "forme": ["Sfiato"] },
+    { "termine": "Affondo", "si_impara": ["I.06"], "forme": ["Affondo"] },
+    { "termine": "Risonanza", "si_impara": ["I.06"], "forme": ["Risonanza"] },
+    { "termine": "Infranto", "si_impara": ["I.06"], "forme": ["Infranto", "Infranta", "Infranti", "Infrante"] },
+    { "termine": "Sprone", "si_impara": ["I.06"], "forme": ["Sprone"] },
+    { "termine": "Frammento", "si_impara": ["I.07"], "forme": ["Frammento", "Frammenti"] },
+    { "termine": "Incastona o custodisci", "si_impara": ["I.07"], "forme": ["Incastona", "Custodisci"] },
+    { "termine": "Elementi e debolezze", "si_impara": ["II.01"], "forme": ["Elementi"] },
+    { "termine": "Accordo dei colori", "si_impara": ["II.02"], "forme": ["Accordo"] },
+    { "termine": "Controcanto", "si_impara": ["II.06"], "forme": ["Controcanto"] },
+    { "termine": "Cadenza", "si_impara": ["II.07"], "forme": ["Cadenza", "Cadenze"] },
+    { "termine": "Registro", "si_impara": ["III.04"], "forme": ["Registro"] },
+    { "termine": "Eclissi", "si_impara": ["III.06"], "forme": ["Eclissi"] }
+  ],
+  "nomi_ammessi": {
+    "descrizione": "Parole con la maiuscola che non sono termini da imparare (NARRATIVA §12, «Ciò che non è nel conto»): nomi propri, luoghi, nemici, ruoli, abilità che dicono da sole ciò che fanno, più i nomi che compaiono nei campioni di testo di NARRATIVA §3, §8.2 e §10. La lista è aperta: aggiungere un nome è un atto esplicito, da fare qui con la sua fonte.",
+    "personaggi": ["Kaelen", "Vance", "Lyra", "Vespera", "NOVE", "Malakor", "Brenn", "Neve"],
+    "luoghi": ["Ponte", "Campane", "Sospese", "Cattedrale", "Sommersa", "Guglia", "Brace", "Eco", "Mare", "Quarzo", "Archivio"],
+    "nemici": ["Sordina", "Sordine", "Campanaro", "Sordo", "Corista"],
+    "ruoli": ["Tessitrice", "Guardia", "Archivista"],
+    "abilita": ["Colpo", "Spaccata", "Dietro", "Raggio", "Brina", "Cura", "Arco", "Getto", "Scarica", "Tonico", "Chiama", "Passo", "Avanti", "Adesso", "Cento"],
+    "mondo": ["Cristallo", "Cristalli", "Ottavo", "Settimo", "Rintocco", "Mi", "Sol", "La"],
+    "finali": ["Mattino", "Veglia", "Racconto"]
+  },
+  "vietati": [
+    { "parola": "Timeline", "al_posto_di": "Ordito", "fonte": "D-27" },
+    { "parola": "Overclock", "al_posto_di": "Fuorigiri", "fonte": "D-27" },
+    { "parola": "Frattura", "al_posto_di": "Affondo", "fonte": "D-03, D-27" },
+    { "parola": "Residuo", "al_posto_di": "Frammento", "fonte": "NARRATIVA §12" },
+    { "parola": "Residui", "al_posto_di": "Frammenti", "fonte": "NARRATIVA §12" },
+    { "parola": "Tacite", "al_posto_di": "(non è più un termine)", "fonte": "NARRATIVA §12" },
+    { "parola": "Elegy", "al_posto_di": "(non è più un termine)", "fonte": "NARRATIVA §12" },
+    { "parola": "Cantomeccanico", "al_posto_di": "un costrutto", "fonte": "D-02, NARRATIVA §12" },
+    { "parola": "Cantomeccanica", "al_posto_di": "un costrutto", "fonte": "D-02, NARRATIVA §12" },
+    { "parola": "Magitek", "al_posto_di": "(termine di un'altra serie)", "fonte": "D-02" },
+    { "parola": "Dual Tech", "al_posto_di": "Controcanto", "fonte": "D-02" },
+    { "parola": "Limit Break", "al_posto_di": "Cadenza", "fonte": "D-02" },
+    { "parola": "Materia", "al_posto_di": "(termine di un'altra serie)", "fonte": "D-28" },
+    { "parola": "Nove", "al_posto_di": "NOVE", "fonte": "NARRATIVA §12: sempre in maiuscolo", "solo_maiuscola": true }
+  ]
+}
