@@ -1,6 +1,6 @@
 # Solaris Fracta — Target numerici (Gate 0)
 
-> Revisione 2 (prima di qualsiasi misura: aggiunto C12, allineati T2 e T5 al beat sheet). Bozza del produttore, dichiarata **prima** di avere numeri reali. Ogni riga dice cosa misuriamo, la soglia e **chi o cosa** la verifica (mai "Claude" o "il cliente" da soli). I target si possono cambiare solo con una motivazione scritta qui, non a posteriori per far passare un gate.
+> Revisione 3 (prima di qualsiasi testo scritto: fissato N3 dal budget della struttura narrativa, come previsto). Revisione 2 (prima di qualsiasi misura: aggiunto C12, allineati T2 e T5 al beat sheet). Bozza del produttore, dichiarata **prima** di avere numeri reali. Ogni riga dice cosa misuriamo, la soglia e **chi o cosa** la verifica (mai "Claude" o "il cliente" da soli). I target si possono cambiare solo con una motivazione scritta qui, non a posteriori per far passare un gate.
 
 Legenda verificatore: **SIM** simulatore headless di combattimento · **INV** test di invarianti (fast-check) · **BOT** bot Playwright sul gioco reale · **INK** checker del grafo narrativo · **MIS** strumento di misura (ffmpeg, Chrome trace, axe-core, `reuse lint`) · **TEL** telemetria dei playtest · **PT** osservazione e questionario dei playtester · **LET** lettore madrelingua esterno.
 
@@ -47,7 +47,7 @@ Legenda verificatore: **SIM** simulatore headless di combattimento · **INV** te
 |---|---|---|---|---|
 | N1 | Raggiungibilità | 100 % dei nodi raggiungibili; 0 vicoli ciechi; tutti e 3 i finali raggiungibili | INK | 3 |
 | N2 | Nessun softlock | il bot completa A, B e C da salvataggio vuoto, e riprende da ogni salvataggio automatico | BOT | 4 |
-| N3 | Budget parole | da fissare con la struttura narrativa (vedi ONE_PAGER) | INK | 3 |
+| N3 | Budget parole | obbligatorio ≤ 1.150 (bersaglio ~820); opzionale ≤ 1.100; battute di battaglia ≤ 300, max 7 parole l'una (NARRATIVA §9, ONE_PAGER) | INK | 3 |
 | N4 | Qualità della prosa | revisione di un lettore madrelingua senza errori bloccanti | LET | 5 |
 | N5 | Originalità | nessun nome, termine, melodia o scena riconoscibile di altri giochi | revisione + LET | 3, 5 |
 
