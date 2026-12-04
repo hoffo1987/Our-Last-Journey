@@ -1,0 +1,64 @@
+{
+ "image": "sprite-campanaro",
+ "frameW": 96,
+ "frameH": 104,
+ "anchor": [
+  48,
+  102
+ ],
+ "pxPerMetro": 32,
+ "anims": {
+  "idle": {
+   "row": 0,
+   "frames": 4,
+   "fps": 3,
+   "loop": true
+  },
+  "carica": {
+   "row": 1,
+   "frames": 4,
+   "fps": 8,
+   "loop": false
+  },
+  "caricata": {
+   "row": 2,
+   "frames": 2,
+   "fps": 4,
+   "loop": true
+  },
+  "attacco": {
+   "row": 3,
+   "frames": 5,
+   "fps": 12,
+   "loop": false
+  },
+  "colpito": {
+   "row": 4,
+   "frames": 3,
+   "fps": 10,
+   "loop": false
+  },
+  "infranto": {
+   "row": 5,
+   "frames": 2,
+   "fps": 3,
+   "loop": true
+  },
+  "sconfitta": {
+   "row": 6,
+   "frames": 7,
+   "fps": 8,
+   "loop": false
+  }
+ },
+ "facing": "e (il renderer specchia per guardare a ovest)",
+ "note": {
+  "idle": "fermo che respira",
+  "carica": "preparazione del colpo (D-15: il nemico annuncia l'attacco forte)",
+  "caricata": "posa tenuta finché il colpo caricato non parte",
+  "attacco": "colpo",
+  "colpito": "primo fotogramma schiarito: un solo lampo (P5 ≤ 3 lampi/s)",
+  "infranto": "stato Infranto (guscio incrinato, a terra); in ciclo",
+  "sconfitta": "si spezza e cade; il renderer tiene l'ultimo fotogramma e lo dissolve in trasparenza"
+ }
+}

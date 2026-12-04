@@ -41,6 +41,7 @@ export function runScenario(sc, battles, baseSeed) {
 
 if (!isMainThread) {
   parentPort.on('message', (msg) => {
-    parentPort.postMessage(runScenario(msg.scenario, workerData.battlesFor[msg.scenario.kind], workerData.baseSeed));
+    const r = runScenario(msg.scenario, workerData.battlesFor[msg.scenario.kind], msg.baseSeed ?? workerData.baseSeed);
+    parentPort.postMessage({ ...r, key: msg.key ?? r.id });
   });
 }

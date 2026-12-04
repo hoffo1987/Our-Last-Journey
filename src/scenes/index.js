@@ -3,10 +3,11 @@
 // dell'Atto I), la «battaglia» collegata al motore, e gli installer di renderer e audio.
 
 import { createTitleScene } from './title.js';
+import { install as installAudio } from '../audio/index.js';
 
 export const SCENES = {
   titolo: createTitleScene,
 };
 
 /** Funzioni (ctx) => void | Promise, eseguite in ordine prima della prima scena. */
-export const INSTALLERS = [];
+export const INSTALLERS = [installAudio];

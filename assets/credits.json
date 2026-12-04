@@ -2,6 +2,900 @@
   "intro": "Solaris Fracta usa soltanto materiale con licenza libera o in pubblico dominio. Questo elenco è generato dai metadati di provenienza del repository.",
   "voci": [
     {
+      "id": "leitmotiv-titolo",
+      "opera": "Solaris Fracta — «Ninna nanna di vetro» (leitmotiv, cue del titolo)",
+      "autori": "Solaris Fracta (partitura originale scritta come codice)",
+      "licenza": "PROPRIO",
+      "fonte": "tools/audio/compose_titolo.py",
+      "note": "Partitura originale in Re minore, 3/4, 72 bpm, 32 battute (80 s); le prime tre note sono il motivo Mi–Sol–La (tools/audio/motivo.py). Resa con FluidSynth 2.3.4 e la SoundFont MuseScore General (voce «soundfont-musescore-general»), tre ripetizioni con taglio di quella centrale, −16 LUFS, Vorbis q4. Comando: python3 -I tools/audio/render_titolo.py",
+      "files": [
+        {
+          "path": "assets/audio/musica/titolo.ogg",
+          "sha256": "c05098e32c5b0bcebdfb01fd1882ed13c97f5ae43afbe62c3cd013d6c706143d",
+          "derivato_da": [
+            "tools/audio/compose_titolo.py",
+            "tools/audio/render_titolo.py",
+            "soundfont-musescore-general"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "soundfont-musescore-general",
+      "opera": "MuseScore General HQ 0.2.1 (SoundFont usata per la resa del leitmotiv)",
+      "autori": "S. Christian Collins, da Fluid R3 Mono (Michael Cowgill) e Fluid R3 (Frank Wen); archi d'insieme da VSCO 2 CE (Versilian Studios)",
+      "licenza": "MIT",
+      "fonte": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General_License.md",
+      "note": "Pacchetto Ubuntu musescore-general-soundfont-lossless 0.2.1-1, file /usr/share/sounds/sf2/MuseScore_General_Full.sf2, sha256 59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f. Il file non è distribuito col gioco: è distribuita solo la resa. Prova di licenza: docs/gate0/evidence/musica-librerie/licenze/ftp.osuosl.org_MuseScore_General_License.md (sha256 5ad8d737e13c7f01f5b9674872a82a92b4ba253603e8ed14b9db12293550b4b9, scaricata il 2026-12-04).",
+      "files": []
+    },
+    {
+      "id": "junkala-ponte",
+      "opera": "Exploration1 - Grasslands (JRPG Music Pack #1 [Exploration])",
+      "autori": "Juhani Junkala (SubspaceAudio)",
+      "licenza": "CC0-1.0",
+      "fonte": "https://opengameart.org/content/jrpg-pack-1-exploration",
+      "note": "Cue «ponte». Archivio: https://opengameart.org/sites/default/files/JRPG%20Music%20Pack%20%231%20%5BExploration%5D%20by%20Juhani%20Junkala.zip (sha256 115a36ca3e076e8e4bd6617a205f2b8834ea7bf250f2ba39613a7f1f1834d60a), membro «Exploration1 - Grasslands.ogg» (sha256 34bda6381912109390c788d5f475f767d86941fbf8cfe29b1c2e4c0923b37961, uguale a docs/gate0/evidence/musica-brani/dati/sha256-membri-zip.txt). Prova di licenza: docs/gate0/evidence/musica-brani/licenze/oga-jrpg-pack-1-exploration.html (sha256 49d59bd7f368cda71d856204dc17d8495393a1a3db524e0bd2250c4e3af48bbf, scaricata il 2026-12-04) e docs/gate0/evidence/musica-brani/licenze/junkala-jrpg-pack-INFO.txt (dallo zip: «released under CC0»). L'API di Wayback segnala uno snapshot della pagina del 2026-02-18 (non scaricato). Modifiche: guadagno -3.5 dB (da -12.5 a -16.1 LUFS), ricodifica Vorbis q4. Comando: python3 -I tools/audio/brani_esterni.py",
+      "files": [
+        {
+          "path": "assets/audio/musica/ponte.ogg",
+          "sha256": "8fbdb9b1446d978e0e589872f63560b5f14407ba51bf983a3b0e73c64d1821f5",
+          "derivato_da": [
+            "Exploration1 - Grasslands.ogg sha256:34bda6381912109390c788d5f475f767d86941fbf8cfe29b1c2e4c0923b37961"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "junkala-battaglia",
+      "opera": "Action1 - Encounter With The Witches (JRPG Music Pack #5 [Action])",
+      "autori": "Juhani Junkala (SubspaceAudio)",
+      "licenza": "CC0-1.0",
+      "fonte": "https://opengameart.org/content/jrpg-pack-5-action",
+      "note": "Cue «battaglia». Archivio: https://opengameart.org/sites/default/files/JRPG%20Music%20Pack%20%235%20%5BAction%5D%20by%20Juhani%20Junkala.zip (sha256 5a320c6e3d60a8b69700989f84691f6d87eca86e0c2817c3586fb108b64d5ad6), membro «Action1 - Encounter With The Witches.ogg» (sha256 f957434432f49f5cc0a4d81351304d7daa646af5bcbeaccc29d47224cd40fb8f, uguale a docs/gate0/evidence/musica-brani/dati/sha256-membri-zip.txt). Prova di licenza: docs/gate0/evidence/musica-brani/licenze/oga-jrpg-pack-5-action.html (sha256 a8c1b4df89b34f6d36d2b97dde2507b26244413f28c6cf1a9050fa8a6d43c0de, scaricata il 2026-12-04) e docs/gate0/evidence/musica-brani/licenze/junkala-jrpg-pack-INFO.txt (dallo zip: «released under CC0»). L'API di Wayback segnala uno snapshot della pagina del 2026-11-30 (non scaricato). Modifiche: guadagno -2.9 dB (da -13.1 a -16.0 LUFS), micro-raccordo di 8 ms sull'ultimo tratto per togliere il gradino alla giunzione del loop, ricodifica Vorbis q4. Comando: python3 -I tools/audio/brani_esterni.py",
+      "files": [
+        {
+          "path": "assets/audio/musica/battaglia.ogg",
+          "sha256": "db35c2580fadddc6cc8839ed5844146705f2a0c58ca5c2a76125432da82f633f",
+          "derivato_da": [
+            "Action1 - Encounter With The Witches.ogg sha256:f957434432f49f5cc0a4d81351304d7daa646af5bcbeaccc29d47224cd40fb8f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sfx-sintesi",
+      "opera": "Solaris Fracta — effetti sonori per sintesi modale (cristallo, campane, carillon, NOVE)",
+      "autori": "Solaris Fracta (sintesi con codice proprio)",
+      "licenza": "PROPRIO",
+      "fonte": "tools/audio/build_sfx.py",
+      "note": "Somme di modi smorzati, rumore filtrato e riverbero sintetico (numpy/scipy), semi fissi: nessun campione esterno. Lo sfiato usa le tre note del motivo (tools/audio/motivo.py). Comando: python3 -I tools/audio/build_sfx.py",
+      "files": [
+        {
+          "path": "assets/audio/sfx/colpo.ogg",
+          "sha256": "be7ab8a9504dc0ed7575d59dd897ae58a341ae45d901e16f0c6ef56b06f766dc",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_cristallo.py::colpo (seme 11)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/colpo-critico.ogg",
+          "sha256": "0625a5d3bbab16f40a8ad315d67c446c0572e00916e6ba0784b9db54f3059eb8",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_cristallo.py::colpo_critico (seme 12)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/risonanza-incrinata.ogg",
+          "sha256": "92341281bdcd2175fdcef48f3d95861b534fdf8e1cda2150993d093bfa1e935a",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_cristallo.py::risonanza_incrinata (seme 13)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/infranto.ogg",
+          "sha256": "e0aeb934014d78cf7233b7571acbbfb754f2e158b75ca7bb51af0ed5f850a968",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_cristallo.py::infranto (seme 14)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/barriera.ogg",
+          "sha256": "7b3a1bca20b38e967590bfc658e304f3dc15ee6e21ee8957d8154d9e63b5f559",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_cristallo.py::barriera (seme 15)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/contrattacco.ogg",
+          "sha256": "20096d180fb74ef9cd9d04ef584687c267504194394d1bda9a52ff45c45e03c0",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_cristallo.py::contrattacco (seme 16)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/campana-ponte.ogg",
+          "sha256": "1172d5bc8d6e5979b3a03e2f7aa5eeef9b04725bd66694184f57d1d151023941",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::campana_ponte (seme 21)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/cadenza.ogg",
+          "sha256": "305adc373091eee465a7f30867f3d719fab1c7edba54118a0b9234631790ab8b",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::cadenza (seme 22)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/ko.ogg",
+          "sha256": "e0c6ae21627f5e19cc0f00a76a6d024a68cda411d2bc694c1450963f89f0323c",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::ko (seme 23)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/ritardo.ogg",
+          "sha256": "5e1e349bcaf2fdfa551951e0cc006bb71309fb7b55e5efa6ca3df66210e45c6d",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::ritardo (seme 24)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/anticipo.ogg",
+          "sha256": "e8fd80258bd2cdd43e13d799e79839f94bd30660db9e216d08b6397e19d160c1",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::anticipo (seme 25)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/ui-sposta.ogg",
+          "sha256": "ae52701175441299cd34d7df4fb074202ed6000eeef9a8f186d8866c2e975353",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::ui_sposta (seme 26)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/ui-conferma.ogg",
+          "sha256": "73b7771284a2d9dff2ed51181581f6527f48286ff6c786c28697d300fcac0508",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::ui_conferma (seme 27)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/ui-annulla.ogg",
+          "sha256": "8f339e1851be351840f8eb51e602305375312b8f81dee6e6bbb93af6cf072c64",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::ui_annulla (seme 28)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/sfiato.ogg",
+          "sha256": "20aab8b7a6af71525d884124720db2d78a4d31912cd86c836340bae6139e7d4d",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_nove.py::sfiato (seme 31)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/servo.ogg",
+          "sha256": "4d7a1e8900b8aec039f68593c42444c6a71f376918432c0469d2280947084acb",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_nove.py::servo (seme 32)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sfx-passi-pietra",
+      "opera": "Fantozzi's Footsteps (Grass/Sand & Stone) — passi su pietra",
+      "autori": "Fantozzi (registrazioni), qubodup (tagli)",
+      "licenza": "CC0-1.0",
+      "fonte": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "note": "Archivio: https://opengameart.org/sites/default/files/Fantozzi-footsteps.7z (sha256 415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd). Prova di licenza: docs/gate0/evidence/sfx/licenze/oga_fantozzi_stone.html (sha256 6f79edad74d90799219dfd2933e9f1a3de26ca330fc72351ca8356ccbba3aac3, scaricata il 2026-12-04). Modifiche: mono, passa-alto a 60 Hz, sfumatura ai bordi, livello, Vorbis q5.",
+      "files": [
+        {
+          "path": "assets/audio/sfx/passi-pietra-1.ogg",
+          "sha256": "21b80de58cdb330138194fbbd3aa23b9dfcf481f317df6b7d6e00fcaa7443ac7",
+          "derivato_da": [
+            "Fantozzi-footsteps/flac/Fantozzi-StoneL1.flac sha256:7cfa4a2f500ae2bd19a961022296611d837c34ca2e556fe68deb692388f49971"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/passi-pietra-2.ogg",
+          "sha256": "0b9fbb40fb5f1abef0abd0bfe949ed45f170dcc6b12c059c92c5d8493aa99b99",
+          "derivato_da": [
+            "Fantozzi-footsteps/flac/Fantozzi-StoneR1.flac sha256:7073bddd2e3ba432e15a83844180c0ebc52835c2c6bab0fa902ee5952499c729"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/passi-pietra-3.ogg",
+          "sha256": "6f7528ffcd6b3c23227df908de5962269595c816d88181e748ff3eea2b4cc49e",
+          "derivato_da": [
+            "Fantozzi-footsteps/flac/Fantozzi-StoneL2.flac sha256:dcbd6be44af4b3206daa36c5398035ca527bb057c51ce00482b9ca6356be2468"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/passi-pietra-4.ogg",
+          "sha256": "4250924f6e777e4f1193ac1a8f6ac883e1164c4acc390a95db5cb08b65618e67",
+          "derivato_da": [
+            "Fantozzi-footsteps/flac/Fantozzi-StoneR2.flac sha256:d66330b4a32e93b0dfdcb8c53667654de8702a0fa48b2d06c48d94dc66b3e1cc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lpc-base",
+      "opera": "Liberated Pixel Cup (LPC) Base Assets: modelli dei personaggi",
+      "autori": "Stephen Challener (Redshrike)",
+      "licenza": "CC-BY-SA-3.0",
+      "fonte": "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+      "note": "Offerti in CC-BY-SA 3.0 / GPL 3.0 (Redshrike anche OGA-BY 3.0): si usa CC-BY-SA 3.0. Autore dei file female_* e del corpo maschile secondo CREDITS.TXT dell'archivio. Prove di licenza: docs/gate0/evidence/visivo/licenze/oga_lpc-base-assets.html, docs/gate0/evidence/visivo/licenze/zip_lpc_base_assets_CREDITS.TXT.txt.",
+      "files": [
+        {
+          "path": "assets/sprites/lpc/sorgenti/lpc_base/female_walkcycle.png",
+          "sha256": "05d3e14f5284a0433b8a93435f4d14b409d7c2a4fb47d68960c4a6ed51321305",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_base_assets.zip (lpc_base_assets.zip!LPC Base Assets/sprites/people/female_walkcycle.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/lpc_base/female_spellcast.png",
+          "sha256": "7751de218673c47fc5d06dd210e2d552f3b32c689704376f1b331e11ff5e7ea5",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_base_assets.zip (lpc_base_assets.zip!LPC Base Assets/sprites/people/female_spellcast.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/lpc_base/female_hurt.png",
+          "sha256": "d3085b6864ec766a14bb5d1f649cbc84b0d53bb1cfe4e3a8306da4ff093863df",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_base_assets.zip (lpc_base_assets.zip!LPC Base Assets/sprites/people/female_hurt.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/lpc_base/CREDITS.TXT",
+          "sha256": "79431b2aadeff81d5c751fd3b208112a146160a7a0a4c711247b02be8a89139b",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_base_assets.zip (lpc_base_assets.zip!LPC Base Assets/CREDITS.TXT)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lpc-wulax",
+      "opera": "LPC Medieval fantasy character sprites (armatura a piastre, sopravveste, capelli, spadone)",
+      "autori": "Johannes Sjölund (wulax); corpo maschile di base di Stephen Challener (Redshrike)",
+      "licenza": "CC-BY-SA-3.0",
+      "fonte": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "note": "Offerti in CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0, con rinuncia dell'autore alla clausola DRM: si usa CC-BY-SA 3.0. I file BODY_* sono le basi LPC di Redshrike (README dell'archivio). Prove di licenza: docs/gate0/evidence/visivo/licenze/oga_lpc-medieval-fantasy-character-sprites.html, docs/gate0/evidence/visivo/licenze/zip_wulax_lpc_entry_README.txt.",
+      "files": [
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/walkcycle/BODY_male.png",
+          "sha256": "81f975f01d9c41c82e1e983d98be825d8b91996498d4936b270a83daec28203f",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/walkcycle/BODY_male.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/walkcycle/FEET_plate_armor_shoes.png",
+          "sha256": "d269419fdd1dd2e60247072c872fa7c7a4b912908a0d10ad81c35d318eddd88b",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/walkcycle/FEET_plate_armor_shoes.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/walkcycle/LEGS_plate_armor_pants.png",
+          "sha256": "9d5f69660409692d78ba7d3795087bc1dc027effeaecd1b43f99463954cd0af2",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/walkcycle/LEGS_plate_armor_pants.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/walkcycle/TORSO_plate_armor_torso.png",
+          "sha256": "df383c66a33b4b48b0cf62e8a714adc7e3a49efaa77205139a41393ae637b3d4",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/walkcycle/TORSO_plate_armor_torso.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/walkcycle/TORSO_plate_armor_arms_shoulders.png",
+          "sha256": "aae048fb0e850b1772cf039d9565a9501cee8ef0a6b8cbd8344807431faa53f9",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/walkcycle/TORSO_plate_armor_arms_shoulders.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/walkcycle/HANDS_plate_armor_gloves.png",
+          "sha256": "063f63e7296018c7019c8cb5894a431a11e7b1e7bf65447e99d9b7d37c62bbfb",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/walkcycle/HANDS_plate_armor_gloves.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/walkcycle/HEAD_hair_blonde.png",
+          "sha256": "88a3c45d53ec736d5d31f19a82f5c4e06662bed456ec62618ce7b4719451f418",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/walkcycle/HEAD_hair_blonde.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/walkcycle/TORSO_chain_armor_jacket_purple.png",
+          "sha256": "5badf85ca2227ea9b09268e9faebdf363450998bacb773580eef808cd1c00e00",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/walkcycle/TORSO_chain_armor_jacket_purple.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/slash/BODY_human.png",
+          "sha256": "a191beb7cf21dfb2ccaaba0865d9095196b98729cb4c07ddac2fd81f30138624",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/slash/BODY_human.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/slash/FEET_plate_armor_shoes.png",
+          "sha256": "a8b0d14314efcc2de7dddae282f16a20a123e60f650960ac1ab3153283c7ec41",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/slash/FEET_plate_armor_shoes.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/slash/LEGS_plate_armor_pants.png",
+          "sha256": "7f434d7533bdefd476682e8575a128626922cd62848d3b5f4a08cd952182d760",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/slash/LEGS_plate_armor_pants.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/slash/TORSO_plate_armor_torso.png",
+          "sha256": "c0b9bc159d3e07842bf3a229e74fd8c478ac89abecf845a7b849aa6d6ea519a7",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/slash/TORSO_plate_armor_torso.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/slash/TORSO_plate_armor_arms_shoulders.png",
+          "sha256": "001a051ea16d2f063ed216dd2a904295a1ee67017b221603bffb0d64e0d604e5",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/slash/TORSO_plate_armor_arms_shoulders.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/slash/HANDS_plate_armor_gloves.png",
+          "sha256": "3092d2cfdecc54bae3a6ffb6fd38625fa2e772d0286d1aa5e2e0d9e3e62588ef",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/slash/HANDS_plate_armor_gloves.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/slash/HEAD_hair_blonde.png",
+          "sha256": "d10cb110a4b7325831200a5996fd1cc6d53bda51878f7be949cd44eefb6f4fc5",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/slash/HEAD_hair_blonde.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/slash/TORSO_chain_armor_jacket_purple.png",
+          "sha256": "82bc5681aa6c62cbe7e50b0c2bce36b5716509e4566fbb1cf82cbd2575081787",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/slash/TORSO_chain_armor_jacket_purple.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/hurt/BODY_male.png",
+          "sha256": "e1c836c6bd2977aa0c1b46507c21aa06e14e8b4115a920f4d21df104879f15b3",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/hurt/BODY_male.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/hurt/FEET_plate_armor_shoes.png",
+          "sha256": "654eb62b85f2db74ff0bbce264fe45f492604edd4a74a9e9ad0a2062b70d1938",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/hurt/FEET_plate_armor_shoes.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/hurt/LEGS_plate_armor_pants.png",
+          "sha256": "19ff292ea3bbafcd232875fb3167e46982a0530c553df1e93265df9df0e38cbe",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/hurt/LEGS_plate_armor_pants.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/hurt/TORSO_plate_armor_torso.png",
+          "sha256": "60d43f24439f27d99ec878126864f0adec314f0759d98ee2a790a44cf172a073",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/hurt/TORSO_plate_armor_torso.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/hurt/TORSO_plate_armor_arms_shoulders.png",
+          "sha256": "cfe9865d0e054a223d69b983248325dfde987fce4d12f089fe781e93253aeb55",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/hurt/TORSO_plate_armor_arms_shoulders.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/hurt/HANDS_plate_armor_gloves.png",
+          "sha256": "65b32f5c15eda5245f0fdd3f0ca67da9e1864c2278d063895b42ce710fc990dd",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/hurt/HANDS_plate_armor_gloves.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/hurt/HEAD_hair_blonde.png",
+          "sha256": "9c3ca4602b78d8d798551bd36e6213d9f2b458029e4ff8f256ebe081c59ba3c8",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/hurt/HEAD_hair_blonde.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/hurt/TORSO_chain_armor_jacket_purple.png",
+          "sha256": "bfe1fef0197d17c0d642ee2b896b13b34ff71051cbc4cf8ab0d44995a95ad704",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/lpc_entry.zip (lpc_entry.zip!lpc_entry/png/hurt/TORSO_chain_armor_jacket_purple.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/wulax/slash192/WEAPON_longsword.png",
+          "sha256": "3f07f5b09df59fba0748dc2160fe3baa6ea91b444fad626042434da64642c79f",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/expansion_pack-0.04.zip (exp.zip!expansion_pack-0.04/png/192x192/slash/WEAPON_longsword.png)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ulpc-veste",
+      "opera": "Female mage clothing set (veste femminile), via Universal LPC Spritesheet Character Generator",
+      "autori": "Luke Mehl",
+      "licenza": "CC-BY-SA-3.0",
+      "fonte": "https://opengameart.org/content/female-mage-clothing-set",
+      "note": "Voce del concorso LPC 2012 (licenza del concorso: CC-BY-SA 3.0 e GPL 3.0, lpc_about.html); i metadati dei crediti ULPC per torso/clothes/robe riportano CC-BY-SA 3.0, GPL 3.0. Prove di licenza: docs/gate2/evidence/sprites/licenze/oga_female-mage-clothing-set.html, docs/gate0/evidence/visivo/licenze/ulpc_credits-metadata.js.txt, docs/gate0/evidence/visivo/licenze/lpc_about.html.",
+      "files": [
+        {
+          "path": "assets/sprites/lpc/sorgenti/ulpc/robe_female_walk_blue.png",
+          "sha256": "51afb1fa208d95f10335f1c5992a668aaa26f8b877193a87e563a3acd03fa439",
+          "derivato_da": [
+            "https://liberatedpixelcup.github.io/Universal-LPC-Spritesheet-Character-Generator/spritesheets/torso/clothes/robe/female/walk/blue.png (robe_female_walk_blue.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/ulpc/robe_female_spellcast_blue.png",
+          "sha256": "fb93c17c470bf46c625d5b7c4cacc71966bac2e3a233887d1e3729c52dee06f1",
+          "derivato_da": [
+            "https://liberatedpixelcup.github.io/Universal-LPC-Spritesheet-Character-Generator/spritesheets/torso/clothes/robe/female/spellcast/blue.png (torso_clothes_robe_female_spellcast_blue.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/ulpc/robe_female_hurt_blue.png",
+          "sha256": "1bb1fe0fbcf793464ae61df764e0c0ff6254d0a97a06d2d88c5e5ace5a2018d2",
+          "derivato_da": [
+            "https://liberatedpixelcup.github.io/Universal-LPC-Spritesheet-Character-Generator/spritesheets/torso/clothes/robe/female/hurt/blue.png (torso_clothes_robe_female_hurt_blue.png)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ulpc-capelli",
+      "opera": "Capelli lunghi LPC (hair/long), via Universal LPC Spritesheet Character Generator",
+      "autori": "Manuel Riecke (MrBeast), JaidynReiman",
+      "licenza": "CC-BY-SA-3.0",
+      "fonte": "https://opengameart.org/content/lpc-expanded-hair",
+      "note": "Metadati dei crediti ULPC per hair/long: CC-BY-SA 3.0, GPL 3.0 (originale di MrBeast nelle LPC Base Assets, animazioni estese di JaidynReiman). Prove di licenza: docs/gate2/evidence/sprites/licenze/oga_lpc-expanded-hair.html, docs/gate0/evidence/visivo/licenze/ulpc_credits-metadata.js.txt.",
+      "files": [
+        {
+          "path": "assets/sprites/lpc/sorgenti/ulpc/hair_long_adult_walk.png",
+          "sha256": "e5017ce13b1788fb70e0268170cebff2819f5dbf3256a108189816b3f219bbb0",
+          "derivato_da": [
+            "https://liberatedpixelcup.github.io/Universal-LPC-Spritesheet-Character-Generator/spritesheets/hair/long/adult/walk.png (hair_long_adult_walk.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/ulpc/hair_long_adult_spellcast.png",
+          "sha256": "51ebbebdf682a19a75f8e213ce827e2b3b16bef2483c856f77bf0d0bf46cead2",
+          "derivato_da": [
+            "https://liberatedpixelcup.github.io/Universal-LPC-Spritesheet-Character-Generator/spritesheets/hair/long/adult/spellcast.png (hair_long_adult_spellcast.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/ulpc/hair_long_adult_hurt.png",
+          "sha256": "f6d439c621fd93512315245f000a9a018e5870a8e77b2f0b371bcc531e20fb21",
+          "derivato_da": [
+            "https://liberatedpixelcup.github.io/Universal-LPC-Spritesheet-Character-Generator/spritesheets/hair/long/adult/hurt.png (hair_long_adult_hurt.png)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skorpio-armor2",
+      "opera": "Skorpio's SciFi Sprite Pack (Armor2), base ridipinta di NOVE",
+      "autori": "Skorpio",
+      "licenza": "CC-BY-SA-3.0",
+      "fonte": "https://opengameart.org/content/lpc-skorpios-scifi-sprite-pack",
+      "note": "Offerto in CC-BY-SA 3.0 / GPL 3: si usa CC-BY-SA 3.0. Prove di licenza: docs/gate0/evidence/visivo/licenze/oga_lpc-skorpios-scifi-sprite-pack.html, docs/gate0/evidence/visivo/licenze/zip_skorpio_License.txt.",
+      "files": [
+        {
+          "path": "assets/sprites/lpc/sorgenti/skorpio/Armor2Walk.png",
+          "sha256": "1326dbb9c32e138acabd401003c1bc459c3f651b56ded3166fa3c49142cec1eb",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/Skorpios_Sprite_Pack.zip (skorpio.zip!Skorpio's Pack/Characters/Armor2/Armor2Walk.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/skorpio/Armor2Shoot.png",
+          "sha256": "3aa6e53bf1b4500100bda6fd075fa5f705de0aca4b198078a5a3f85e2d6b15b7",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/Skorpios_Sprite_Pack.zip (skorpio.zip!Skorpio's Pack/Characters/Armor2/Armor2Shoot.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/skorpio/Armor2Hurt.png",
+          "sha256": "479a3757852eeaafe284d161eda1d394f710fd72591a1424fea6a9d863df95dd",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/Skorpios_Sprite_Pack.zip (skorpio.zip!Skorpio's Pack/Characters/Armor2/Armor2Hurt.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/sorgenti/skorpio/License.txt",
+          "sha256": "a2c313ee5ed3fa1c2b90da7ac6a6066abaa6e3e0d4c8d5d1c39943d0e732188a",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/Skorpios_Sprite_Pack.zip (skorpio.zip!Skorpio's Pack/License.txt)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lpc-golem",
+      "opera": "[LPC] Golem, base ridipinta del Campanaro Sordo",
+      "autori": "Stephen \"Redshrike\" Challener (grafica), William.Thompsonj (contributo)",
+      "licenza": "CC-BY-3.0",
+      "fonte": "https://opengameart.org/content/lpc-golem",
+      "note": "Offerto in CC-BY 4.0 / CC-BY 3.0 / GPL / OGA-BY: si usa CC-BY 3.0, attribuzione come chiesta dalla pagina (Redshrike grafico, William.Thompsonj contributore). Nessuno share-alike: il derivato resta fuori da assets/sprites/lpc/. Prove di licenza: docs/gate0/evidence/visivo/licenze/oga_lpc-golem.html.",
+      "files": [
+        {
+          "path": "assets/sprites/sorgenti/golem-walk.png",
+          "sha256": "417d2cecc79f59f68b3874162829603ccc172e3b5c4481434e9158db53a09c63",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/golem-walk.png (golem-walk.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/sorgenti/golem-atk.png",
+          "sha256": "eeceb64be7a4b70f0ced9af02a43517d9ab9360e26e07cac4420525b8db1d525",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/golem-atk.png (golem-atk.png)"
+          ]
+        },
+        {
+          "path": "assets/sprites/sorgenti/golem-die.png",
+          "sha256": "fd2885ccdbd14ad0b07e8d48bf7de1e920f2f8925d070a69b7251ad5752ddd4c",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/golem-die.png (golem-die.png)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oga-bell",
+      "opera": "Bell",
+      "autori": "SomebodyLarr",
+      "licenza": "CC0-1.0",
+      "fonte": "https://opengameart.org/content/bell",
+      "note": "CC0. L'autore gradisce un credito facoltativo, che diamo. Prove di licenza: docs/gate0/evidence/visivo/licenze/oga_bell.html.",
+      "files": [
+        {
+          "path": "assets/textures/sorgenti/bell-3.png",
+          "sha256": "d90f64912f302a3931f7ca95d0fe3ce6bb78bd6c6740a6e9377ec028816eaf34",
+          "derivato_da": [
+            "https://opengameart.org/sites/default/files/bell-3.png (bell-3.png)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lpc-licenza",
+      "opera": "Testo legale CC BY-SA 3.0 Unported (LICENSE della cartella LPC)",
+      "autori": "Creative Commons",
+      "licenza": "Testo di licenza riprodotto come richiesto dalla CC BY-SA 3.0 §4(a)",
+      "fonte": "https://creativecommons.org/licenses/by-sa/3.0/legalcode.txt",
+      "note": "Scaricato da https://creativecommons.org/licenses/by-sa/3.0/legalcode.txt (sha256 3f941b3b89cf7b8370ceb83cc76d2120d471b58735d8ca60238a751a48d7f72f); accompagna i derivati CC BY-SA di assets/sprites/lpc/ (D-13).",
+      "files": [
+        {
+          "path": "assets/sprites/lpc/LICENSE",
+          "sha256": "3f941b3b89cf7b8370ceb83cc76d2120d471b58735d8ca60238a751a48d7f72f",
+          "derivato_da": [
+            "https://creativecommons.org/licenses/by-sa/3.0/legalcode.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sprite-kaelen",
+      "opera": "Kaelen, cavaliere (sprite del gioco)",
+      "autori": "Johannes Sjölund (wulax); corpo maschile di base di Stephen Challener (Redshrike); composizione e ricolorazione: Solaris Fracta",
+      "licenza": "CC-BY-SA-3.0",
+      "fonte": "tools/assets/sprites/eroi.py",
+      "note": "Derivato LPC: strati di wulax ricolorati per materiale (acciaio D-13, cobalto, castano, pelle), spadone segmentato in lama d'acciaio ed elsa d'ottone, idle a respiro, contorni uniformati. Voci delle sorgenti: lpc-wulax, lpc-base.",
+      "files": [
+        {
+          "path": "assets/sprites/lpc/kaelen.png",
+          "sha256": "c64d2447633ac5a180d37f3dfcb0dce1652e0265914a96fb4f0e2f9905e14ec2",
+          "derivato_da": [
+            "assets/sprites/lpc/sorgenti/wulax/walkcycle/BODY_male.png",
+            "assets/sprites/lpc/sorgenti/wulax/walkcycle/FEET_plate_armor_shoes.png",
+            "assets/sprites/lpc/sorgenti/wulax/walkcycle/LEGS_plate_armor_pants.png",
+            "assets/sprites/lpc/sorgenti/wulax/walkcycle/TORSO_plate_armor_torso.png",
+            "assets/sprites/lpc/sorgenti/wulax/walkcycle/TORSO_plate_armor_arms_shoulders.png",
+            "assets/sprites/lpc/sorgenti/wulax/walkcycle/HANDS_plate_armor_gloves.png",
+            "assets/sprites/lpc/sorgenti/wulax/walkcycle/HEAD_hair_blonde.png",
+            "assets/sprites/lpc/sorgenti/wulax/walkcycle/TORSO_chain_armor_jacket_purple.png",
+            "assets/sprites/lpc/sorgenti/wulax/slash/BODY_human.png",
+            "assets/sprites/lpc/sorgenti/wulax/slash/FEET_plate_armor_shoes.png",
+            "assets/sprites/lpc/sorgenti/wulax/slash/LEGS_plate_armor_pants.png",
+            "assets/sprites/lpc/sorgenti/wulax/slash/TORSO_plate_armor_torso.png",
+            "assets/sprites/lpc/sorgenti/wulax/slash/TORSO_plate_armor_arms_shoulders.png",
+            "assets/sprites/lpc/sorgenti/wulax/slash/HANDS_plate_armor_gloves.png",
+            "assets/sprites/lpc/sorgenti/wulax/slash/HEAD_hair_blonde.png",
+            "assets/sprites/lpc/sorgenti/wulax/slash/TORSO_chain_armor_jacket_purple.png",
+            "assets/sprites/lpc/sorgenti/wulax/hurt/BODY_male.png",
+            "assets/sprites/lpc/sorgenti/wulax/hurt/FEET_plate_armor_shoes.png",
+            "assets/sprites/lpc/sorgenti/wulax/hurt/LEGS_plate_armor_pants.png",
+            "assets/sprites/lpc/sorgenti/wulax/hurt/TORSO_plate_armor_torso.png",
+            "assets/sprites/lpc/sorgenti/wulax/hurt/TORSO_plate_armor_arms_shoulders.png",
+            "assets/sprites/lpc/sorgenti/wulax/hurt/HANDS_plate_armor_gloves.png",
+            "assets/sprites/lpc/sorgenti/wulax/hurt/HEAD_hair_blonde.png",
+            "assets/sprites/lpc/sorgenti/wulax/hurt/TORSO_chain_armor_jacket_purple.png",
+            "assets/sprites/lpc/sorgenti/wulax/slash192/WEAPON_longsword.png",
+            "tools/assets/sprites/eroi.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sprite-lyra",
+      "opera": "Lyra, maga (sprite del gioco)",
+      "autori": "Stephen Challener (Redshrike); Luke Mehl; Manuel Riecke (MrBeast), JaidynReiman; composizione, ricolorazione e luce dell'incantesimo: Solaris Fracta",
+      "licenza": "CC-BY-SA-3.0",
+      "fonte": "tools/assets/sprites/eroi.py",
+      "note": "Derivato LPC: base femminile, veste ricolorata blu notte, capelli rame (mappa per rango sulla palette), piedi ridipinti a stivaletti di cuoio, luce cobalto dell'incantesimo disegnata in codice. Voci delle sorgenti: lpc-base, ulpc-veste, ulpc-capelli.",
+      "files": [
+        {
+          "path": "assets/sprites/lpc/lyra.png",
+          "sha256": "06cf2c072cbee4979c04495c825b958217ca0e2f3ec51c7b2f320ae689165fbb",
+          "derivato_da": [
+            "assets/sprites/lpc/sorgenti/lpc_base/female_walkcycle.png",
+            "assets/sprites/lpc/sorgenti/lpc_base/female_spellcast.png",
+            "assets/sprites/lpc/sorgenti/lpc_base/female_hurt.png",
+            "assets/sprites/lpc/sorgenti/ulpc/robe_female_walk_blue.png",
+            "assets/sprites/lpc/sorgenti/ulpc/robe_female_spellcast_blue.png",
+            "assets/sprites/lpc/sorgenti/ulpc/robe_female_hurt_blue.png",
+            "assets/sprites/lpc/sorgenti/ulpc/hair_long_adult_walk.png",
+            "assets/sprites/lpc/sorgenti/ulpc/hair_long_adult_spellcast.png",
+            "assets/sprites/lpc/sorgenti/ulpc/hair_long_adult_hurt.png",
+            "tools/assets/sprites/eroi.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sprite-nove",
+      "opera": "NOVE, cantomeccanico della Serie Elegy (sprite del gioco)",
+      "autori": "Skorpio; ridipintura, canne d'organo, padiglione, nucleo e vapore: Solaris Fracta",
+      "licenza": "CC-BY-SA-3.0",
+      "fonte": "tools/assets/sprites/nove.py",
+      "note": "Derivato da Armor2 di Skorpio, ridipinto in ottone; il visore diventa vetro turchese, la luce rossa diventa l'oblò del nucleo Aether che pulsa; arma sostituita da un padiglione d'ottone; canne d'organo di stagno e somiere sulla schiena; animazione «sfiato». Voce della sorgente: skorpio-armor2.",
+      "files": [
+        {
+          "path": "assets/sprites/lpc/nove.png",
+          "sha256": "19e8bc9b445f277e250398e9fa977fba585879818609b01cd545abfd834fe51b",
+          "derivato_da": [
+            "assets/sprites/lpc/sorgenti/skorpio/Armor2Walk.png",
+            "assets/sprites/lpc/sorgenti/skorpio/Armor2Shoot.png",
+            "assets/sprites/lpc/sorgenti/skorpio/Armor2Hurt.png",
+            "tools/assets/sprites/nove.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sprite-campanaro",
+      "opera": "Campanaro Sordo (sprite del gioco)",
+      "autori": "Stephen \"Redshrike\" Challener (grafica), William.Thompsonj (contributo); ridipintura in ferro e campana-elmo: Solaris Fracta",
+      "licenza": "CC-BY-3.0",
+      "fonte": "tools/assets/sprites/nemici.py",
+      "note": "Derivato dal Golem LPC: la pietra diventa ferro brunito (tabella di colori), la testa a cuspide è sostituita da una campana-elmo disegnata in codice con feritoia viola. Voce della sorgente: lpc-golem.",
+      "files": [
+        {
+          "path": "assets/sprites/campanaro.png",
+          "sha256": "ef6d1a40dce35357aa3c321ee8a93960aa0c6fac16cfa840ca3c7d2ba1dd085c",
+          "derivato_da": [
+            "assets/sprites/sorgenti/golem-walk.png",
+            "assets/sprites/sorgenti/golem-atk.png",
+            "assets/sprites/sorgenti/golem-die.png",
+            "tools/assets/sprites/nemici.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sprite-sordine",
+      "opera": "Sordine: sordina, sordina_prima, sordina_grave (sprite del gioco)",
+      "autori": "Solaris Fracta",
+      "licenza": "PROPRIO",
+      "fonte": "tools/assets/sprites/nemici.py",
+      "note": "Disegnate interamente in codice (rasterizzatore di campane e velo), senza sorgenti esterne.",
+      "files": [
+        {
+          "path": "assets/sprites/sordina.png",
+          "sha256": "e3bd1426e23edb8e8e537dbb86750a672801e180ac559eae230475540cf27f20",
+          "derivato_da": [
+            "tools/assets/sprites/nemici.py"
+          ]
+        },
+        {
+          "path": "assets/sprites/sordina_prima.png",
+          "sha256": "fb4782dfe650f5d78ab66853affe5770d4af57d390664700d69cf4e4bc68696a",
+          "derivato_da": [
+            "tools/assets/sprites/nemici.py"
+          ]
+        },
+        {
+          "path": "assets/sprites/sordina_grave.png",
+          "sha256": "d65070e233cedf0fff0bcafe6c6963dceaa45110dc3bbd8a060ef2f4e065bd92",
+          "derivato_da": [
+            "tools/assets/sprites/nemici.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "texture-ponte",
+      "opera": "Texture del Ponte dei Rintocchi (tavolato, lastricato, parapetto, lampione)",
+      "autori": "Solaris Fracta",
+      "licenza": "PROPRIO",
+      "fonte": "tools/assets/sprites/ponte.py",
+      "note": "Generate in codice con seme fisso sulle rampe della palette (32 px per metro).",
+      "files": [
+        {
+          "path": "assets/textures/ponte/assi.png",
+          "sha256": "6ff095597c1e7d8845a5946a2f217725418adfda6c125566105732e8e5c2c9a0",
+          "derivato_da": [
+            "tools/assets/sprites/ponte.py"
+          ]
+        },
+        {
+          "path": "assets/textures/ponte/pietra.png",
+          "sha256": "9f395a02ba8b0268791191cb35efd318344e44672d38bfc4246e56388e3028dc",
+          "derivato_da": [
+            "tools/assets/sprites/ponte.py"
+          ]
+        },
+        {
+          "path": "assets/textures/ponte/parapetto.png",
+          "sha256": "496d996c0fcf3cb8349cd112f6cd98955a36319d28d5bafc88fe5b15d94c1a4e",
+          "derivato_da": [
+            "tools/assets/sprites/ponte.py"
+          ]
+        },
+        {
+          "path": "assets/textures/ponte/lanterna.png",
+          "sha256": "791793408152a79c753420d35b44f3ddb568243d60f5d09bf212a5b43a614d8c",
+          "derivato_da": [
+            "tools/assets/sprites/ponte.py"
+          ]
+        },
+        {
+          "path": "assets/textures/ponte/lanterna_luce.png",
+          "sha256": "0faa5b578d381726b255c37fb40ba70a984f29368e7a82b79b10f0b4c5c9c793",
+          "derivato_da": [
+            "tools/assets/sprites/ponte.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "texture-campane",
+      "opera": "Campane del ponte (campana, campanella)",
+      "autori": "SomebodyLarr (Bell, CC0); ridipintura a rampa ottone: Solaris Fracta",
+      "licenza": "PROPRIO",
+      "fonte": "tools/assets/sprites/ponte.py",
+      "note": "Derivate dalla «Bell» di SomebodyLarr (CC0 1.0, voce oga-bell): mappa a gradiente sulla rampa ottone, collare in ferro, contorno uniforme; le due figure del file sono separate.",
+      "files": [
+        {
+          "path": "assets/textures/ponte/campana.png",
+          "sha256": "3485961ff4401bfe4bb494891257f9da1e6f77a5718d6631878a08dc01cd5b9d",
+          "derivato_da": [
+            "assets/textures/sorgenti/bell-3.png",
+            "tools/assets/sprites/ponte.py"
+          ]
+        },
+        {
+          "path": "assets/textures/ponte/campanella.png",
+          "sha256": "a48b93e506225a29c13619c3b875622e7dd919e86f8236766e5ab0b327594810",
+          "derivato_da": [
+            "assets/textures/sorgenti/bell-3.png",
+            "tools/assets/sprites/ponte.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atlanti-sprite",
+      "opera": "Atlanti degli sprite, metadati delle texture e crediti LPC",
+      "autori": "Solaris Fracta",
+      "licenza": "PROPRIO",
+      "fonte": "tools/assets/sprites/build.py",
+      "note": "File di dati generati: griglia, ancora, animazioni (riga, fotogrammi, fps, ciclo), scala.",
+      "files": [
+        {
+          "path": "assets/sprites/kaelen.json",
+          "sha256": "0b0454f4d3bc428c2030fd64f8897e24bc67e3887755bcbfd138de3174a352a8",
+          "derivato_da": [
+            "tools/assets/sprites/build.py"
+          ]
+        },
+        {
+          "path": "assets/sprites/lyra.json",
+          "sha256": "a9ff8ff51fe4cf0a2e78ff956db938df85f0949c7f0b1c51ed75d2f8fedfe89c",
+          "derivato_da": [
+            "tools/assets/sprites/build.py"
+          ]
+        },
+        {
+          "path": "assets/sprites/nove.json",
+          "sha256": "6d40a9793b91cf7b226402b6ba69de326607d8527de3aeabea4ac2681bafc592",
+          "derivato_da": [
+            "tools/assets/sprites/build.py"
+          ]
+        },
+        {
+          "path": "assets/sprites/campanaro.json",
+          "sha256": "7e0865f647bea3779f0fc726117c06b1b1139c8c8f6d99a91ef57701805813a8",
+          "derivato_da": [
+            "tools/assets/sprites/build.py"
+          ]
+        },
+        {
+          "path": "assets/sprites/sordina.json",
+          "sha256": "abbc82414c0b2c9edb45453b1437ff1e054cc8b9a9f98ea4d2a7dc1d14709dea",
+          "derivato_da": [
+            "tools/assets/sprites/build.py"
+          ]
+        },
+        {
+          "path": "assets/sprites/sordina_prima.json",
+          "sha256": "048f67969d04c56bc329427b68d6102f7056663ab9c9338176a76820dbbf525d",
+          "derivato_da": [
+            "tools/assets/sprites/build.py"
+          ]
+        },
+        {
+          "path": "assets/sprites/sordina_grave.json",
+          "sha256": "326b26ff3466e3b70e189cc7237cc7c39d5ed18687352f28fdb29b5f330a52c2",
+          "derivato_da": [
+            "tools/assets/sprites/build.py"
+          ]
+        },
+        {
+          "path": "assets/textures/ponte.json",
+          "sha256": "4bc916f0c475f8c90e6d3c538b311b00cb21fbf2e2edf79ac2cfec67ff0d8833",
+          "derivato_da": [
+            "tools/assets/sprites/build.py"
+          ]
+        },
+        {
+          "path": "assets/sprites/lpc/CREDITS.txt",
+          "sha256": "0b0101b13a7c46e2de58bec79227547fa9b732396392429280c41655f1afd988",
+          "derivato_da": [
+            "tools/assets/sprites/build.py",
+            "tools/assets/sprites/fonti.py"
+          ]
+        }
+      ]
+    },
+    {
       "opera": "Epigrafe del titolo: Purgatorio XXVIII, 127–129",
       "autori": "Dante Alighieri",
       "licenza": "Pubblico dominio",

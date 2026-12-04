@@ -1,0 +1,116 @@
+{
+ "pxPerMetro": 32,
+ "filtro": "nearest",
+ "nota": "Scala comune a sprite e texture: 32 px = 1 m. Niente cielo né mare: li disegna il renderer.",
+ "texture": {
+  "assi": {
+   "wrap": "repeat",
+   "metri": [
+    4,
+    4
+   ],
+   "uso": "tavolato del ponte",
+   "image": "tex-ponte-assi",
+   "px": [
+    128,
+    128
+   ]
+  },
+  "pietra": {
+   "wrap": "repeat",
+   "metri": [
+    4,
+    4
+   ],
+   "uso": "lastricato delle rampe e delle teste del ponte",
+   "image": "tex-ponte-pietra",
+   "px": [
+    128,
+    128
+   ]
+  },
+  "parapetto": {
+   "wrap": "repeat-x",
+   "metri": [
+    4,
+    1.25
+   ],
+   "alfa": true,
+   "uso": "parapetto: piano verticale ai bordi del tavolato, piede a y = 40",
+   "image": "tex-ponte-parapetto",
+   "px": [
+    128,
+    40
+   ]
+  },
+  "campana": {
+   "wrap": "clamp",
+   "alfa": true,
+   "uso": "campana appesa agli archi (billboard), ancora all'anello",
+   "image": "tex-ponte-campana",
+   "px": [
+    49,
+    59
+   ],
+   "metri": [
+    1.531,
+    1.844
+   ],
+   "ancora": [
+    24,
+    0
+   ]
+  },
+  "campanella": {
+   "wrap": "clamp",
+   "alfa": true,
+   "uso": "campanella inclinata (billboard), ancora all'anello",
+   "image": "tex-ponte-campanella",
+   "px": [
+    21,
+    21
+   ],
+   "metri": [
+    0.656,
+    0.656
+   ],
+   "ancora": [
+    10,
+    0
+   ]
+  },
+  "lanterna": {
+   "wrap": "clamp",
+   "alfa": true,
+   "uso": "lampione (billboard), ancora al piede",
+   "emissiva": "tex-ponte-lanterna-luce",
+   "image": "tex-ponte-lanterna",
+   "px": [
+    20,
+    96
+   ],
+   "metri": [
+    0.625,
+    3.0
+   ],
+   "ancora": [
+    9,
+    95
+   ]
+  },
+  "lanterna_luce": {
+   "wrap": "clamp",
+   "alfa": true,
+   "uso": "maschera emissiva del lampione: vetri accesi, il resto trasparente (= nero)",
+   "image": "tex-ponte-lanterna-luce",
+   "px": [
+    20,
+    96
+   ],
+   "metri": [
+    0.625,
+    3.0
+   ]
+  }
+ }
+}

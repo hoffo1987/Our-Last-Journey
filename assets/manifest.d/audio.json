@@ -1,0 +1,188 @@
+{
+  "assets": [
+    {
+      "id": "musica-titolo",
+      "type": "audio",
+      "url": "assets/audio/musica/titolo.ogg",
+      "group": "avvio",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#leitmotiv-titolo"
+    },
+    {
+      "id": "musica-ponte",
+      "type": "audio",
+      "url": "assets/audio/musica/ponte.ogg",
+      "group": "atto1",
+      "license": "CC0-1.0",
+      "provenance": "assets/provenance/audio.json#junkala-ponte"
+    },
+    {
+      "id": "musica-battaglia",
+      "type": "audio",
+      "url": "assets/audio/musica/battaglia.ogg",
+      "group": "atto1",
+      "license": "CC0-1.0",
+      "provenance": "assets/provenance/audio.json#junkala-battaglia"
+    },
+    {
+      "id": "sfx-colpo",
+      "type": "audio",
+      "url": "assets/audio/sfx/colpo.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-colpo-critico",
+      "type": "audio",
+      "url": "assets/audio/sfx/colpo-critico.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-risonanza-incrinata",
+      "type": "audio",
+      "url": "assets/audio/sfx/risonanza-incrinata.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-infranto",
+      "type": "audio",
+      "url": "assets/audio/sfx/infranto.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-barriera",
+      "type": "audio",
+      "url": "assets/audio/sfx/barriera.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-contrattacco",
+      "type": "audio",
+      "url": "assets/audio/sfx/contrattacco.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-campana-ponte",
+      "type": "audio",
+      "url": "assets/audio/sfx/campana-ponte.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-cadenza",
+      "type": "audio",
+      "url": "assets/audio/sfx/cadenza.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-ko",
+      "type": "audio",
+      "url": "assets/audio/sfx/ko.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-ritardo",
+      "type": "audio",
+      "url": "assets/audio/sfx/ritardo.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-anticipo",
+      "type": "audio",
+      "url": "assets/audio/sfx/anticipo.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-ui-sposta",
+      "type": "audio",
+      "url": "assets/audio/sfx/ui-sposta.ogg",
+      "group": "avvio",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-ui-conferma",
+      "type": "audio",
+      "url": "assets/audio/sfx/ui-conferma.ogg",
+      "group": "avvio",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-ui-annulla",
+      "type": "audio",
+      "url": "assets/audio/sfx/ui-annulla.ogg",
+      "group": "avvio",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-sfiato",
+      "type": "audio",
+      "url": "assets/audio/sfx/sfiato.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-servo",
+      "type": "audio",
+      "url": "assets/audio/sfx/servo.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi"
+    },
+    {
+      "id": "sfx-passi-pietra-1",
+      "type": "audio",
+      "url": "assets/audio/sfx/passi-pietra-1.ogg",
+      "group": "atto1",
+      "license": "CC0-1.0",
+      "provenance": "assets/provenance/audio.json#sfx-passi-pietra"
+    },
+    {
+      "id": "sfx-passi-pietra-2",
+      "type": "audio",
+      "url": "assets/audio/sfx/passi-pietra-2.ogg",
+      "group": "atto1",
+      "license": "CC0-1.0",
+      "provenance": "assets/provenance/audio.json#sfx-passi-pietra"
+    },
+    {
+      "id": "sfx-passi-pietra-3",
+      "type": "audio",
+      "url": "assets/audio/sfx/passi-pietra-3.ogg",
+      "group": "atto1",
+      "license": "CC0-1.0",
+      "provenance": "assets/provenance/audio.json#sfx-passi-pietra"
+    },
+    {
+      "id": "sfx-passi-pietra-4",
+      "type": "audio",
+      "url": "assets/audio/sfx/passi-pietra-4.ogg",
+      "group": "atto1",
+      "license": "CC0-1.0",
+      "provenance": "assets/provenance/audio.json#sfx-passi-pietra"
+    }
+  ]
+}

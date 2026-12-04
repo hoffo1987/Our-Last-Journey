@@ -1,0 +1,279 @@
+{
+  "comando": "node e2e/audio.mjs",
+  "browser": "Chromium headless (Playwright)",
+  "controlli": [
+    {
+      "name": "prima del primo input l'audio è bloccato e nessun AudioContext esiste",
+      "ok": true,
+      "detail": "{\"status\":\"bloccato\",\"context\":null}"
+    },
+    {
+      "name": "il titolo ha già chiesto il suo cue, che aspetta lo sblocco",
+      "ok": true,
+      "detail": "titolo / null"
+    },
+    {
+      "name": "al primo input l'audio si sblocca e parte il cue «titolo» (P7)",
+      "ok": true,
+      "detail": "{\"status\":\"attivo\",\"context\":\"running\"}"
+    },
+    {
+      "name": "il contesto lavora a 44.100 Hz, la frequenza dei file",
+      "ok": true,
+      "detail": "44100"
+    },
+    {
+      "name": "titolo: loop sul file intero, 3.528.000 campioni = 80 s",
+      "ok": true,
+      "detail": "{\"layer\":null,\"gain\":1,\"loopStart\":0,\"loopEnd\":80,\"samples\":3528000}"
+    },
+    {
+      "name": "tutti i 20 file degli effetti sono decodificati",
+      "ok": true,
+      "detail": "20"
+    },
+    {
+      "name": "l'orologio audio avanza (contesto in esecuzione)",
+      "ok": true,
+      "detail": "running: 0.372 → 0.871"
+    },
+    {
+      "name": "il motore non ha registrato problemi",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "il volume della musica segue le impostazioni (settings:changed)",
+      "ok": true,
+      "detail": "{\"music\":0,\"sfx\":0.9}"
+    },
+    {
+      "name": "nel gioco: nessun errore in console né richiesta fallita (P1)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "titolo: il browser decodifica esattamente i campioni attesi (3528000)",
+      "ok": true,
+      "detail": "3528000"
+    },
+    {
+      "name": "titolo: l'uscita attraverso la giunzione è il file, campione per campione (A3)",
+      "ok": true,
+      "detail": "errore massimo 0.00e+0"
+    },
+    {
+      "name": "ponte: il browser decodifica esattamente i campioni attesi (3152681)",
+      "ok": true,
+      "detail": "3152681"
+    },
+    {
+      "name": "ponte: l'uscita attraverso la giunzione è il file, campione per campione (A3)",
+      "ok": true,
+      "detail": "errore massimo 0.00e+0"
+    },
+    {
+      "name": "battaglia: il browser decodifica esattamente i campioni attesi (5007484)",
+      "ok": true,
+      "detail": "5007484"
+    },
+    {
+      "name": "battaglia: l'uscita attraverso la giunzione è il file, campione per campione (A3)",
+      "ok": true,
+      "detail": "errore massimo 0.00e+0"
+    },
+    {
+      "name": "stem: i due layer cadono sullo stesso campione, scarto ≤ 10 ms (A4)",
+      "ok": true,
+      "detail": "0 campioni, 6 clic"
+    },
+    {
+      "name": "stem: nel passaggio il livello non scende mai sotto quello della base (nessun silenzio, A4)",
+      "ok": true,
+      "detail": "min -0.00 dB, finale 3.01 dB"
+    },
+    {
+      "name": "ducking della Cadenza: −6 dB ±1 per tutta la mossa (A5)",
+      "ok": true,
+      "detail": "medio -6.00 dB, finestre -6.01…-5.99"
+    },
+    {
+      "name": "ducking: finita la mossa la musica torna al suo livello",
+      "ok": true,
+      "detail": "-0.002 dB"
+    },
+    {
+      "name": "ducking sul brano «battaglia»: −6 dB ±1, poi 0",
+      "ok": true,
+      "detail": "-6.00 dB / 0.000 dB"
+    },
+    {
+      "name": "volume musica: 1 = livello del file, 0,5 = −12 dB, 0 = silenzio",
+      "ok": true,
+      "detail": "{\"musica_a_1_dB\":-0.0001238818986461882,\"musica_a_meta_dB\":-12.041199826559248,\"musica_a_zero\":0}"
+    },
+    {
+      "name": "limitatore: attivo, e sotto la soglia non cambia il livello (±0,1 dB)",
+      "ok": true,
+      "detail": "-0.000 dB"
+    },
+    {
+      "name": "limitatore: due toni che sommati arrivano a +5 dBFS escono sotto 0 dBFS",
+      "ok": true,
+      "detail": "senza 5.07 dBFS, con -1.84 dBFS (attacco compreso -1.84)"
+    },
+    {
+      "name": "limitatore: «battaglia» più tre effetti a +6 dB, volumi al massimo, non supera 0 dBFS",
+      "ok": true,
+      "detail": "senza 8.61 dBFS, con -1.07 dBFS"
+    },
+    {
+      "name": "dopo un finale: «titolo-A» non esiste ancora e suona «titolo», non il silenzio",
+      "ok": true,
+      "detail": "titolo, -26.7 dB; cue: titolo-A non esiste: suona «titolo»"
+    },
+    {
+      "name": "effetti: tutti decodificati, nessun problema tranne l'id sconosciuto",
+      "ok": true,
+      "detail": "20/20; sfx:sconosciuto: non-esiste"
+    },
+    {
+      "name": "effetti: panorama (colpo a sinistra, sfiato a destra) e livello del file rispettati",
+      "ok": true,
+      "detail": "{\"L\":0.5216024518013,\"file\":0.5216024518013}"
+    },
+    {
+      "name": "la durata del ducking coincide con il suono «cadenza» (±150 ms)",
+      "ok": true,
+      "detail": "2729 ms / 2800 ms"
+    },
+    {
+      "name": "file mancante e id sconosciuti: nessuna eccezione, uscita muta, problemi registrati",
+      "ok": true,
+      "detail": "cue,manifesto,file,file"
+    },
+    {
+      "name": "sul banco: nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "misure": {
+    "loop": {
+      "titolo": {
+        "campioni_decodificati": 3528000,
+        "campioni_attesi": 3528000,
+        "sample_rate": 44100,
+        "loopStart": 0,
+        "loopEnd": 80,
+        "errore_massimo_vs_file": 0,
+        "picco_intorno_alla_giunzione": 0.33584311604499817,
+        "rms_minimo_10ms_alla_giunzione_dB": -30.74614992281655
+      },
+      "ponte": {
+        "campioni_decodificati": 3152681,
+        "campioni_attesi": 3152681,
+        "sample_rate": 44100,
+        "loopStart": 0,
+        "loopEnd": 71.48936507936509,
+        "errore_massimo_vs_file": 0,
+        "picco_intorno_alla_giunzione": 0.6853625178337097,
+        "rms_minimo_10ms_alla_giunzione_dB": -21.53903454312081
+      },
+      "battaglia": {
+        "campioni_decodificati": 5007484,
+        "campioni_attesi": 5007484,
+        "sample_rate": 44100,
+        "loopStart": 0,
+        "loopEnd": 113.54839002267573,
+        "errore_massimo_vs_file": 0,
+        "picco_intorno_alla_giunzione": 0.7100752592086792,
+        "rms_minimo_10ms_alla_giunzione_dB": -17.953338580792156
+      }
+    },
+    "stem": {
+      "clic_misurati": 6,
+      "scarto_massimo_campioni": 0,
+      "scarto_massimo_ms": 0,
+      "errore_ampiezza_somma": 0,
+      "primo_clic_solo_base": 0.5,
+      "livello_minimo_nel_passaggio_dB": -1.5814970451474054e-13,
+      "livello_finale_dB": 3.010299959008229
+    },
+    "duck": {
+      "durata_mossa_ms": 2800,
+      "durante_medio_dB": -6.001845415430135,
+      "durante_min_dB": -6.009432640708442,
+      "durante_max_dB": -5.9924512483363035,
+      "dopo_dB": -0.0016415644992772243,
+      "prima_dB": 0,
+      "brano_vero_durante_dB": -6.000000496702029,
+      "brano_vero_dopo_dB": 0
+    },
+    "volumi": {
+      "musica_a_1_dB": -0.0001238818986461882,
+      "musica_a_meta_dB": -12.041199826559248,
+      "musica_a_zero": 0
+    },
+    "sfx": {
+      "decodificati": 20,
+      "attesi": 20,
+      "colpo_sinistra_picco": 0.5216024518013,
+      "colpo_destra_picco": 0,
+      "colpo_file_picco": 0.5216024518013,
+      "sfiato_destra_picco": 0.5131980180740356,
+      "sfiato_sinistra_picco": 3.1424316846926154e-17,
+      "cadenza_durata_ms": 2728.8662131519272,
+      "cadenza_ms_tabella": 2800,
+      "durate_s": {
+        "ui-sposta": 0.07024943310657597,
+        "ui-conferma": 0.3506575963718821,
+        "ui-annulla": 0.20476190476190476,
+        "colpo": 0.48115646258503403,
+        "colpo-critico": 0.7870068027210885,
+        "risonanza-incrinata": 0.8904988662131519,
+        "infranto": 1.3181859410430838,
+        "contrattacco": 0.4932199546485261,
+        "barriera": 1.4370521541950114,
+        "ritardo": 0.6834240362811791,
+        "anticipo": 0.6115646258503401,
+        "sfiato": 1.900249433106576,
+        "servo": 0.5835374149659864,
+        "cadenza": 2.7288662131519272,
+        "ko": 0.7724489795918368,
+        "campana-ponte": 5.602358276643991,
+        "passi-pietra": 0.37
+      },
+      "problemi": [
+        "sfx:sconosciuto: non-esiste"
+      ]
+    },
+    "limitatore": {
+      "attivo": true,
+      "sotto_soglia_differenza_dB": -0.00012390901539288652,
+      "sovraccarico_picco_senza_dBFS": 5.066745351507652,
+      "sovraccarico_picco_con_dBFS": -1.8404086748396622,
+      "sovraccarico_picco_con_attacco_compreso_dBFS": -1.8404054753201051,
+      "brano_piu_effetti_picco_senza_dBFS": 8.614832827278278,
+      "brano_piu_effetti_picco_con_dBFS": -1.06934367837062
+    },
+    "variante": {
+      "chiesto": "titolo-A",
+      "suona": "titolo",
+      "rms_dB": -26.656347019263883,
+      "problemi": [
+        "cue: titolo-A non esiste: suona «titolo»"
+      ]
+    },
+    "mancante": {
+      "eccezione": false,
+      "picco_uscita": 0,
+      "problemi": [
+        "cue",
+        "manifesto",
+        "file",
+        "file"
+      ]
+    }
+  }
+}

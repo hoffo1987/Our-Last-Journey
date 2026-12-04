@@ -2,6 +2,13 @@
   "seed": 20261204,
   "battles": 2000,
   "chains": 1000,
+  "replicas": 4,
+  "replicaSeeds": [
+    21261207,
+    22261210,
+    23261213,
+    24261216
+  ],
   "targets": [
     {
       "id": "C1",
@@ -10,7 +17,11 @@
       "measured": "verificato da `npm test` (test/timeline.c1.test.js)",
       "interval": "—",
       "pass": null,
-      "note": "INV: non è una misura del simulatore"
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "INV: non è una misura del simulatore",
+      "key": null
     },
     {
       "id": "C2",
@@ -19,52 +30,115 @@
       "measured": "verificato da `npm test` (test/determinism.c2.test.js)",
       "interval": "—",
       "pass": null,
-      "note": "INV: non è una misura del simulatore"
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "INV: non è una misura del simulatore",
+      "key": null
     },
     {
       "id": "C3",
       "metric": "Boss, esperta: vittorie (tipico, Controcanto, senza Vampata)",
       "target": "85–95 %",
-      "measured": "94.6 %",
-      "interval": "[93.5; 95.5]",
+      "measured": "91.3 %",
+      "interval": "[90.0; 92.5]",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "",
+      "key": "c3_win"
     },
     {
       "id": "C3",
       "metric": "Boss, esperta: margine HP mediano nelle vittorie (stesso scenario)",
       "target": "20–40 %",
-      "measured": "37.1 %",
-      "interval": "[36.4; 37.7]",
+      "measured": "35.7 %",
+      "interval": "[35.0; 36.3]",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "",
+      "key": "c3_margin"
     },
     {
       "id": "C3+V",
       "metric": "Boss, esperta con Vampata d'emergenza: vittorie (D-08)",
       "target": "85–95 %",
-      "measured": "94.5 %",
-      "interval": "[93.4; 95.4]",
+      "measured": "90.0 %",
+      "interval": "[88.6; 91.2]",
       "pass": true,
-      "note": "1.10 Vampate per vittoria"
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "1.23 Vampate per vittoria",
+      "key": "c3v_win"
     },
     {
       "id": "C3+V",
       "metric": "Boss, esperta con Vampata: margine HP mediano",
       "target": "20–40 %",
-      "measured": "59.5 %",
-      "interval": "[58.1; 60.7]",
+      "measured": "59.0 %",
+      "interval": "[57.6; 60.3]",
       "pass": false,
-      "note": "la Vampata è un ripristino completo: gonfia il margine per costruzione"
+      "solid": true,
+      "verdict": "FAIL",
+      "seeds": "0/5",
+      "note": "la Vampata è un ripristino completo: gonfia il margine per costruzione",
+      "key": "c3v_margin"
     },
     {
       "id": "C4",
-      "metric": "Boss, ignora Timeline e Break: sconfitte",
+      "metric": "Boss, ignora Timeline e Break: sconfitte (tipico, Controcanto, senza Vampata)",
       "target": "≥ 70 %",
+      "measured": "87.6 %",
+      "interval": "[86.1; 89.0]",
+      "pass": true,
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "scenario primario; la politica usa Controcanto, debolezze note e Registro (§1.2)",
+      "key": "c4"
+    },
+    {
+      "id": "C4+V",
+      "metric": "Boss, ignora Timeline e Break con Vampata d'emergenza: sconfitte",
+      "target": "≥ 70 %",
+      "measured": "75.9 %",
+      "interval": "[74.0; 77.7]",
+      "pass": true,
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "robustezza: TARGET.md non dice se la Vampata è esclusa",
+      "key": "c4_v"
+    },
+    {
+      "id": "C4/7",
+      "metric": "Boss, ignora Timeline e Break con 7 incastonati dal menu: sconfitte",
+      "target": "≥ 70 %",
+      "measured": "86.2 %",
+      "interval": "[84.6; 87.6]",
+      "pass": true,
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "robustezza: TARGET.md non fissa l'insieme di Frammenti",
+      "key": "c4_seven"
+    },
+    {
+      "id": "C4*",
+      "metric": "  senza Controcanto (falò saltato)",
+      "target": "(informativo)",
       "measured": "100.0 %",
       "interval": "[99.8; 100.0]",
-      "pass": true,
-      "note": ""
+      "pass": null,
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C5",
@@ -73,7 +147,11 @@
       "measured": "0.0 %",
       "interval": "[0.0; 0.2]",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "",
+      "key": "c5"
     },
     {
       "id": "C5",
@@ -82,7 +160,11 @@
       "measured": "0.0 %",
       "interval": "[0.0; 0.2]",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "",
+      "key": "c5_zero"
     },
     {
       "id": "C6",
@@ -91,7 +173,11 @@
       "measured": "100.0 %",
       "interval": "[99.6; 100.0]",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C6",
@@ -100,7 +186,11 @@
       "measured": "100.0 %",
       "interval": "[99.6; 100.0]",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C6",
@@ -109,16 +199,24 @@
       "measured": "100.0 %",
       "interval": "[99.6; 100.0]",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C6*",
       "metric": "Guardiano opzionale E4, greedy: vittorie (fuori target: non è uno scontro normale)",
       "target": "(informativo)",
-      "measured": "70.5 %",
-      "interval": "[67.6; 73.2]",
+      "measured": "68.0 %",
+      "interval": "[65.0; 70.8]",
       "pass": null,
-      "note": ""
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C7",
@@ -127,7 +225,11 @@
       "measured": "-23.3 %",
       "interval": "[-24.1; -22.6]",
       "pass": false,
-      "note": "Infranti per scontro: 3.4 (esperta) contro 2.8 (chi non lo cerca li ottiene comunque colpendo)"
+      "solid": true,
+      "verdict": "FAIL",
+      "seeds": "—",
+      "note": "Infranti per scontro: 3.4 (esperta) contro 2.8 (chi non lo cerca li ottiene comunque colpendo)",
+      "key": null
     },
     {
       "id": "C7*",
@@ -136,7 +238,11 @@
       "measured": "-13.9 %",
       "interval": "[-14.4; -13.4]",
       "pass": null,
-      "note": ""
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C7*",
@@ -145,34 +251,50 @@
       "measured": "-19.0 %",
       "interval": "[-20.0; -18.1]",
       "pass": null,
-      "note": ""
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C7*",
       "metric": "  dettaglio E3",
       "target": "(informativo)",
       "measured": "-27.4 %",
-      "interval": "[-28.4; -26.2]",
+      "interval": "[-28.5; -26.3]",
       "pass": null,
-      "note": ""
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C7*",
       "metric": "  dettaglio E4",
       "target": "(informativo)",
       "measured": "-10.0 %",
-      "interval": "[-10.9; -9.3]",
+      "interval": "[-10.9; -9.2]",
       "pass": null,
-      "note": ""
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C7*",
       "metric": "  esperta vs greedy (E2+E3)",
       "target": "(informativo)",
-      "measured": "-19.7 %",
-      "interval": "[-20.5; -18.9]",
+      "measured": "-13.4 %",
+      "interval": "[-14.5; -12.4]",
       "pass": null,
-      "note": ""
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C8",
@@ -181,34 +303,50 @@
       "measured": "mediana turni esperta: E2 27, E3 25",
       "interval": "—",
       "pass": null,
-      "note": "TEL al Gate 5; qui solo i turni"
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "TEL al Gate 5; qui solo i turni",
+      "key": null
     },
     {
       "id": "C9",
       "metric": "Durata boss (umano)",
       "target": "4–7 min",
-      "measured": "mediana turni esperta: 70 (di cui eroi 57)",
+      "measured": "mediana turni esperta: 73 (di cui eroi 60)",
       "interval": "—",
       "pass": null,
-      "note": "TEL al Gate 5; qui solo i turni"
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "TEL al Gate 5; qui solo i turni",
+      "key": null
     },
     {
       "id": "C12",
       "metric": "Boss, esperta imperfetta ε=0,2 (tipico, Controcanto, Vampata d'emergenza)",
       "target": "45–70 %",
-      "measured": "64.1 %",
-      "interval": "[62.0; 66.2]",
+      "measured": "57.6 %",
+      "interval": "[55.4; 59.7]",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "",
+      "key": "c12"
     },
     {
       "id": "C12*",
       "metric": "  senza Vampata",
       "target": "(informativo)",
-      "measured": "40.6 %",
-      "interval": "[38.4; 42.7]",
+      "measured": "36.4 %",
+      "interval": "[34.3; 38.5]",
       "pass": null,
-      "note": ""
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C12*",
@@ -217,7 +355,11 @@
       "measured": "52.0 %",
       "interval": "[49.8; 54.2]",
       "pass": null,
-      "note": ""
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C11",
@@ -226,7 +368,11 @@
       "measured": "100.0 %",
       "interval": "[99.8; 100.0]",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C11",
@@ -235,7 +381,11 @@
       "measured": "100.0 %",
       "interval": "[99.8; 100.0]",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C11",
@@ -244,52 +394,76 @@
       "measured": "100.0 %",
       "interval": "[99.8; 100.0]",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C11*",
-      "metric": "  necessità (ablazione senza postura): vittorie 76.3 %",
+      "metric": "  necessità (ablazione senza postura): vittorie 72.5 %",
       "target": "(informativo)",
-      "measured": "-18.3 punti",
-      "interval": "[-20.4; -16.2]",
+      "measured": "-18.9 punti",
+      "interval": "[-21.2; -16.6]",
       "pass": null,
-      "note": ""
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C11*",
-      "metric": "  necessità (ablazione senza Timeline): vittorie 72.8 %",
+      "metric": "  necessità (ablazione senza Timeline): vittorie 68.5 %",
       "target": "(informativo)",
-      "measured": "-21.8 punti",
-      "interval": "[-24.0; -19.6]",
+      "measured": "-22.8 punti",
+      "interval": "[-25.2; -20.4]",
       "pass": null,
-      "note": ""
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C11*",
-      "metric": "  necessità (ablazione senza Overclock): vittorie 89.3 %",
+      "metric": "  necessità (ablazione senza Overclock): vittorie 87.3 %",
       "target": "(informativo)",
-      "measured": "-5.3 punti",
-      "interval": "[-7.0; -3.6]",
+      "measured": "-4.0 punti",
+      "interval": "[-6.0; -2.1]",
       "pass": null,
-      "note": ""
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "C11*",
-      "metric": "  necessità (ablazione senza cercare Infranto): vittorie 35.4 %",
+      "metric": "  necessità (ablazione senza cercare Infranto): vittorie 26.4 %",
       "target": "(informativo)",
-      "measured": "-59.1 punti",
-      "interval": "[-61.4; -56.8]",
+      "measured": "-65.0 punti",
+      "interval": "[-67.2; -62.6]",
       "pass": null,
-      "note": ""
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "M1",
       "metric": "Custodire è sostenibile: esperta, 0 incastonati, Controcanto",
       "target": "≥ 75 %",
-      "measured": "81.2 %",
-      "interval": "[79.4; 82.9]",
+      "measured": "78.9 %",
+      "interval": "[77.1; 80.6]",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "",
+      "key": "m1"
     },
     {
       "id": "M1*",
@@ -298,25 +472,37 @@
       "measured": "74.2 %",
       "interval": "[72.2; 76.0]",
       "pass": null,
-      "note": ""
+      "solid": null,
+      "verdict": "—",
+      "seeds": "—",
+      "note": "",
+      "key": null
     },
     {
       "id": "M2",
       "metric": "Incastonare tenta (7 incastonati dal menu): vittorie vs M1",
       "target": "+10 … +15 punti",
-      "measured": "8.7 punti (89.9 %)",
-      "interval": "[6.5; 10.9]",
+      "measured": "4.2 punti (83.1 %)",
+      "interval": "[1.8; 6.6]",
       "pass": false,
-      "note": "basta una delle due condizioni"
+      "solid": true,
+      "verdict": "FAIL",
+      "seeds": "0/5",
+      "note": "basta una delle due condizioni",
+      "key": "m2_win"
     },
     {
       "id": "M2",
       "metric": "Incastonare tenta (7 incastonati dal menu): durata del boss vs M1",
       "target": "−15 % … −25 %",
-      "measured": "-16.9 %",
-      "interval": "[-19.0; -16.9]",
+      "measured": "-17.2 %",
+      "interval": "[-17.2; -17.2]",
       "pass": true,
-      "note": "basta una delle due condizioni"
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "basta una delle due condizioni",
+      "key": "m2_dur"
     },
     {
       "id": "M2",
@@ -325,25 +511,37 @@
       "measured": "durata",
       "interval": "—",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "",
+      "key": "m2"
     },
     {
       "id": "M2+V",
       "metric": "Incastonare tenta (7 incastonati in battaglia (Vampate)): vittorie vs M1",
       "target": "+10 … +15 punti",
-      "measured": "-1.6 punti (79.7 %)",
-      "interval": "[-4.0; 0.9]",
+      "measured": "-9.0 punti (69.9 %)",
+      "interval": "[-11.7; -6.3]",
       "pass": false,
-      "note": "basta una delle due condizioni"
+      "solid": true,
+      "verdict": "FAIL",
+      "seeds": "0/5",
+      "note": "basta una delle due condizioni",
+      "key": "m2v_win"
     },
     {
       "id": "M2+V",
       "metric": "Incastonare tenta (7 incastonati in battaglia (Vampate)): durata del boss vs M1",
       "target": "−15 % … −25 %",
-      "measured": "-19.3 %",
-      "interval": "[-20.2; -19.3]",
+      "measured": "-19.5 %",
+      "interval": "[-19.5; -18.4]",
       "pass": true,
-      "note": "basta una delle due condizioni"
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "basta una delle due condizioni",
+      "key": "m2v_dur"
     },
     {
       "id": "M2+V",
@@ -352,9 +550,426 @@
       "measured": "durata",
       "interval": "—",
       "pass": true,
-      "note": ""
+      "solid": true,
+      "verdict": "PASS",
+      "seeds": "5/5",
+      "note": "",
+      "key": "m2v"
     }
   ],
+  "stability": {
+    "c3_win": {
+      "key": "c3_win",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        0.9135,
+        0.9295,
+        0.9235,
+        0.926,
+        0.93
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": {
+        "p": 0.9245,
+        "lo": 0.9191572666268494,
+        "hi": 0.9295167187513051,
+        "k": 9245,
+        "n": 10000
+      }
+    },
+    "c3_margin": {
+      "key": "c3_margin",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        0.3565804274465692,
+        0.3532058492688414,
+        0.3543307086614173,
+        0.3532058492688414,
+        0.3577052868391451
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": null
+    },
+    "c3v_win": {
+      "key": "c3v_win",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        0.9,
+        0.911,
+        0.9125,
+        0.911,
+        0.918
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": {
+        "p": 0.9105,
+        "lo": 0.9047462289828148,
+        "hi": 0.9159385083498882,
+        "k": 9105,
+        "n": 10000
+      }
+    },
+    "c3v_margin": {
+      "key": "c3v_margin",
+      "passes": 0,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        0.5901845351690294,
+        0.6089144187986653,
+        0.6004464285714286,
+        0.5982142857142857,
+        0.6040154931119606
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": null
+    },
+    "c4": {
+      "key": "c4",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        0.876,
+        0.8745,
+        0.877,
+        0.8865,
+        0.875
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": {
+        "p": 0.8778,
+        "lo": 0.8712353100079383,
+        "hi": 0.8840745408186029,
+        "k": 8778,
+        "n": 10000
+      }
+    },
+    "c4_v": {
+      "key": "c4_v",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        0.759,
+        0.742,
+        0.7495,
+        0.7595000000000001,
+        0.731
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": {
+        "p": 0.7482,
+        "lo": 0.7395986270773844,
+        "hi": 0.7566107561284058,
+        "k": 7482,
+        "n": 10000
+      }
+    },
+    "c4_seven": {
+      "key": "c4_seven",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        0.862,
+        0.869,
+        0.8535,
+        0.8795,
+        0.8634999999999999
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": {
+        "p": 0.8655,
+        "lo": 0.8586722833757353,
+        "hi": 0.8720470138108737,
+        "k": 8655,
+        "n": 10000
+      }
+    },
+    "c5": {
+      "key": "c5",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": {
+        "p": 0,
+        "lo": 0,
+        "hi": 0.00038399837673212995,
+        "k": 0,
+        "n": 10000
+      }
+    },
+    "c5_zero": {
+      "key": "c5_zero",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": {
+        "p": 0,
+        "lo": 0,
+        "hi": 0.00038399837673212995,
+        "k": 0,
+        "n": 10000
+      }
+    },
+    "c12": {
+      "key": "c12",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        0.576,
+        0.5805,
+        0.5765,
+        0.5655,
+        0.572
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": {
+        "p": 0.5741,
+        "lo": 0.5643817602891138,
+        "hi": 0.5837613311514546,
+        "k": 5741,
+        "n": 10000
+      }
+    },
+    "m1": {
+      "key": "m1",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        0.789,
+        0.7835,
+        0.7775,
+        0.7685,
+        0.794
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": {
+        "p": 0.7825,
+        "lo": 0.7743066029239992,
+        "hi": 0.7904764379931472,
+        "k": 7825,
+        "n": 10000
+      }
+    },
+    "m2_win": {
+      "key": "m2_win",
+      "passes": 0,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        0.041999999999999926,
+        0.04049999999999998,
+        0.05349999999999999,
+        0.07100000000000006,
+        0.040999999999999925
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": null
+    },
+    "m2_dur": {
+      "key": "m2_dur",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        -0.1724137931034483,
+        -0.1724137931034483,
+        -0.1724137931034483,
+        -0.1724137931034483,
+        -0.1724137931034483
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": null
+    },
+    "m2": {
+      "key": "m2",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "by": [
+        "durata",
+        "durata",
+        "durata",
+        "durata",
+        "durata"
+      ],
+      "pooled": null
+    },
+    "m2v_win": {
+      "key": "m2v_win",
+      "passes": 0,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        -0.09000000000000008,
+        -0.06899999999999995,
+        -0.07799999999999996,
+        -0.07599999999999996,
+        -0.10450000000000004
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": null
+    },
+    "m2v_dur": {
+      "key": "m2v_dur",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        -0.1954022988505747,
+        -0.1839080459770115,
+        -0.1954022988505747,
+        -0.1954022988505747,
+        -0.1954022988505747
+      ],
+      "by": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "pooled": null
+    },
+    "m2v": {
+      "key": "m2v",
+      "passes": 5,
+      "blocks": 5,
+      "stable": true,
+      "values": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "by": [
+        "durata",
+        "durata",
+        "durata",
+        "durata",
+        "durata"
+      ],
+      "pooled": null
+    }
+  },
   "boss": {
     "typ_pact_expert": {
       "id": "typ_pact_expert",
@@ -365,41 +980,41 @@
       "opts": {},
       "n": 2000,
       "win": {
-        "p": 0.946,
-        "lo": 0.9352121486087018,
-        "hi": 0.9550778451894956,
-        "k": 1892,
+        "p": 0.9135,
+        "lo": 0.9003740476352476,
+        "hi": 0.9250405542381932,
+        "k": 1827,
         "n": 2000
       },
       "margin": {
-        "median": 0.3712035995500562,
-        "lo": 0.3644544431946007,
-        "hi": 0.37682789651293586,
-        "n": 1892
+        "median": 0.3565804274465692,
+        "lo": 0.3498312710911136,
+        "hi": 0.36332958380202474,
+        "n": 1827
       },
       "turnsWin": {
-        "median": 70,
-        "lo": 70,
-        "hi": 70,
-        "n": 1892
+        "median": 73,
+        "lo": 73,
+        "hi": 74,
+        "n": 1827
       },
       "turnsAll": {
-        "median": 70,
-        "lo": 70,
-        "hi": 70,
+        "median": 73,
+        "lo": 73,
+        "hi": 74,
         "n": 2000
       },
       "heroTurnsWin": {
-        "median": 57,
-        "lo": 57,
-        "hi": 58,
-        "n": 1892
+        "median": 60,
+        "lo": 60,
+        "hi": 61,
+        "n": 1827
       },
       "phase1Turns": {
         "median": 41,
         "lo": 41,
         "hi": 41,
-        "n": 1892
+        "n": 1827
       },
       "reachedPhase2": {
         "p": 1,
@@ -412,70 +1027,70 @@
       "usage": {
         "posture": {
           "p": 1,
-          "lo": 0.997973744659238,
-          "hi": 0.9999999999999998,
-          "k": 1892,
-          "n": 1892
+          "lo": 0.9979018069190746,
+          "hi": 1,
+          "k": 1827,
+          "n": 1827
         },
         "timeline": {
           "p": 1,
-          "lo": 0.997973744659238,
-          "hi": 0.9999999999999998,
-          "k": 1892,
-          "n": 1892
+          "lo": 0.9979018069190746,
+          "hi": 1,
+          "k": 1827,
+          "n": 1827
         },
         "overheat": {
           "p": 1,
-          "lo": 0.997973744659238,
-          "hi": 0.9999999999999998,
-          "k": 1892,
-          "n": 1892
+          "lo": 0.9979018069190746,
+          "hi": 1,
+          "k": 1827,
+          "n": 1827
         },
         "sustained": {
           "p": 1,
-          "lo": 0.997973744659238,
-          "hi": 0.9999999999999998,
-          "k": 1892,
-          "n": 1892
+          "lo": 0.9979018069190746,
+          "hi": 1,
+          "k": 1827,
+          "n": 1827
         },
         "broken": {
           "p": 1,
-          "lo": 0.997973744659238,
-          "hi": 0.9999999999999998,
-          "k": 1892,
-          "n": 1892
+          "lo": 0.9979018069190746,
+          "hi": 1,
+          "k": 1827,
+          "n": 1827
         },
         "cadenza": {
           "p": 1,
-          "lo": 0.997973744659238,
-          "hi": 0.9999999999999998,
-          "k": 1892,
-          "n": 1892
+          "lo": 0.9979018069190746,
+          "hi": 1,
+          "k": 1827,
+          "n": 1827
         },
         "controcanto": {
           "p": 1,
-          "lo": 0.997973744659238,
-          "hi": 0.9999999999999998,
-          "k": 1892,
-          "n": 1892
+          "lo": 0.9979018069190746,
+          "hi": 1,
+          "k": 1827,
+          "n": 1827
         },
         "vampata": {
           "p": 0,
           "lo": 0,
-          "hi": 0.0020262553407618695,
+          "hi": 0.002098193080925345,
           "k": 0,
-          "n": 1892
+          "n": 1827
         },
         "punished": {
           "p": 0,
           "lo": 0,
-          "hi": 0.0020262553407618695,
+          "hi": 0.002098193080925345,
           "k": 0,
-          "n": 1892
+          "n": 1827
         }
       },
       "lossReasons": {
-        "party": 108
+        "party": 173
       }
     },
     "typ_pact_expert_v": {
@@ -489,41 +1104,41 @@
       },
       "n": 2000,
       "win": {
-        "p": 0.945,
-        "lo": 0.9341286161954542,
-        "hi": 0.954165211697366,
-        "k": 1890,
+        "p": 0.9,
+        "lo": 0.8860755874773353,
+        "hi": 0.9123907746735145,
+        "k": 1800,
         "n": 2000
       },
       "margin": {
-        "median": 0.5953177257525084,
-        "lo": 0.5814732142857143,
-        "hi": 0.6071428571428571,
-        "n": 1890
+        "median": 0.5901845351690294,
+        "lo": 0.5758928571428571,
+        "hi": 0.6026785714285714,
+        "n": 1800
       },
       "turnsWin": {
-        "median": 68,
-        "lo": 68,
-        "hi": 68,
-        "n": 1890
+        "median": 71,
+        "lo": 71,
+        "hi": 72,
+        "n": 1800
       },
       "turnsAll": {
-        "median": 68,
-        "lo": 68,
-        "hi": 68,
+        "median": 72,
+        "lo": 71,
+        "hi": 72,
         "n": 2000
       },
       "heroTurnsWin": {
-        "median": 56,
-        "lo": 56,
-        "hi": 56,
-        "n": 1890
+        "median": 59,
+        "lo": 59,
+        "hi": 59,
+        "n": 1800
       },
       "phase1Turns": {
         "median": 41,
         "lo": 41,
         "hi": 41,
-        "n": 1890
+        "n": 1800
       },
       "reachedPhase2": {
         "p": 1,
@@ -532,74 +1147,74 @@
         "k": 2000,
         "n": 2000
       },
-      "vampatePerWin": 1.1,
+      "vampatePerWin": 1.2316666666666667,
       "usage": {
         "posture": {
           "p": 1,
-          "lo": 0.997971604822948,
+          "lo": 0.9978704010475075,
           "hi": 1,
-          "k": 1890,
-          "n": 1890
+          "k": 1800,
+          "n": 1800
         },
         "timeline": {
           "p": 1,
-          "lo": 0.997971604822948,
+          "lo": 0.9978704010475075,
           "hi": 1,
-          "k": 1890,
-          "n": 1890
+          "k": 1800,
+          "n": 1800
         },
         "overheat": {
           "p": 1,
-          "lo": 0.997971604822948,
+          "lo": 0.9978704010475075,
           "hi": 1,
-          "k": 1890,
-          "n": 1890
+          "k": 1800,
+          "n": 1800
         },
         "sustained": {
           "p": 1,
-          "lo": 0.997971604822948,
+          "lo": 0.9978704010475075,
           "hi": 1,
-          "k": 1890,
-          "n": 1890
+          "k": 1800,
+          "n": 1800
         },
         "broken": {
           "p": 1,
-          "lo": 0.997971604822948,
+          "lo": 0.9978704010475075,
           "hi": 1,
-          "k": 1890,
-          "n": 1890
+          "k": 1800,
+          "n": 1800
         },
         "cadenza": {
           "p": 1,
-          "lo": 0.997971604822948,
+          "lo": 0.9978704010475075,
           "hi": 1,
-          "k": 1890,
-          "n": 1890
+          "k": 1800,
+          "n": 1800
         },
         "controcanto": {
-          "p": 0.9978835978835979,
-          "lo": 0.9945707121217187,
-          "hi": 0.9991766742681164,
-          "k": 1886,
-          "n": 1890
+          "p": 0.9977777777777778,
+          "lo": 0.9942999291787707,
+          "hi": 0.9991354923085255,
+          "k": 1796,
+          "n": 1800
         },
         "vampata": {
-          "p": 0.7,
-          "lo": 0.6789514635397876,
-          "hi": 0.7202371783893915,
-          "k": 1323,
-          "n": 1890
+          "p": 0.7644444444444445,
+          "lo": 0.744290668914804,
+          "hi": 0.7834718987503222,
+          "k": 1376,
+          "n": 1800
         },
         "punished": {
           "p": 0,
           "lo": 0,
-          "hi": 0.0020283951770520294,
+          "hi": 0.0021295989524924164,
           "k": 0,
-          "n": 1890
+          "n": 1800
         }
       },
       "lossReasons": {
-        "party": 110
+        "party": 200
       }
     },
     "typ_nopact_expert": {
@@ -857,41 +1472,41 @@
       "opts": {},
       "n": 2000,
       "win": {
-        "p": 0.812,
-        "lo": 0.7942844480075519,
-        "hi": 0.828519314470111,
-        "k": 1624,
+        "p": 0.789,
+        "lo": 0.770572667395655,
+        "hi": 0.806319279258334,
+        "k": 1578,
         "n": 2000
       },
       "margin": {
         "median": 0.3819277108433735,
         "lo": 0.37710843373493974,
-        "hi": 0.38795180722891565,
-        "n": 1624
+        "hi": 0.3891566265060241,
+        "n": 1578
       },
       "turnsWin": {
-        "median": 83,
-        "lo": 83,
-        "hi": 84,
-        "n": 1624
+        "median": 87,
+        "lo": 87,
+        "hi": 87,
+        "n": 1578
       },
       "turnsAll": {
-        "median": 83,
-        "lo": 82,
-        "hi": 83,
+        "median": 86,
+        "lo": 86,
+        "hi": 86,
         "n": 2000
       },
       "heroTurnsWin": {
-        "median": 67,
-        "lo": 67,
-        "hi": 67,
-        "n": 1624
+        "median": 70,
+        "lo": 70,
+        "hi": 71,
+        "n": 1578
       },
       "phase1Turns": {
         "median": 53,
         "lo": 52,
         "hi": 53,
-        "n": 1624
+        "n": 1578
       },
       "reachedPhase2": {
         "p": 0.999,
@@ -904,70 +1519,70 @@
       "usage": {
         "posture": {
           "p": 1,
-          "lo": 0.9976401517111281,
+          "lo": 0.9975715272477352,
           "hi": 1,
-          "k": 1624,
-          "n": 1624
+          "k": 1578,
+          "n": 1578
         },
         "timeline": {
           "p": 1,
-          "lo": 0.9976401517111281,
+          "lo": 0.9975715272477352,
           "hi": 1,
-          "k": 1624,
-          "n": 1624
+          "k": 1578,
+          "n": 1578
         },
         "overheat": {
           "p": 1,
-          "lo": 0.9976401517111281,
+          "lo": 0.9975715272477352,
           "hi": 1,
-          "k": 1624,
-          "n": 1624
+          "k": 1578,
+          "n": 1578
         },
         "sustained": {
           "p": 1,
-          "lo": 0.9976401517111281,
+          "lo": 0.9975715272477352,
           "hi": 1,
-          "k": 1624,
-          "n": 1624
+          "k": 1578,
+          "n": 1578
         },
         "broken": {
           "p": 1,
-          "lo": 0.9976401517111281,
+          "lo": 0.9975715272477352,
           "hi": 1,
-          "k": 1624,
-          "n": 1624
+          "k": 1578,
+          "n": 1578
         },
         "cadenza": {
           "p": 1,
-          "lo": 0.9976401517111281,
+          "lo": 0.9975715272477352,
           "hi": 1,
-          "k": 1624,
-          "n": 1624
+          "k": 1578,
+          "n": 1578
         },
         "controcanto": {
-          "p": 0.9938423645320197,
-          "lo": 0.9887020816159188,
-          "hi": 0.9966518613302938,
-          "k": 1614,
-          "n": 1624
+          "p": 0.9936628643852978,
+          "lo": 0.9883738746489561,
+          "hi": 0.9965541604917103,
+          "k": 1568,
+          "n": 1578
         },
         "vampata": {
           "p": 0,
           "lo": 0,
-          "hi": 0.0023598482888720455,
+          "hi": 0.0024284727522647827,
           "k": 0,
-          "n": 1624
+          "n": 1578
         },
         "punished": {
           "p": 0,
           "lo": 0,
-          "hi": 0.0023598482888720455,
+          "hi": 0.0024284727522647827,
           "k": 0,
-          "n": 1624
+          "n": 1578
         }
       },
       "lossReasons": {
-        "party": 376
+        "party": 422
       }
     },
     "zero_nopact_expert": {
@@ -1101,41 +1716,41 @@
       "opts": {},
       "n": 2000,
       "win": {
-        "p": 0.899,
-        "lo": 0.8850195370785323,
-        "hi": 0.9114506591669403,
-        "k": 1798,
+        "p": 0.831,
+        "lo": 0.8139450172800836,
+        "hi": 0.8467858973997445,
+        "k": 1662,
         "n": 2000
       },
       "margin": {
-        "median": 0.344973544973545,
-        "lo": 0.34074074074074073,
-        "hi": 0.34814814814814815,
-        "n": 1798
+        "median": 0.3835978835978836,
+        "lo": 0.37883597883597886,
+        "hi": 0.38941798941798944,
+        "n": 1662
       },
       "turnsWin": {
-        "median": 69,
-        "lo": 68,
-        "hi": 69,
-        "n": 1798
+        "median": 72,
+        "lo": 72,
+        "hi": 72,
+        "n": 1662
       },
       "turnsAll": {
-        "median": 69,
-        "lo": 68,
-        "hi": 69,
+        "median": 72,
+        "lo": 72,
+        "hi": 72,
         "n": 2000
       },
       "heroTurnsWin": {
-        "median": 57,
-        "lo": 56,
-        "hi": 57,
-        "n": 1798
+        "median": 59,
+        "lo": 59,
+        "hi": 59,
+        "n": 1662
       },
       "phase1Turns": {
         "median": 43,
         "lo": 43,
         "hi": 43,
-        "n": 1798
+        "n": 1662
       },
       "reachedPhase2": {
         "p": 0.9995,
@@ -1148,70 +1763,70 @@
       "usage": {
         "posture": {
           "p": 1,
-          "lo": 0.9978680372446967,
+          "lo": 0.9976939829052665,
           "hi": 1,
-          "k": 1798,
-          "n": 1798
+          "k": 1662,
+          "n": 1662
         },
         "timeline": {
           "p": 1,
-          "lo": 0.9978680372446967,
+          "lo": 0.9976939829052665,
           "hi": 1,
-          "k": 1798,
-          "n": 1798
+          "k": 1662,
+          "n": 1662
         },
         "overheat": {
           "p": 1,
-          "lo": 0.9978680372446967,
+          "lo": 0.9976939829052665,
           "hi": 1,
-          "k": 1798,
-          "n": 1798
+          "k": 1662,
+          "n": 1662
         },
         "sustained": {
-          "p": 0.9933259176863182,
-          "lo": 0.9883703064218651,
-          "hi": 0.9961780239853052,
-          "k": 1786,
-          "n": 1798
+          "p": 0.9963898916967509,
+          "lo": 0.9921459795230352,
+          "hi": 0.9983444367186552,
+          "k": 1656,
+          "n": 1662
         },
         "broken": {
           "p": 1,
-          "lo": 0.9978680372446967,
+          "lo": 0.9976939829052665,
           "hi": 1,
-          "k": 1798,
-          "n": 1798
+          "k": 1662,
+          "n": 1662
         },
         "cadenza": {
           "p": 1,
-          "lo": 0.9978680372446967,
+          "lo": 0.9976939829052665,
           "hi": 1,
-          "k": 1798,
-          "n": 1798
+          "k": 1662,
+          "n": 1662
         },
         "controcanto": {
           "p": 1,
-          "lo": 0.9978680372446967,
+          "lo": 0.9976939829052665,
           "hi": 1,
-          "k": 1798,
-          "n": 1798
+          "k": 1662,
+          "n": 1662
         },
         "vampata": {
           "p": 0,
-          "lo": 0,
-          "hi": 0.0021319627553031415,
+          "lo": 2.1634039674832112e-19,
+          "hi": 0.002306017094733463,
           "k": 0,
-          "n": 1798
+          "n": 1662
         },
         "punished": {
           "p": 0,
-          "lo": 0,
-          "hi": 0.0021319627553031415,
+          "lo": 2.1634039674832112e-19,
+          "hi": 0.002306017094733463,
           "k": 0,
-          "n": 1798
+          "n": 1662
         }
       },
       "lossReasons": {
-        "party": 202
+        "party": 338
       }
     },
     "seven_nopact_expert": {
@@ -1347,41 +1962,41 @@
       },
       "n": 2000,
       "win": {
-        "p": 0.7965,
-        "lo": 0.7782949016475844,
-        "hi": 0.8135682892967329,
-        "k": 1593,
+        "p": 0.699,
+        "lo": 0.6785314377702926,
+        "hi": 0.7187055773997552,
+        "k": 1398,
         "n": 2000
       },
       "margin": {
-        "median": 0.5315508021390374,
-        "lo": 0.5186813186813187,
-        "hi": 0.5391120507399577,
-        "n": 1593
+        "median": 0.4914712153518124,
+        "lo": 0.48327939590075514,
+        "hi": 0.4994652406417112,
+        "n": 1398
       },
       "turnsWin": {
-        "median": 67,
-        "lo": 67,
-        "hi": 67,
-        "n": 1593
+        "median": 70,
+        "lo": 70,
+        "hi": 71,
+        "n": 1398
       },
       "turnsAll": {
-        "median": 67,
-        "lo": 67,
-        "hi": 68,
+        "median": 70,
+        "lo": 70,
+        "hi": 71,
         "n": 2000
       },
       "heroTurnsWin": {
-        "median": 55,
-        "lo": 55,
-        "hi": 55,
-        "n": 1593
+        "median": 57.5,
+        "lo": 57,
+        "hi": 58,
+        "n": 1398
       },
       "phase1Turns": {
         "median": 44,
         "lo": 44,
         "hi": 44,
-        "n": 1593
+        "n": 1398
       },
       "reachedPhase2": {
         "p": 1,
@@ -1390,74 +2005,74 @@
         "k": 2000,
         "n": 2000
       },
-      "vampatePerWin": 6.940364092906465,
+      "vampatePerWin": 6.973533619456366,
       "usage": {
         "posture": {
           "p": 1,
-          "lo": 0.9975943392126183,
-          "hi": 1,
-          "k": 1593,
-          "n": 1593
+          "lo": 0.9972597051849488,
+          "hi": 0.9999999999999998,
+          "k": 1398,
+          "n": 1398
         },
         "timeline": {
           "p": 1,
-          "lo": 0.9975943392126183,
-          "hi": 1,
-          "k": 1593,
-          "n": 1593
+          "lo": 0.9972597051849488,
+          "hi": 0.9999999999999998,
+          "k": 1398,
+          "n": 1398
         },
         "overheat": {
           "p": 1,
-          "lo": 0.9975943392126183,
-          "hi": 1,
-          "k": 1593,
-          "n": 1593
+          "lo": 0.9972597051849488,
+          "hi": 0.9999999999999998,
+          "k": 1398,
+          "n": 1398
         },
         "sustained": {
           "p": 1,
-          "lo": 0.9975943392126183,
-          "hi": 1,
-          "k": 1593,
-          "n": 1593
+          "lo": 0.9972597051849488,
+          "hi": 0.9999999999999998,
+          "k": 1398,
+          "n": 1398
         },
         "broken": {
           "p": 1,
-          "lo": 0.9975943392126183,
-          "hi": 1,
-          "k": 1593,
-          "n": 1593
+          "lo": 0.9972597051849488,
+          "hi": 0.9999999999999998,
+          "k": 1398,
+          "n": 1398
         },
         "cadenza": {
           "p": 1,
-          "lo": 0.9975943392126183,
-          "hi": 1,
-          "k": 1593,
-          "n": 1593
+          "lo": 0.9972597051849488,
+          "hi": 0.9999999999999998,
+          "k": 1398,
+          "n": 1398
         },
         "controcanto": {
           "p": 1,
-          "lo": 0.9975943392126183,
-          "hi": 1,
-          "k": 1593,
-          "n": 1593
+          "lo": 0.9972597051849488,
+          "hi": 0.9999999999999998,
+          "k": 1398,
+          "n": 1398
         },
         "vampata": {
           "p": 1,
-          "lo": 0.9975943392126183,
-          "hi": 1,
-          "k": 1593,
-          "n": 1593
+          "lo": 0.9972597051849488,
+          "hi": 0.9999999999999998,
+          "k": 1398,
+          "n": 1398
         },
         "punished": {
-          "p": 0.0006277463904582549,
-          "lo": 0.00011082124697217099,
-          "hi": 0.0035473120315740714,
-          "k": 1,
-          "n": 1593
+          "p": 0,
+          "lo": 0,
+          "hi": 0.002740294815051039,
+          "k": 0,
+          "n": 1398
         }
       },
       "lossReasons": {
-        "party": 407
+        "party": 602
       }
     },
     "burn_nopact_expert": {
@@ -1595,117 +2210,117 @@
       },
       "n": 2000,
       "win": {
-        "p": 0.6415,
-        "lo": 0.6202298852056769,
-        "hi": 0.6622275904051861,
-        "k": 1283,
+        "p": 0.576,
+        "lo": 0.5542161392835265,
+        "hi": 0.5974924695251349,
+        "k": 1152,
         "n": 2000
       },
       "margin": {
-        "median": 0.5834242093784079,
-        "lo": 0.5661846496106785,
-        "hi": 0.5963003264417845,
-        "n": 1283
+        "median": 0.5636168670969195,
+        "lo": 0.5513392857142857,
+        "hi": 0.5817204301075268,
+        "n": 1152
       },
       "turnsWin": {
-        "median": 81,
-        "lo": 81,
-        "hi": 81,
-        "n": 1283
+        "median": 86,
+        "lo": 86,
+        "hi": 87,
+        "n": 1152
       },
       "turnsAll": {
-        "median": 80,
-        "lo": 80,
-        "hi": 81,
+        "median": 85,
+        "lo": 84,
+        "hi": 85,
         "n": 2000
       },
       "heroTurnsWin": {
-        "median": 66,
-        "lo": 66,
-        "hi": 66,
-        "n": 1283
+        "median": 70,
+        "lo": 70,
+        "hi": 71,
+        "n": 1152
       },
       "phase1Turns": {
-        "median": 53,
+        "median": 54,
         "lo": 53,
         "hi": 54,
-        "n": 1283
+        "n": 1152
       },
       "reachedPhase2": {
-        "p": 0.9415,
-        "lo": 0.930343288721818,
-        "hi": 0.9509639585021824,
-        "k": 1883,
+        "p": 0.94,
+        "lo": 0.9287241954108646,
+        "hi": 0.94958880295507,
+        "k": 1880,
         "n": 2000
       },
-      "vampatePerWin": 2.50896336710834,
+      "vampatePerWin": 2.6953125,
       "usage": {
         "posture": {
           "p": 1,
-          "lo": 0.9970148157297983,
+          "lo": 0.9966764828759352,
           "hi": 1,
-          "k": 1283,
-          "n": 1283
+          "k": 1152,
+          "n": 1152
         },
         "timeline": {
           "p": 1,
-          "lo": 0.9970148157297983,
+          "lo": 0.9966764828759352,
           "hi": 1,
-          "k": 1283,
-          "n": 1283
+          "k": 1152,
+          "n": 1152
         },
         "overheat": {
           "p": 1,
-          "lo": 0.9970148157297983,
+          "lo": 0.9966764828759352,
           "hi": 1,
-          "k": 1283,
-          "n": 1283
+          "k": 1152,
+          "n": 1152
         },
         "sustained": {
-          "p": 0.9961028838659393,
-          "lo": 0.9909095796659996,
-          "hi": 0.9983342710152422,
-          "k": 1278,
-          "n": 1283
+          "p": 0.9973958333333334,
+          "lo": 0.9923714978110746,
+          "hi": 0.9991139617165485,
+          "k": 1149,
+          "n": 1152
         },
         "broken": {
           "p": 1,
-          "lo": 0.9970148157297983,
+          "lo": 0.9966764828759352,
           "hi": 1,
-          "k": 1283,
-          "n": 1283
+          "k": 1152,
+          "n": 1152
         },
         "cadenza": {
           "p": 1,
-          "lo": 0.9970148157297983,
+          "lo": 0.9966764828759352,
           "hi": 1,
-          "k": 1283,
-          "n": 1283
+          "k": 1152,
+          "n": 1152
         },
         "controcanto": {
-          "p": 0.9773967264224473,
-          "lo": 0.9677265657849571,
-          "hi": 0.9842166526632135,
-          "k": 1254,
-          "n": 1283
+          "p": 0.9748263888888888,
+          "lo": 0.9640804624260171,
+          "hi": 0.9824161280829006,
+          "k": 1123,
+          "n": 1152
         },
         "vampata": {
-          "p": 0.9696024941543258,
-          "lo": 0.9587164992778465,
-          "hi": 0.977684789073211,
-          "k": 1244,
-          "n": 1283
+          "p": 0.984375,
+          "lo": 0.9754364540660045,
+          "hi": 0.9900938887200578,
+          "k": 1134,
+          "n": 1152
         },
         "punished": {
-          "p": 0.5720966484801248,
-          "lo": 0.5448476400817112,
-          "hi": 0.5989152133165841,
-          "k": 734,
-          "n": 1283
+          "p": 0.5711805555555556,
+          "lo": 0.5424116168290352,
+          "hi": 0.5994763546914973,
+          "k": 658,
+          "n": 1152
         }
       },
       "lossReasons": {
-        "party": 717
+        "party": 848
       }
     },
     "typ_pact_imperfect": {
@@ -1717,117 +2332,117 @@
       "opts": {},
       "n": 2000,
       "win": {
-        "p": 0.4055,
-        "lo": 0.3841829067300891,
-        "hi": 0.4271794152117727,
-        "k": 811,
+        "p": 0.364,
+        "lo": 0.34319244620122946,
+        "hi": 0.3853289906674816,
+        "k": 728,
         "n": 2000
       },
       "margin": {
-        "median": 0.31158605174353204,
-        "lo": 0.3048368953880765,
-        "hi": 0.3205849268841395,
-        "n": 811
+        "median": 0.3138357705286839,
+        "lo": 0.30708661417322836,
+        "hi": 0.3217097862767154,
+        "n": 728
       },
       "turnsWin": {
-        "median": 85,
-        "lo": 85,
-        "hi": 86,
-        "n": 811
+        "median": 90,
+        "lo": 90,
+        "hi": 91,
+        "n": 728
       },
       "turnsAll": {
-        "median": 78,
-        "lo": 77,
-        "hi": 79,
+        "median": 80.5,
+        "lo": 79,
+        "hi": 82,
         "n": 2000
       },
       "heroTurnsWin": {
-        "median": 70,
-        "lo": 69,
-        "hi": 70,
-        "n": 811
+        "median": 74,
+        "lo": 73,
+        "hi": 74,
+        "n": 728
       },
       "phase1Turns": {
-        "median": 54,
+        "median": 55,
         "lo": 54,
         "hi": 55,
-        "n": 811
+        "n": 728
       },
       "reachedPhase2": {
-        "p": 0.778,
-        "lo": 0.7592629742847102,
-        "hi": 0.7956711474101305,
-        "k": 1556,
+        "p": 0.774,
+        "lo": 0.7551549721198599,
+        "hi": 0.7917944859534722,
+        "k": 1548,
         "n": 2000
       },
       "vampatePerWin": 0,
       "usage": {
         "posture": {
           "p": 1,
-          "lo": 0.9952856364395474,
-          "hi": 1,
-          "k": 811,
-          "n": 811
+          "lo": 0.9947509684854856,
+          "hi": 0.9999999999999998,
+          "k": 728,
+          "n": 728
         },
         "timeline": {
           "p": 1,
-          "lo": 0.9952856364395474,
-          "hi": 1,
-          "k": 811,
-          "n": 811
+          "lo": 0.9947509684854856,
+          "hi": 0.9999999999999998,
+          "k": 728,
+          "n": 728
         },
         "overheat": {
           "p": 1,
-          "lo": 0.9952856364395474,
-          "hi": 1,
-          "k": 811,
-          "n": 811
+          "lo": 0.9947509684854856,
+          "hi": 0.9999999999999998,
+          "k": 728,
+          "n": 728
         },
         "sustained": {
-          "p": 0.9950678175092479,
-          "lo": 0.9873874268003521,
-          "hi": 0.9980803488605069,
-          "k": 807,
-          "n": 811
+          "p": 0.9972527472527473,
+          "lo": 0.9900390231897779,
+          "hi": 0.9992462806336996,
+          "k": 726,
+          "n": 728
         },
         "broken": {
           "p": 1,
-          "lo": 0.9952856364395474,
-          "hi": 1,
-          "k": 811,
-          "n": 811
+          "lo": 0.9947509684854856,
+          "hi": 0.9999999999999998,
+          "k": 728,
+          "n": 728
         },
         "cadenza": {
           "p": 1,
-          "lo": 0.9952856364395474,
-          "hi": 1,
-          "k": 811,
-          "n": 811
+          "lo": 0.9947509684854856,
+          "hi": 0.9999999999999998,
+          "k": 728,
+          "n": 728
         },
         "controcanto": {
-          "p": 0.9889025893958077,
-          "lo": 0.9790446431542352,
-          "hi": 0.9941508065332629,
-          "k": 802,
-          "n": 811
+          "p": 0.9876373626373627,
+          "lo": 0.976672900096112,
+          "hi": 0.9934825774103371,
+          "k": 719,
+          "n": 728
         },
         "vampata": {
           "p": 0,
           "lo": 0,
-          "hi": 0.0047143635604525785,
+          "hi": 0.00524903151451424,
           "k": 0,
-          "n": 811
+          "n": 728
         },
         "punished": {
-          "p": 0.4562268803945746,
-          "lo": 0.42223382248462543,
-          "hi": 0.4906326631045139,
-          "k": 370,
-          "n": 811
+          "p": 0.46703296703296704,
+          "lo": 0.43105932416938736,
+          "hi": 0.5033526998865147,
+          "k": 340,
+          "n": 728
         }
       },
       "lossReasons": {
-        "party": 1189
+        "party": 1272
       }
     },
     "typ_nopact_imperfect_v": {
@@ -1956,131 +2571,377 @@
     },
     "typ_pact_greedy": {
       "id": "typ_pact_greedy",
-      "label": "Ignora Timeline e Break · tipico (C4)",
+      "label": "Ignora Timeline e Break · tipico · Controcanto · senza Vampata (C4)",
       "set": "typical",
       "pact": true,
       "policy": "greedy",
       "opts": {},
       "n": 2000,
       "win": {
-        "p": 0,
-        "lo": 1.082123705625686e-19,
-        "hi": 0.001917047311437806,
-        "k": 0,
+        "p": 0.124,
+        "lo": 0.11027238724857101,
+        "hi": 0.13916923232963022,
+        "k": 248,
         "n": 2000
       },
       "margin": {
-        "median": null,
-        "lo": null,
-        "hi": null,
-        "n": 0
+        "median": 0.22665916760404947,
+        "lo": 0.2092238470191226,
+        "hi": 0.2542182227221597,
+        "n": 248
       },
       "turnsWin": {
-        "median": null,
-        "lo": null,
-        "hi": null,
-        "n": 0
+        "median": 84,
+        "lo": 84,
+        "hi": 85,
+        "n": 248
       },
       "turnsAll": {
-        "median": 26,
-        "lo": 26,
-        "hi": 26,
+        "median": 71,
+        "lo": 70,
+        "hi": 72,
         "n": 2000
       },
       "heroTurnsWin": {
-        "median": null,
-        "lo": null,
-        "hi": null,
-        "n": 0
+        "median": 67,
+        "lo": 66,
+        "hi": 68,
+        "n": 248
       },
       "phase1Turns": {
-        "median": null,
-        "lo": null,
-        "hi": null,
-        "n": 0
+        "median": 51,
+        "lo": 51,
+        "hi": 52,
+        "n": 248
       },
       "reachedPhase2": {
-        "p": 0,
-        "lo": 1.082123705625686e-19,
-        "hi": 0.001917047311437806,
-        "k": 0,
+        "p": 0.819,
+        "lo": 0.8015196992014353,
+        "hi": 0.8352572246138673,
+        "k": 1638,
         "n": 2000
       },
       "vampatePerWin": 0,
       "usage": {
         "posture": {
-          "p": null,
-          "lo": null,
-          "hi": null,
-          "k": 0,
-          "n": 0
+          "p": 1,
+          "lo": 0.9847465191062658,
+          "hi": 1,
+          "k": 248,
+          "n": 248
         },
         "timeline": {
-          "p": null,
-          "lo": null,
-          "hi": null,
-          "k": 0,
-          "n": 0
+          "p": 0.9717741935483871,
+          "lo": 0.9428944830798884,
+          "hi": 0.9862615067219915,
+          "k": 241,
+          "n": 248
         },
         "overheat": {
-          "p": null,
-          "lo": null,
-          "hi": null,
-          "k": 0,
-          "n": 0
+          "p": 1,
+          "lo": 0.9847465191062658,
+          "hi": 1,
+          "k": 248,
+          "n": 248
         },
         "sustained": {
-          "p": null,
-          "lo": null,
-          "hi": null,
-          "k": 0,
-          "n": 0
+          "p": 0.4314516129032258,
+          "lo": 0.3713188750409316,
+          "hi": 0.4936755537912739,
+          "k": 107,
+          "n": 248
         },
         "broken": {
-          "p": null,
-          "lo": null,
-          "hi": null,
-          "k": 0,
-          "n": 0
+          "p": 1,
+          "lo": 0.9847465191062658,
+          "hi": 1,
+          "k": 248,
+          "n": 248
         },
         "cadenza": {
-          "p": null,
-          "lo": null,
-          "hi": null,
-          "k": 0,
-          "n": 0
+          "p": 1,
+          "lo": 0.9847465191062658,
+          "hi": 1,
+          "k": 248,
+          "n": 248
         },
         "controcanto": {
-          "p": null,
-          "lo": null,
-          "hi": null,
-          "k": 0,
-          "n": 0
+          "p": 1,
+          "lo": 0.9847465191062658,
+          "hi": 1,
+          "k": 248,
+          "n": 248
         },
         "vampata": {
-          "p": null,
-          "lo": null,
-          "hi": null,
+          "p": 0,
+          "lo": 0,
+          "hi": 0.015253480893734217,
           "k": 0,
-          "n": 0
+          "n": 248
         },
         "punished": {
-          "p": null,
-          "lo": null,
-          "hi": null,
-          "k": 0,
-          "n": 0
+          "p": 1,
+          "lo": 0.9847465191062658,
+          "hi": 1,
+          "k": 248,
+          "n": 248
         }
       },
       "lossReasons": {
-        "party": 2000
+        "party": 1752
+      }
+    },
+    "typ_pact_greedy_v": {
+      "id": "typ_pact_greedy_v",
+      "label": "Ignora Timeline e Break · tipico · Vampata d'emergenza (C4+V)",
+      "set": "typical",
+      "pact": true,
+      "policy": "greedy",
+      "opts": {
+        "vampata": "emergency"
+      },
+      "n": 2000,
+      "win": {
+        "p": 0.241,
+        "lo": 0.22276389919081596,
+        "hi": 0.26022913131650877,
+        "k": 482,
+        "n": 2000
+      },
+      "margin": {
+        "median": 0.5310940238540397,
+        "lo": 0.512221041445271,
+        "hi": 0.5516129032258065,
+        "n": 482
+      },
+      "turnsWin": {
+        "median": 81,
+        "lo": 80,
+        "hi": 81,
+        "n": 482
+      },
+      "turnsAll": {
+        "median": 73,
+        "lo": 73,
+        "hi": 74,
+        "n": 2000
+      },
+      "heroTurnsWin": {
+        "median": 65,
+        "lo": 64,
+        "hi": 65,
+        "n": 482
+      },
+      "phase1Turns": {
+        "median": 51,
+        "lo": 50,
+        "hi": 51,
+        "n": 482
+      },
+      "reachedPhase2": {
+        "p": 0.732,
+        "lo": 0.712157397711286,
+        "hi": 0.7509530923362068,
+        "k": 1464,
+        "n": 2000
+      },
+      "vampatePerWin": 3.3651452282157677,
+      "usage": {
+        "posture": {
+          "p": 1,
+          "lo": 0.992093184286616,
+          "hi": 0.9999999999999998,
+          "k": 482,
+          "n": 482
+        },
+        "timeline": {
+          "p": 0.9688796680497925,
+          "lo": 0.949293104310616,
+          "hi": 0.9810515415349245,
+          "k": 467,
+          "n": 482
+        },
+        "overheat": {
+          "p": 1,
+          "lo": 0.992093184286616,
+          "hi": 0.9999999999999998,
+          "k": 482,
+          "n": 482
+        },
+        "sustained": {
+          "p": 0.1825726141078838,
+          "lo": 0.1506395835107893,
+          "hi": 0.21952532439023867,
+          "k": 88,
+          "n": 482
+        },
+        "broken": {
+          "p": 1,
+          "lo": 0.992093184286616,
+          "hi": 0.9999999999999998,
+          "k": 482,
+          "n": 482
+        },
+        "cadenza": {
+          "p": 1,
+          "lo": 0.992093184286616,
+          "hi": 0.9999999999999998,
+          "k": 482,
+          "n": 482
+        },
+        "controcanto": {
+          "p": 1,
+          "lo": 0.992093184286616,
+          "hi": 0.9999999999999998,
+          "k": 482,
+          "n": 482
+        },
+        "vampata": {
+          "p": 0.995850622406639,
+          "lo": 0.9849986933121514,
+          "hi": 0.9988613525156546,
+          "k": 480,
+          "n": 482
+        },
+        "punished": {
+          "p": 1,
+          "lo": 0.992093184286616,
+          "hi": 0.9999999999999998,
+          "k": 482,
+          "n": 482
+        }
+      },
+      "lossReasons": {
+        "party": 1518
       }
     },
     "seven_pact_greedy": {
       "id": "seven_pact_greedy",
-      "label": "Ignora Timeline e Break · 7 incastonati",
+      "label": "Ignora Timeline e Break · 7 incastonati dal menu (C4/7)",
       "set": "seven",
       "pact": true,
+      "policy": "greedy",
+      "opts": {},
+      "n": 2000,
+      "win": {
+        "p": 0.138,
+        "lo": 0.12357689879430304,
+        "hi": 0.1538110434591779,
+        "k": 276,
+        "n": 2000
+      },
+      "margin": {
+        "median": 0.274074074074074,
+        "lo": 0.2582010582010582,
+        "hi": 0.291005291005291,
+        "n": 276
+      },
+      "turnsWin": {
+        "median": 81,
+        "lo": 81,
+        "hi": 82,
+        "n": 276
+      },
+      "turnsAll": {
+        "median": 59,
+        "lo": 58,
+        "hi": 59,
+        "n": 2000
+      },
+      "heroTurnsWin": {
+        "median": 65,
+        "lo": 64,
+        "hi": 65,
+        "n": 276
+      },
+      "phase1Turns": {
+        "median": 49,
+        "lo": 48,
+        "hi": 49,
+        "n": 276
+      },
+      "reachedPhase2": {
+        "p": 0.5835,
+        "lo": 0.5617547159123055,
+        "hi": 0.6049251371866844,
+        "k": 1167,
+        "n": 2000
+      },
+      "vampatePerWin": 0,
+      "usage": {
+        "posture": {
+          "p": 1,
+          "lo": 0.9862727313649208,
+          "hi": 0.9999999999999998,
+          "k": 276,
+          "n": 276
+        },
+        "timeline": {
+          "p": 0.9855072463768116,
+          "lo": 0.9633351172056084,
+          "hi": 0.9943499987574308,
+          "k": 272,
+          "n": 276
+        },
+        "overheat": {
+          "p": 1,
+          "lo": 0.9862727313649208,
+          "hi": 0.9999999999999998,
+          "k": 276,
+          "n": 276
+        },
+        "sustained": {
+          "p": 0.8876811594202898,
+          "lo": 0.8449832161474131,
+          "hi": 0.9197354958529239,
+          "k": 245,
+          "n": 276
+        },
+        "broken": {
+          "p": 1,
+          "lo": 0.9862727313649208,
+          "hi": 0.9999999999999998,
+          "k": 276,
+          "n": 276
+        },
+        "cadenza": {
+          "p": 1,
+          "lo": 0.9862727313649208,
+          "hi": 0.9999999999999998,
+          "k": 276,
+          "n": 276
+        },
+        "controcanto": {
+          "p": 1,
+          "lo": 0.9862727313649208,
+          "hi": 0.9999999999999998,
+          "k": 276,
+          "n": 276
+        },
+        "vampata": {
+          "p": 0,
+          "lo": 8.554552304072476e-19,
+          "hi": 0.013727268635079127,
+          "k": 0,
+          "n": 276
+        },
+        "punished": {
+          "p": 1,
+          "lo": 0.9862727313649208,
+          "hi": 0.9999999999999998,
+          "k": 276,
+          "n": 276
+        }
+      },
+      "lossReasons": {
+        "party": 1724
+      }
+    },
+    "typ_nopact_greedy": {
+      "id": "typ_nopact_greedy",
+      "label": "Ignora Timeline e Break · tipico · senza Controcanto",
+      "set": "typical",
+      "pact": false,
       "policy": "greedy",
       "opts": {},
       "n": 2000,
@@ -2104,9 +2965,9 @@
         "n": 0
       },
       "turnsAll": {
-        "median": 27,
-        "lo": 27,
-        "hi": 27,
+        "median": 41,
+        "lo": 41,
+        "hi": 41,
         "n": 2000
       },
       "heroTurnsWin": {
@@ -2244,10 +3105,10 @@
         "n": 0
       },
       "reachedPhase2": {
-        "p": 0.0005,
-        "lo": 0.00008826772973079589,
-        "hi": 0.0028268625343955724,
-        "k": 1,
+        "p": 0,
+        "lo": 1.082123705625686e-19,
+        "hi": 0.001917047311437806,
+        "k": 0,
         "n": 2000
       },
       "vampatePerWin": 0,
@@ -2366,10 +3227,10 @@
         "n": 0
       },
       "reachedPhase2": {
-        "p": 0.001,
-        "lo": 0.00027427891518738354,
-        "hi": 0.0036389343016275475,
-        "k": 2,
+        "p": 0,
+        "lo": 1.082123705625686e-19,
+        "hi": 0.001917047311437806,
+        "k": 0,
         "n": 2000
       },
       "vampatePerWin": 0,
@@ -2453,41 +3314,41 @@
       },
       "n": 2000,
       "win": {
-        "p": 0.763,
-        "lo": 0.7438701411782308,
-        "hi": 0.7811214919359529,
-        "k": 1526,
+        "p": 0.7245,
+        "lo": 0.7045036476008764,
+        "hi": 0.7436355981562881,
+        "k": 1449,
         "n": 2000
       },
       "margin": {
-        "median": 0.3217097862767154,
-        "lo": 0.31496062992125984,
-        "hi": 0.32733408323959506,
-        "n": 1526
+        "median": 0.3228346456692913,
+        "lo": 0.3160854893138358,
+        "hi": 0.33070866141732286,
+        "n": 1449
       },
       "turnsWin": {
-        "median": 91,
-        "lo": 90,
-        "hi": 91,
-        "n": 1526
+        "median": 94,
+        "lo": 94,
+        "hi": 94,
+        "n": 1449
       },
       "turnsAll": {
-        "median": 90,
-        "lo": 89,
-        "hi": 90,
+        "median": 93,
+        "lo": 92,
+        "hi": 93,
         "n": 2000
       },
       "heroTurnsWin": {
-        "median": 73,
-        "lo": 72,
-        "hi": 73,
-        "n": 1526
+        "median": 76,
+        "lo": 75,
+        "hi": 76,
+        "n": 1449
       },
       "phase1Turns": {
         "median": 62,
         "lo": 61,
         "hi": 62,
-        "n": 1526
+        "n": 1449
       },
       "reachedPhase2": {
         "p": 0.9995,
@@ -2500,70 +3361,70 @@
       "usage": {
         "posture": {
           "p": 1,
-          "lo": 0.9974889823654635,
-          "hi": 1,
-          "k": 1526,
-          "n": 1526
+          "lo": 0.9973558994632118,
+          "hi": 0.9999999999999998,
+          "k": 1449,
+          "n": 1449
         },
         "timeline": {
           "p": 1,
-          "lo": 0.9974889823654635,
-          "hi": 1,
-          "k": 1526,
-          "n": 1526
+          "lo": 0.9973558994632118,
+          "hi": 0.9999999999999998,
+          "k": 1449,
+          "n": 1449
         },
         "overheat": {
           "p": 1,
-          "lo": 0.9974889823654635,
-          "hi": 1,
-          "k": 1526,
-          "n": 1526
+          "lo": 0.9973558994632118,
+          "hi": 0.9999999999999998,
+          "k": 1449,
+          "n": 1449
         },
         "sustained": {
           "p": 1,
-          "lo": 0.9974889823654635,
-          "hi": 1,
-          "k": 1526,
-          "n": 1526
+          "lo": 0.9973558994632118,
+          "hi": 0.9999999999999998,
+          "k": 1449,
+          "n": 1449
         },
         "broken": {
           "p": 1,
-          "lo": 0.9974889823654635,
-          "hi": 1,
-          "k": 1526,
-          "n": 1526
+          "lo": 0.9973558994632118,
+          "hi": 0.9999999999999998,
+          "k": 1449,
+          "n": 1449
         },
         "cadenza": {
           "p": 1,
-          "lo": 0.9974889823654635,
-          "hi": 1,
-          "k": 1526,
-          "n": 1526
+          "lo": 0.9973558994632118,
+          "hi": 0.9999999999999998,
+          "k": 1449,
+          "n": 1449
         },
         "controcanto": {
           "p": 1,
-          "lo": 0.9974889823654635,
-          "hi": 1,
-          "k": 1526,
-          "n": 1526
+          "lo": 0.9973558994632118,
+          "hi": 0.9999999999999998,
+          "k": 1449,
+          "n": 1449
         },
         "vampata": {
           "p": 0,
-          "lo": 2.162959443421981e-19,
-          "hi": 0.002511017634536513,
+          "lo": 2.1626708658784974e-19,
+          "hi": 0.002644100536788072,
           "k": 0,
-          "n": 1526
+          "n": 1449
         },
         "punished": {
-          "p": 0.10681520314547838,
-          "lo": 0.09229313917168426,
-          "hi": 0.1233118550363392,
-          "k": 163,
-          "n": 1526
+          "p": 0.1007591442374051,
+          "lo": 0.08630066464203083,
+          "hi": 0.11732888975483857,
+          "k": 146,
+          "n": 1449
         }
       },
       "lossReasons": {
-        "party": 474
+        "party": 551
       }
     },
     "abl_noTimeline": {
@@ -2577,41 +3438,41 @@
       },
       "n": 2000,
       "win": {
-        "p": 0.728,
-        "lo": 0.708074529871087,
-        "hi": 0.7470512965548973,
-        "k": 1456,
+        "p": 0.6855,
+        "lo": 0.6648116011291151,
+        "hi": 0.7054771743183416,
+        "k": 1371,
         "n": 2000
       },
       "margin": {
-        "median": 0.3262092238470191,
-        "lo": 0.3205849268841395,
-        "hi": 0.3329583802024747,
-        "n": 1456
+        "median": 0.34308211473565803,
+        "lo": 0.33970753655793023,
+        "hi": 0.3498312710911136,
+        "n": 1371
       },
       "turnsWin": {
-        "median": 85,
-        "lo": 84,
-        "hi": 85,
-        "n": 1456
+        "median": 88,
+        "lo": 88,
+        "hi": 88,
+        "n": 1371
       },
       "turnsAll": {
-        "median": 83,
-        "lo": 83,
-        "hi": 84,
+        "median": 87,
+        "lo": 86,
+        "hi": 87,
         "n": 2000
       },
       "heroTurnsWin": {
-        "median": 67,
-        "lo": 67,
-        "hi": 68,
-        "n": 1456
+        "median": 71,
+        "lo": 70,
+        "hi": 71,
+        "n": 1371
       },
       "phase1Turns": {
         "median": 54,
         "lo": 54,
-        "hi": 54,
-        "n": 1456
+        "hi": 55,
+        "n": 1371
       },
       "reachedPhase2": {
         "p": 0.9695,
@@ -2624,70 +3485,70 @@
       "usage": {
         "posture": {
           "p": 1,
-          "lo": 0.9973685780343301,
-          "hi": 1,
-          "k": 1456,
-          "n": 1456
+          "lo": 0.9972058895544057,
+          "hi": 0.9999999999999998,
+          "k": 1371,
+          "n": 1371
         },
         "timeline": {
           "p": 0,
           "lo": 0,
-          "hi": 0.0026314219656700137,
+          "hi": 0.002794110445594056,
           "k": 0,
-          "n": 1456
+          "n": 1371
         },
         "overheat": {
           "p": 1,
-          "lo": 0.9973685780343301,
-          "hi": 1,
-          "k": 1456,
-          "n": 1456
+          "lo": 0.9972058895544057,
+          "hi": 0.9999999999999998,
+          "k": 1371,
+          "n": 1371
         },
         "sustained": {
           "p": 1,
-          "lo": 0.9973685780343301,
-          "hi": 1,
-          "k": 1456,
-          "n": 1456
+          "lo": 0.9972058895544057,
+          "hi": 0.9999999999999998,
+          "k": 1371,
+          "n": 1371
         },
         "broken": {
           "p": 1,
-          "lo": 0.9973685780343301,
-          "hi": 1,
-          "k": 1456,
-          "n": 1456
+          "lo": 0.9972058895544057,
+          "hi": 0.9999999999999998,
+          "k": 1371,
+          "n": 1371
         },
         "cadenza": {
           "p": 1,
-          "lo": 0.9973685780343301,
-          "hi": 1,
-          "k": 1456,
-          "n": 1456
+          "lo": 0.9972058895544057,
+          "hi": 0.9999999999999998,
+          "k": 1371,
+          "n": 1371
         },
         "controcanto": {
-          "p": 0.9917582417582418,
-          "lo": 0.9856493147019352,
-          "hi": 0.9952791219362246,
-          "k": 1444,
-          "n": 1456
+          "p": 0.9912472647702407,
+          "lo": 0.9847632979906604,
+          "hi": 0.9949860333220928,
+          "k": 1359,
+          "n": 1371
         },
         "vampata": {
           "p": 0,
           "lo": 0,
-          "hi": 0.0026314219656700137,
+          "hi": 0.002794110445594056,
           "k": 0,
-          "n": 1456
+          "n": 1371
         },
         "punished": {
-          "p": 0.0027472527472527475,
-          "lo": 0.001068855665892843,
-          "hi": 0.00704261343183393,
-          "k": 4,
-          "n": 1456
+          "p": 0.002188183807439825,
+          "lo": 0.0007444528830973633,
+          "hi": 0.006413797122909847,
+          "k": 3,
+          "n": 1371
         }
       },
       "lossReasons": {
-        "party": 544
+        "party": 629
       }
     },
     "abl_noOverclock": {
@@ -2701,41 +3562,41 @@
       },
       "n": 2000,
       "win": {
-        "p": 0.893,
-        "lo": 0.8786914021932802,
-        "hi": 0.9058017986199296,
-        "k": 1786,
+        "p": 0.873,
+        "lo": 0.8576884944791829,
+        "hi": 0.8868813882264844,
+        "k": 1746,
         "n": 2000
       },
       "margin": {
-        "median": 0.33183352080989875,
-        "lo": 0.32845894263217096,
-        "hi": 0.3363329583802025,
-        "n": 1786
+        "median": 0.3340832395950506,
+        "lo": 0.3295838020247469,
+        "hi": 0.33858267716535434,
+        "n": 1746
       },
       "turnsWin": {
-        "median": 83,
-        "lo": 83,
-        "hi": 83,
-        "n": 1786
+        "median": 87,
+        "lo": 87,
+        "hi": 87,
+        "n": 1746
       },
       "turnsAll": {
-        "median": 83,
-        "lo": 82,
-        "hi": 83,
+        "median": 86,
+        "lo": 86,
+        "hi": 87,
         "n": 2000
       },
       "heroTurnsWin": {
-        "median": 68,
-        "lo": 67,
-        "hi": 68,
-        "n": 1786
+        "median": 71,
+        "lo": 70,
+        "hi": 71,
+        "n": 1746
       },
       "phase1Turns": {
         "median": 50,
         "lo": 50,
         "hi": 50,
-        "n": 1786
+        "n": 1746
       },
       "reachedPhase2": {
         "p": 0.9975,
@@ -2748,70 +3609,70 @@
       "usage": {
         "posture": {
           "p": 1,
-          "lo": 0.9978537434909474,
+          "lo": 0.9978046817545675,
           "hi": 0.9999999999999998,
-          "k": 1786,
-          "n": 1786
+          "k": 1746,
+          "n": 1746
         },
         "timeline": {
           "p": 1,
-          "lo": 0.9978537434909474,
+          "lo": 0.9978046817545675,
           "hi": 0.9999999999999998,
-          "k": 1786,
-          "n": 1786
+          "k": 1746,
+          "n": 1746
         },
         "overheat": {
           "p": 1,
-          "lo": 0.9978537434909474,
+          "lo": 0.9978046817545675,
           "hi": 0.9999999999999998,
-          "k": 1786,
-          "n": 1786
+          "k": 1746,
+          "n": 1746
         },
         "sustained": {
-          "p": 0.08174692049272117,
-          "lo": 0.06992008707205952,
-          "hi": 0.0953691107020303,
-          "k": 146,
-          "n": 1786
+          "p": 0.15807560137457044,
+          "lo": 0.14171678311141447,
+          "hi": 0.17593568537944812,
+          "k": 276,
+          "n": 1746
         },
         "broken": {
           "p": 1,
-          "lo": 0.9978537434909474,
+          "lo": 0.9978046817545675,
           "hi": 0.9999999999999998,
-          "k": 1786,
-          "n": 1786
+          "k": 1746,
+          "n": 1746
         },
         "cadenza": {
           "p": 1,
-          "lo": 0.9978537434909474,
+          "lo": 0.9978046817545675,
           "hi": 0.9999999999999998,
-          "k": 1786,
-          "n": 1786
+          "k": 1746,
+          "n": 1746
         },
         "controcanto": {
-          "p": 0.9966405375139977,
-          "lo": 0.9926897925388848,
-          "hi": 0.9984594465165132,
-          "k": 1780,
-          "n": 1786
+          "p": 0.9965635738831615,
+          "lo": 0.9925227851133472,
+          "hi": 0.9984241325054504,
+          "k": 1740,
+          "n": 1746
         },
         "vampata": {
           "p": 0,
           "lo": 0,
-          "hi": 0.0021462565090524977,
+          "hi": 0.0021953182454323094,
           "k": 0,
-          "n": 1786
+          "n": 1746
         },
         "punished": {
-          "p": 0.010078387458006719,
-          "lo": 0.006384524232526705,
-          "hi": 0.01587524558317423,
+          "p": 0.010309278350515464,
+          "lo": 0.006531006576315581,
+          "hi": 0.016237604076427402,
           "k": 18,
-          "n": 1786
+          "n": 1746
         }
       },
       "lossReasons": {
-        "party": 214
+        "party": 254
       }
     },
     "abl_noBreak": {
@@ -2825,41 +3686,41 @@
       },
       "n": 2000,
       "win": {
-        "p": 0.3545,
-        "lo": 0.333832444779458,
-        "hi": 0.37572541598817033,
-        "k": 709,
+        "p": 0.264,
+        "lo": 0.24514712214421785,
+        "hi": 0.2837577241867808,
+        "k": 528,
         "n": 2000
       },
       "margin": {
-        "median": 0.25984251968503935,
-        "lo": 0.2508436445444319,
-        "hi": 0.26659167604049494,
-        "n": 709
+        "median": 0.24296962879640044,
+        "lo": 0.23397075365579303,
+        "hi": 0.2530933633295838,
+        "n": 528
       },
       "turnsWin": {
-        "median": 84,
-        "lo": 83,
-        "hi": 85,
-        "n": 709
+        "median": 88,
+        "lo": 87,
+        "hi": 89,
+        "n": 528
       },
       "turnsAll": {
-        "median": 83,
-        "lo": 82,
-        "hi": 83,
+        "median": 85,
+        "lo": 84,
+        "hi": 85,
         "n": 2000
       },
       "heroTurnsWin": {
-        "median": 68,
-        "lo": 67,
-        "hi": 69,
-        "n": 709
+        "median": 71,
+        "lo": 71,
+        "hi": 72,
+        "n": 528
       },
       "phase1Turns": {
         "median": 52,
         "lo": 52,
         "hi": 53,
-        "n": 709
+        "n": 528
       },
       "reachedPhase2": {
         "p": 0.9975,
@@ -2872,70 +3733,70 @@
       "usage": {
         "posture": {
           "p": 1,
-          "lo": 0.9946110613609307,
+          "lo": 0.9927770601235633,
           "hi": 1,
-          "k": 709,
-          "n": 709
+          "k": 528,
+          "n": 528
         },
         "timeline": {
           "p": 1,
-          "lo": 0.9946110613609307,
+          "lo": 0.9927770601235633,
           "hi": 1,
-          "k": 709,
-          "n": 709
+          "k": 528,
+          "n": 528
         },
         "overheat": {
           "p": 1,
-          "lo": 0.9946110613609307,
+          "lo": 0.9927770601235633,
           "hi": 1,
-          "k": 709,
-          "n": 709
+          "k": 528,
+          "n": 528
         },
         "sustained": {
           "p": 1,
-          "lo": 0.9946110613609307,
+          "lo": 0.9927770601235633,
           "hi": 1,
-          "k": 709,
-          "n": 709
+          "k": 528,
+          "n": 528
         },
         "broken": {
           "p": 1,
-          "lo": 0.9946110613609307,
+          "lo": 0.9927770601235633,
           "hi": 1,
-          "k": 709,
-          "n": 709
+          "k": 528,
+          "n": 528
         },
         "cadenza": {
           "p": 1,
-          "lo": 0.9946110613609307,
+          "lo": 0.9927770601235633,
           "hi": 1,
-          "k": 709,
-          "n": 709
+          "k": 528,
+          "n": 528
         },
         "controcanto": {
           "p": 1,
-          "lo": 0.9946110613609307,
+          "lo": 0.9927770601235633,
           "hi": 1,
-          "k": 709,
-          "n": 709
+          "k": 528,
+          "n": 528
         },
         "vampata": {
           "p": 0,
           "lo": 0,
-          "hi": 0.0053889386390693775,
+          "hi": 0.007222939876436733,
           "k": 0,
-          "n": 709
+          "n": 528
         },
         "punished": {
-          "p": 0.0846262341325811,
-          "lo": 0.06631076034240849,
-          "hi": 0.10741855539583109,
-          "k": 60,
-          "n": 709
+          "p": 0.06628787878787878,
+          "lo": 0.04804606521398075,
+          "hi": 0.09079504551217081,
+          "k": 35,
+          "n": 528
         }
       },
       "lossReasons": {
-        "party": 1291
+        "party": 1472
       }
     }
   },
@@ -2954,15 +3815,15 @@
             "n": 1000
           },
           "turnsWin": {
-            "median": 59,
-            "lo": 58,
-            "hi": 59,
+            "median": 61,
+            "lo": 60,
+            "hi": 61,
             "n": 1000
           },
           "margin": {
-            "median": 0.755421686746988,
-            "lo": 0.7542168674698795,
-            "hi": 0.7566265060240964,
+            "median": 0.7783132530120482,
+            "lo": 0.7746987951807229,
+            "hi": 0.7831325301204819,
             "n": 1000
           }
         },
@@ -2976,15 +3837,15 @@
             "n": 1000
           },
           "turnsWin": {
-            "median": 28,
-            "lo": 28,
-            "hi": 29,
+            "median": 24,
+            "lo": 24,
+            "hi": 24,
             "n": 1000
           },
           "margin": {
-            "median": 0.6807228915662651,
-            "lo": 0.6795180722891566,
-            "hi": 0.6819277108433734,
+            "median": 0.7024096385542169,
+            "lo": 0.6975903614457831,
+            "hi": 0.7060240963855422,
             "n": 1000
           }
         },
@@ -2998,38 +3859,38 @@
             "n": 1000
           },
           "turnsWin": {
-            "median": 36,
-            "lo": 36,
-            "hi": 36,
+            "median": 34,
+            "lo": 34,
+            "hi": 34,
             "n": 1000
           },
           "margin": {
-            "median": 0.5939759036144578,
-            "lo": 0.5903614457831325,
-            "hi": 0.5987951807228916,
+            "median": 0.6710843373493975,
+            "lo": 0.6674698795180722,
+            "hi": 0.6759036144578313,
             "n": 1000
           }
         },
         "E4": {
           "n": 1000,
           "win": {
-            "p": 0.705,
-            "lo": 0.6759934393433294,
-            "hi": 0.7324375896529359,
-            "k": 705,
+            "p": 0.68,
+            "lo": 0.650446375688877,
+            "hi": 0.7081759912346732,
+            "k": 680,
             "n": 1000
           },
           "turnsWin": {
             "median": 60,
-            "lo": 60,
+            "lo": 59,
             "hi": 61,
-            "n": 705
+            "n": 680
           },
           "margin": {
-            "median": 0.28072289156626506,
-            "lo": 0.27228915662650605,
-            "hi": 0.28795180722891567,
-            "n": 705
+            "median": 0.23132530120481928,
+            "lo": 0.21927710843373494,
+            "hi": 0.2397590361445783,
+            "n": 680
           }
         }
       }

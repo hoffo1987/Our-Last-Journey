@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Prova delle texture del ponte in three.js</title>
+  <!-- Banco di prova della pipeline sprite: carica texture e atlanti come farebbe il renderer
+       (filtro nearest, 32 px = 1 m) e disegna un tratto di ponte con eroi e nemici in piedi.
+       Non fa parte del gioco; lo apre tools/assets/sprites/diorama_prova.mjs. -->
+  <style>html, body { margin: 0; background: #0b1026; } canvas { display: block; }</style>
+  <script type="importmap">
+  { "imports": { "three": "/vendor/three/build/three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+const W = 1280, H = 720;
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setSize(W, H);
+renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1026);
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+camera.position.set(0, 5.2, 12);
+camera.lookAt(0, 0.5, 0);
+
+const loader = new THREE.TextureLoader();
+const json = (u) => fetch(u).then((r) => r.json());
+function tex(url, repeat = null) {
+  return new Promise((ok, ko) => loader.load(url, (t) => {
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestFilter;
+    t.generateMipmaps = false;
+    t.colorSpace = THREE.SRGBColorSpace;
+    if (repeat) { t.wrapS = THREE.RepeatWrapping; t.wrapT = repeat[1] ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; }
+    ok(t);
+  }, undefined, ko));
+}
+
+const meta = await json('/assets/textures/ponte.json');
+const PPM = meta.pxPerMetro;
+const T = meta.texture;
+const url = (k) => `/assets/textures/ponte/${k}.png`;
+
+// Tavolato: 12 m × 4 m; lastricato a sinistra (testa del ponte), 8 m × 4 m.
+async function piano(k, w, d, x) {
+  const t = await tex(url(k), [true, true]);
+  t.repeat.set(w / T[k].metri[0], d / T[k].metri[1]);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: t }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(x, 0, 0);
+  scene.add(m);
+}
+await piano('assi', 12, 4, 2);
+await piano('pietra', 8, 4, -8);
+
+// Parapetto: piano verticale sul bordo lontano, ripetuto in x, alfa a soglia (pixel interi).
+{
+  const t = await tex(url('parapetto'), [true, false]);
+  const len = 20;
+  t.repeat.set(len / T.parapetto.metri[0], 1);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(len, T.parapetto.metri[1]),
+    new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide }));
+  m.position.set(0, T.parapetto.metri[1] / 2, -2);
+  scene.add(m);
+}
+
+// Billboard con ancora: il punto [ax, ay] dell'immagine poggia su (x, y, z).
+function billboard(t, pw, ph, ancora, x, y, z, specchio = false) {
+  const mat = new THREE.SpriteMaterial({ map: t, alphaTest: 0.5 });
+  const s = new THREE.Sprite(mat);
+  s.scale.set((specchio ? -1 : 1) * pw / PPM, ph / PPM, 1);
+  s.center.set((ancora[0] + 0.5) / pw, 1 - (ancora[1] + 1) / ph); // con scala negativa l'ancora resta in x = 0
+  s.position.set(x, y, z);
+  scene.add(s);
+  return s;
+}
+
+const lan = await tex(url('lanterna'));
+billboard(lan, T.lanterna.px[0], T.lanterna.px[1], T.lanterna.ancora, -3.2, 0, -1.7);
+billboard(lan, T.lanterna.px[0], T.lanterna.px[1], T.lanterna.ancora, 3.8, 0, -1.7);
+
+// Attori: un fotogramma dell'atlante (riga, colonna) ritagliato con offset e repeat della texture.
+async function attore(nome, url, anim, col, x, z, specchio) {
+  const a = await json(`/assets/sprites/${nome}.json`);
+  const t = await tex(url);
+  const img = t.image;
+  const r = a.anims[anim].row;
+  t.repeat.set(a.frameW / img.width, a.frameH / img.height);
+  t.offset.set(col * a.frameW / img.width, 1 - (r + 1) * a.frameH / img.height);
+  billboard(t, a.frameW, a.frameH, a.anchor, x, 0, z, specchio);
+}
+await attore('kaelen', '/assets/sprites/lpc/kaelen.png', 'idle_e', 0, -5.0, 0.6, false);
+await attore('lyra', '/assets/sprites/lpc/lyra.png', 'attack_e', 4, -3.9, 0.2, false);
+await attore('nove', '/assets/sprites/lpc/nove.png', 'idle_e', 1, -2.6, 0.8, false);
+await attore('sordina', '/assets/sprites/sordina.png', 'idle', 1, 1.2, 0.3, true);
+await attore('sordina_prima', '/assets/sprites/sordina_prima.png', 'idle', 2, 2.4, 0.9, true);
+await attore('sordina_grave', '/assets/sprites/sordina_grave.png', 'idle', 0, 3.4, 0.0, true);
+await attore('campanaro', '/assets/sprites/campanaro.png', 'idle', 0, 4.9, 0.6, true);
+
+renderer.render(scene, camera);
+window.__pronto = { ok: true, renderer: renderer.getContext().getParameter(renderer.getContext().VERSION) };
+</script>
+</body>
+</html>

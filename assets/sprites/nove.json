@@ -1,0 +1,123 @@
+{
+ "image": "sprite-nove",
+ "frameW": 64,
+ "frameH": 80,
+ "anchor": [
+  32,
+  77
+ ],
+ "pxPerMetro": 32,
+ "anims": {
+  "walk_n": {
+   "row": 0,
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "walk_w": {
+   "row": 1,
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "walk_s": {
+   "row": 2,
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "walk_e": {
+   "row": 3,
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "idle_n": {
+   "row": 4,
+   "frames": 4,
+   "fps": 3,
+   "loop": true
+  },
+  "idle_w": {
+   "row": 5,
+   "frames": 4,
+   "fps": 3,
+   "loop": true
+  },
+  "idle_s": {
+   "row": 6,
+   "frames": 4,
+   "fps": 3,
+   "loop": true
+  },
+  "idle_e": {
+   "row": 7,
+   "frames": 4,
+   "fps": 3,
+   "loop": true
+  },
+  "attack_w": {
+   "row": 8,
+   "frames": 6,
+   "fps": 12,
+   "loop": false
+  },
+  "attack_e": {
+   "row": 9,
+   "frames": 6,
+   "fps": 12,
+   "loop": false
+  },
+  "hurt": {
+   "row": 10,
+   "frames": 3,
+   "fps": 10,
+   "loop": false
+  },
+  "down": {
+   "row": 11,
+   "frames": 5,
+   "fps": 8,
+   "loop": false
+  },
+  "sfiato_n": {
+   "row": 12,
+   "frames": 6,
+   "fps": 8,
+   "loop": false
+  },
+  "sfiato_w": {
+   "row": 13,
+   "frames": 6,
+   "fps": 8,
+   "loop": false
+  },
+  "sfiato_s": {
+   "row": 14,
+   "frames": 6,
+   "fps": 8,
+   "loop": false
+  },
+  "sfiato_e": {
+   "row": 15,
+   "frames": 6,
+   "fps": 8,
+   "loop": false
+  }
+ },
+ "facing": "4 direzioni; l'attacco solo w ed e (di fianco)",
+ "note": {
+  "idle_n": "fermo che respira",
+  "idle_w": "fermo che respira",
+  "idle_s": "fermo che respira",
+  "idle_e": "fermo che respira",
+  "attack_w": "attacco",
+  "attack_e": "attacco",
+  "hurt": "colpito",
+  "down": "a terra (KO); il renderer tiene l'ultimo fotogramma",
+  "sfiato_n": "Sfiato di NOVE: le canne d'organo scaricano vapore e calore",
+  "sfiato_w": "Sfiato di NOVE: le canne d'organo scaricano vapore e calore",
+  "sfiato_s": "Sfiato di NOVE: le canne d'organo scaricano vapore e calore",
+  "sfiato_e": "Sfiato di NOVE: le canne d'organo scaricano vapore e calore"
+ }
+}

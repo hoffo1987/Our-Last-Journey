@@ -119,7 +119,8 @@ export function observe(state) {
     registro: { active: regActive },
     heroes, enemies, timeline, legalActions,
     items: { ...state.party.items }, fragments, notions,
-    controcanto: { unlocked: state.party.flags.pact, ready: controcantoReady(state), cost: RULES.controcanto.gaugeCost },
+    controcanto: { unlocked: state.party.flags.pact, ready: controcantoReady(state), cost: RULES.controcanto.gaugeCost,
+      usesLeft: state.party.flags.pact ? Math.max(0, RULES.controcanto.perBattle - state.controcantoUses) : 0 },
   };
 }
 

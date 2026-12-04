@@ -1,0 +1,180 @@
+{
+  "assets": [
+    {
+      "id": "sprite-kaelen",
+      "type": "image",
+      "url": "assets/sprites/lpc/kaelen.png",
+      "group": "atto1",
+      "license": "CC-BY-SA-3.0",
+      "provenance": "assets/provenance/sprites.json#sprite-kaelen"
+    },
+    {
+      "id": "atlante-kaelen",
+      "type": "json",
+      "url": "assets/sprites/kaelen.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite"
+    },
+    {
+      "id": "sprite-lyra",
+      "type": "image",
+      "url": "assets/sprites/lpc/lyra.png",
+      "group": "atto1",
+      "license": "CC-BY-SA-3.0",
+      "provenance": "assets/provenance/sprites.json#sprite-lyra"
+    },
+    {
+      "id": "atlante-lyra",
+      "type": "json",
+      "url": "assets/sprites/lyra.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite"
+    },
+    {
+      "id": "sprite-nove",
+      "type": "image",
+      "url": "assets/sprites/lpc/nove.png",
+      "group": "atto1",
+      "license": "CC-BY-SA-3.0",
+      "provenance": "assets/provenance/sprites.json#sprite-nove"
+    },
+    {
+      "id": "atlante-nove",
+      "type": "json",
+      "url": "assets/sprites/nove.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite"
+    },
+    {
+      "id": "sprite-campanaro",
+      "type": "image",
+      "url": "assets/sprites/campanaro.png",
+      "group": "atto1",
+      "license": "CC-BY-3.0",
+      "provenance": "assets/provenance/sprites.json#sprite-campanaro"
+    },
+    {
+      "id": "atlante-campanaro",
+      "type": "json",
+      "url": "assets/sprites/campanaro.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite"
+    },
+    {
+      "id": "sprite-sordina",
+      "type": "image",
+      "url": "assets/sprites/sordina.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#sprite-sordine"
+    },
+    {
+      "id": "atlante-sordina",
+      "type": "json",
+      "url": "assets/sprites/sordina.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite"
+    },
+    {
+      "id": "sprite-sordina-prima",
+      "type": "image",
+      "url": "assets/sprites/sordina_prima.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#sprite-sordine"
+    },
+    {
+      "id": "atlante-sordina-prima",
+      "type": "json",
+      "url": "assets/sprites/sordina_prima.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite"
+    },
+    {
+      "id": "sprite-sordina-grave",
+      "type": "image",
+      "url": "assets/sprites/sordina_grave.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#sprite-sordine"
+    },
+    {
+      "id": "atlante-sordina-grave",
+      "type": "json",
+      "url": "assets/sprites/sordina_grave.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite"
+    },
+    {
+      "id": "tex-ponte-assi",
+      "type": "image",
+      "url": "assets/textures/ponte/assi.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-ponte"
+    },
+    {
+      "id": "tex-ponte-pietra",
+      "type": "image",
+      "url": "assets/textures/ponte/pietra.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-ponte"
+    },
+    {
+      "id": "tex-ponte-parapetto",
+      "type": "image",
+      "url": "assets/textures/ponte/parapetto.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-ponte"
+    },
+    {
+      "id": "tex-ponte-campana",
+      "type": "image",
+      "url": "assets/textures/ponte/campana.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-campane"
+    },
+    {
+      "id": "tex-ponte-campanella",
+      "type": "image",
+      "url": "assets/textures/ponte/campanella.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-campane"
+    },
+    {
+      "id": "tex-ponte-lanterna",
+      "type": "image",
+      "url": "assets/textures/ponte/lanterna.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-ponte"
+    },
+    {
+      "id": "tex-ponte-lanterna-luce",
+      "type": "image",
+      "url": "assets/textures/ponte/lanterna_luce.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-ponte"
+    },
+    {
+      "id": "ponte-texture",
+      "type": "json",
+      "url": "assets/textures/ponte.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite"
+    }
+  ]
+}

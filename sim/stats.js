@@ -57,3 +57,17 @@ export function sumRatioCI(a, b, rng, rounds = 1000) {
   out.sort((x, y) => x - y);
   return { ratio: point, lo: out[Math.floor(rounds * 0.025)], hi: out[Math.ceil(rounds * 0.975) - 1] };
 }
+
+/**
+ * Esito di un target a banda [lo, hi] dato il valore misurato x e il suo intervallo al 95 % [ciLo, ciHi].
+ *   pass   il valore puntuale è nella banda;
+ *   solid  l'intervallo sta tutto dalla stessa parte delle soglie: l'esito non dipende dal seme.
+ * Un esito non «solid» va riportato come «al limite», mai come PASS/FAIL netto.
+ */
+export function judge(x, ciLo, ciHi, lo, hi) {
+  const pass = x >= lo && x <= hi;
+  const solid = pass ? ciLo >= lo && ciHi <= hi : ciHi < lo || ciLo > hi;
+  return { pass, solid };
+}
+
+export const verdictText = (j) => (j == null ? '—' : `${j.pass ? 'PASS' : 'FAIL'}${j.solid ? '' : ' (al limite)'}`);

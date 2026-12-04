@@ -35,6 +35,9 @@ function remember(view, memory) {
 const relOf = (memory, e, element) => memory.rel?.[`${e.id}:${e.phase}`]?.[element] ?? 'unknown';
 
 /** Danno atteso di un attacco, dalle sole regole pubbliche (la difesa nemica non è nota). */
+/**
+ * useRelations=false serve SOLO all'ablazione «esperta che non cerca l'Infranto» (non guarda le debolezze).
+ */
 function expectedDamage(view, memory, hero, ab, enemy, { useRelations = true } = {}) {
   let d = hero.atk * ab.power;
   if (ab.overclock) d *= 1 + (ab.heatAs ?? hero.heat) * RULES.heat.multPerPoint;
@@ -52,37 +55,64 @@ function expectedDamage(view, memory, hero, ab, enemy, { useRelations = true } =
 }
 
 // ---------------------------------------------------------------- ignora Timeline e Break
+/** Danno atteso del Controcanto dalle regole pubbliche (tre colpi; Kaelen passa in Frattura). */
+function expectedControcanto(view, memory, enemy) {
+  let d = 0;
+  for (const hit of RULES.controcanto.hits) {
+    const h = view.heroes.find((x) => x.id === hit.hero);
+    const posture = hit.hero === 'kaelen' ? 'frattura' : h.posture;
+    d += expectedDamage(view, memory, { ...h, posture }, { element: hit.element, power: hit.power, overclock: hit.heatAs != null, heatAs: hit.heatAs }, enemy);
+  }
+  return d;
+}
+
 /**
- * «Solo attacco e cura»: il colpo col danno immediato nominale più alto, cura sotto soglia.
- * Non cambia postura, non manipola la Timeline, non cerca debolezze né l'Infranto,
- * non usa azioni di supporto (quindi non sostiene NOVE e non «chiama» nessuno), non incastona.
+ * «Solo attacco e cura» (TARGET C4): a ogni turno il colpo col danno atteso più alto, cura sotto soglia.
+ * L'UNICO handicap è quello dichiarato: non cambia postura, non manipola la Timeline (Indugio,
+ * Sprone), non usa supporto né difese (Barriera, Saldo, Dietro di me, Chiama), non pianifica
+ * l'Infranto. Per il resto gioca in buona fede con ciò che la vista mostra:
+ *   - il Controcanto è un attacco (il più forte): lo usa quando è il colpo migliore;
+ *   - le debolezze e le resistenze GIÀ SCOPERTE contano come moltiplicatore di danno;
+ *   - legge il Registro (`flagged`): non ripete la mossa segnata se ha un altro attacco o un'altra cura.
+ * opts.vampata: 'never' (scenario primario) | 'emergency' (riga di robustezza: stessa regola dell'esperta).
  */
-export function greedyPolicy({ healBelow = 0.35 } = {}) {
+export function greedyPolicy({ healBelow = 0.35, vampata = 'never' } = {}) {
   return {
     name: 'ignora Timeline e Break',
     decide(view, ctx) {
       remember(view, ctx.memory);
-      const legal = view.legalActions.filter((a) => !FREE(a));
       const me = view.heroes.find((h) => h.id === view.actorId);
+      if (vampata === 'emergency' && hpPct(me) < 0.28) {
+        const embeds = view.legalActions.filter((a) => a.type === 'embed');
+        const f = BURN_ORDER.find((id) => embeds.some((a) => a.fragment === id));
+        if (f) return embeds.find((a) => a.fragment === f);
+      }
+      const legal = view.legalActions.filter((a) => !FREE(a));
       if (legal.length === 1) return legal[0];
       const revive = legal.find((a) => a.type === 'item' && a.id === 'ember');
       if (revive) return revive;
       const hurt = view.heroes.filter((h) => h.alive && hpPct(h) < healBelow).sort((a, b) => hpPct(a) - hpPct(b))[0];
       if (hurt) {
-        const cure = legal.find((a) => a.id === 'l_heal' && a.target === hurt.id) ?? legal.find((a) => a.id === 'tonic' && a.target === hurt.id);
+        // Una cura segnata dal Registro è dimezzata e confutata: si usa l'altra, o si attacca.
+        const cure = legal.find((a) => a.id === 'l_heal' && a.target === hurt.id && !a.flagged) ?? legal.find((a) => a.id === 'tonic' && a.target === hurt.id && !a.flagged);
         if (cure) return cure;
       }
       let best = null, bestScore = -Infinity;
       for (const a of legal) {
-        if (a.type !== 'ability') continue;
-        const ab = ABILITIES[a.id];
-        if (!ab.element) continue;
-        const targets = ab.target === 'allEnemies' ? view.enemies : view.enemies.filter((e) => e.id === a.target);
-        let score = 0;
-        for (const e of targets) score += expectedDamage(view, ctx.memory, me, ab, e, { useRelations: false });
-        // a parità di danno: il nemico con meno vita visibile
-        const t = targets[0];
-        if (ab.target === 'enemy' && t.hp != null) score += 0.001 * (1 - t.hp / t.maxHp);
+        let score;
+        if (a.type === 'controcanto') {
+          score = expectedControcanto(view, ctx.memory, view.enemies.find((e) => e.id === a.target));
+        } else if (a.type === 'ability' && ABILITIES[a.id].element) {
+          const ab = ABILITIES[a.id];
+          const targets = ab.target === 'allEnemies' ? view.enemies : view.enemies.filter((e) => e.id === a.target);
+          score = 0;
+          for (const e of targets) score += expectedDamage(view, ctx.memory, me, ab, e);
+          // a parità di danno: il nemico con meno vita visibile
+          const t = targets[0];
+          if (ab.target === 'enemy' && t.hp != null) score += 0.001 * (1 - t.hp / t.maxHp);
+        } else continue;
+        // Registro: la mossa ripetuta vale la metà e costa una Confutazione; qualunque altro attacco la batte.
+        if (a.flagged) score = score * RULES.registro.effectMult - 1e6;
         if (score > bestScore) { bestScore = score; best = a; }
       }
       return best ?? legal[0];
@@ -362,7 +392,7 @@ export function expertPolicy(opts = {}) {
 
 export const POLICIES = {
   random: () => randomPolicy(),
-  greedy: () => greedyPolicy(),
+  greedy: (opts) => greedyPolicy(opts),
   expert: (opts) => expertPolicy(opts),
   imperfect: (opts) => expertPolicy({ eps: 0.2, ...opts }),
 };

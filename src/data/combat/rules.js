@@ -44,14 +44,19 @@ export const RULES = {
   cadenza: { max: 100, onAttack: 10, onWeakHit: 5, onBreak: 10, onHitTaken: 12, onSupport: 6 },
 
   // --- Controcanto ---
+  // Il suo valore è ciò che TIENE (dissolve l'Eclissi, richiama i cancellati, regge il calore, incrina di 2),
+  // non il danno: tre colpi leggeri, e al più due volte per scontro («quello che uno perde, lo tengono
+  // gli altri due»). Con colpi pieni e senza tetto, ripeterlo in Fase 1 batteva il boss ignorando
+  // Timeline e Break (target C4, vedi BILANCIAMENTO §1).
   controcanto: {
     gaugeCost: 50, // a ciascuno dei tre
+    perBattle: 2, // volte per scontro
     rank: 'heavy',
     forcedBreak: 2,
     hits: [
-      { hero: 'kaelen', element: 'physical', power: 1.6 },
-      { hero: 'lyra', element: 'light', power: 1.4 },
-      { hero: 'nove', element: 'lightning', power: 1.4, heatAs: 100 },
+      { hero: 'kaelen', element: 'physical', power: 0.8 },
+      { hero: 'lyra', element: 'light', power: 0.7 },
+      { hero: 'nove', element: 'lightning', power: 0.7, heatAs: 100 },
     ],
   },
 

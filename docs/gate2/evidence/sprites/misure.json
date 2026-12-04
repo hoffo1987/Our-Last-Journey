@@ -1,0 +1,253 @@
+{
+ "palette": {
+  "colori": 49,
+  "master": 42,
+  "acciaio": [
+   "151a26",
+   "262f40",
+   "3b475c",
+   "566580",
+   "7a8aa3",
+   "a5b3c7",
+   "d5dee9"
+  ]
+ },
+ "file": {
+  "assets/sprites/campanaro.png": {
+   "px": [
+    672,
+    728
+   ],
+   "pixel_opachi": 37578,
+   "remap_pixel_cambiati": 0,
+   "colori": 18,
+   "alfa_valori": [
+    0,
+    255
+   ]
+  },
+  "assets/sprites/lpc/kaelen.png": {
+   "px": [
+    1280,
+    1232
+   ],
+   "pixel_opachi": 82826,
+   "remap_pixel_cambiati": 0,
+   "colori": 26,
+   "alfa_valori": [
+    0,
+    255
+   ]
+  },
+  "assets/sprites/lpc/lyra.png": {
+   "px": [
+    512,
+    896
+   ],
+   "pixel_opachi": 75629,
+   "remap_pixel_cambiati": 0,
+   "colori": 16,
+   "alfa_valori": [
+    0,
+    255
+   ]
+  },
+  "assets/sprites/lpc/nove.png": {
+   "px": [
+    512,
+    1280
+   ],
+   "pixel_opachi": 98647,
+   "remap_pixel_cambiati": 0,
+   "colori": 18,
+   "alfa_valori": [
+    0,
+    255
+   ]
+  },
+  "assets/sprites/sordina.png": {
+   "px": [
+    384,
+    448
+   ],
+   "pixel_opachi": 17703,
+   "remap_pixel_cambiati": 0,
+   "colori": 15,
+   "alfa_valori": [
+    0,
+    255
+   ]
+  },
+  "assets/sprites/sordina_grave.png": {
+   "px": [
+    384,
+    448
+   ],
+   "pixel_opachi": 23248,
+   "remap_pixel_cambiati": 0,
+   "colori": 16,
+   "alfa_valori": [
+    0,
+    255
+   ]
+  },
+  "assets/sprites/sordina_prima.png": {
+   "px": [
+    384,
+    448
+   ],
+   "pixel_opachi": 17703,
+   "remap_pixel_cambiati": 0,
+   "colori": 13,
+   "alfa_valori": [
+    0,
+    255
+   ]
+  },
+  "assets/textures/ponte/assi.png": {
+   "px": [
+    128,
+    128
+   ],
+   "pixel_opachi": 16384,
+   "remap_pixel_cambiati": 0,
+   "colori": 8,
+   "alfa_valori": [
+    255
+   ]
+  },
+  "assets/textures/ponte/campana.png": {
+   "px": [
+    49,
+    59
+   ],
+   "pixel_opachi": 1833,
+   "remap_pixel_cambiati": 0,
+   "colori": 9,
+   "alfa_valori": [
+    0,
+    255
+   ]
+  },
+  "assets/textures/ponte/campanella.png": {
+   "px": [
+    21,
+    21
+   ],
+   "pixel_opachi": 271,
+   "remap_pixel_cambiati": 0,
+   "colori": 7,
+   "alfa_valori": [
+    0,
+    255
+   ]
+  },
+  "assets/textures/ponte/lanterna.png": {
+   "px": [
+    20,
+    96
+   ],
+   "pixel_opachi": 598,
+   "remap_pixel_cambiati": 0,
+   "colori": 8,
+   "alfa_valori": [
+    0,
+    255
+   ]
+  },
+  "assets/textures/ponte/lanterna_luce.png": {
+   "px": [
+    20,
+    96
+   ],
+   "pixel_opachi": 38,
+   "remap_pixel_cambiati": 0,
+   "colori": 3,
+   "alfa_valori": [
+    0,
+    255
+   ]
+  },
+  "assets/textures/ponte/parapetto.png": {
+   "px": [
+    128,
+    40
+   ],
+   "pixel_opachi": 3368,
+   "remap_pixel_cambiati": 0,
+   "colori": 5,
+   "alfa_valori": [
+    0,
+    255
+   ]
+  },
+  "assets/textures/ponte/pietra.png": {
+   "px": [
+    128,
+    128
+   ],
+   "pixel_opachi": 16384,
+   "remap_pixel_cambiati": 0,
+   "colori": 8,
+   "alfa_valori": [
+    255
+   ]
+  }
+ },
+ "altezze_px": {
+  "kaelen": {
+   "posa": "idle_s[0]",
+   "altezza": 49,
+   "larghezza": 30,
+   "metri_a_32px": 1.53,
+   "dal_suolo": 0
+  },
+  "lyra": {
+   "posa": "idle_s[0]",
+   "altezza": 48,
+   "larghezza": 28,
+   "metri_a_32px": 1.5,
+   "dal_suolo": 0
+  },
+  "nove": {
+   "posa": "idle_s[0]",
+   "altezza": 60,
+   "larghezza": 30,
+   "metri_a_32px": 1.88,
+   "dal_suolo": 0
+  },
+  "campanaro": {
+   "posa": "idle[0]",
+   "altezza": 65,
+   "larghezza": 33,
+   "metri_a_32px": 2.03,
+   "dal_suolo": 0
+  },
+  "sordina": {
+   "posa": "idle[0]",
+   "altezza": 30,
+   "larghezza": 39,
+   "metri_a_32px": 0.94,
+   "dal_suolo": 20
+  },
+  "sordina_prima": {
+   "posa": "idle[0]",
+   "altezza": 30,
+   "larghezza": 39,
+   "metri_a_32px": 0.94,
+   "dal_suolo": 20
+  },
+  "sordina_grave": {
+   "posa": "idle[0]",
+   "altezza": 35,
+   "larghezza": 44,
+   "metri_a_32px": 1.09,
+   "dal_suolo": 18
+  }
+ },
+ "provenienza": {
+  "file_su_disco": 67,
+  "senza_voce": [],
+  "sha256_diversi": []
+ }
+}

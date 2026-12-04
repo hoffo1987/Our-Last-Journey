@@ -1,0 +1,41 @@
+Solaris Fracta: sprite derivati da Liberated Pixel Cup (LPC) e dintorni
+========================================================================
+
+Tutti i PNG di questa cartella (e delle sue sottocartelle) sono rilasciati con licenza
+Creative Commons Attribuzione - Condividi allo stesso modo 3.0 Unported (CC BY-SA 3.0),
+il cui testo integrale è nel file LICENSE accanto a questo. Le opere originali sono state
+offerte dagli autori anche con altre licenze (GPL 3.0, OGA-BY 3.0): qui si usa CC BY-SA 3.0.
+
+Modifiche di Solaris Fracta: composizione degli strati, ricolorazione con mappe a gradiente
+sulla palette del gioco (D-13), contorni uniformati, aggiunte disegnate a mano o in codice
+(canne d'organo, padiglione, nucleo e vapore di NOVE; luce dell'incantesimo di Lyra),
+respiro dell'idle. Programmi: tools/assets/sprites/ (eroi.py, nove.py, build.py).
+
+Crediti per file
+------------------------------------------------------------------------
+
+kaelen.png
+  - Johannes Sjölund (wulax); corpo maschile di base di Stephen Challener (Redshrike)
+    LPC Medieval fantasy character sprites (armatura a piastre, sopravveste, capelli, spadone) - https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+    File usati: BODY_male, BODY_human (basi di Redshrike, come da README dell'archivio),
+    FEET/LEGS/TORSO/HANDS plate_armor, TORSO_chain_armor_jacket_purple, HEAD_hair_blonde
+    (walkcycle, slash, hurt) e WEAPON_longsword 192x192 dell'expansion pack 0.04.
+
+lyra.png
+  - Stephen Challener (Redshrike): female_walkcycle, female_spellcast, female_hurt
+    Liberated Pixel Cup (LPC) Base Assets: modelli dei personaggi - https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+    (CREDITS.TXT dell'archivio, sezione «Stephen Challener (AKA Redshrike)», copiato in
+    sorgenti/lpc_base/CREDITS.TXT)
+  - Luke Mehl: veste (torso/clothes/robe/female, walk, spellcast, hurt)
+    Female mage clothing set (veste femminile), via Universal LPC Spritesheet Character Generator - https://opengameart.org/content/female-mage-clothing-set
+  - Manuel Riecke (MrBeast), JaidynReiman: capelli lunghi (hair/long/adult, walk, spellcast, hurt)
+    Capelli lunghi LPC (hair/long), via Universal LPC Spritesheet Character Generator - https://opengameart.org/content/lpc-expanded-hair
+
+nove.png
+  - Skorpio: Armor2Walk, Armor2Shoot, Armor2Hurt
+    Skorpio's SciFi Sprite Pack (Armor2), base ridipinta di NOVE - https://opengameart.org/content/lpc-skorpios-scifi-sprite-pack
+    (License.txt dell'archivio: «Skorpio's Sprite Pack (C) 2012, Released under CC-BY-SA 3.0
+    and GNU GPL 3», copiato in sorgenti/skorpio/License.txt)
+
+Le sorgenti non modificate sono in sorgenti/, con gli URL e gli sha256 registrati in
+assets/provenance/sprites.json.

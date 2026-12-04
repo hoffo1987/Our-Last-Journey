@@ -1,0 +1,615 @@
+{
+  "generato_da": "tools/audio/misura.py",
+  "comando_ebur128": "ffmpeg -hide_banner -nostats -i {file} -af ebur128=peak=true -f null -",
+  "soglie_giunzione_dichiarate": {
+    "G1_salto_su_p99": 1.0,
+    "G2_click_su_p999": 1.0,
+    "G3_drms50_su_p99": 1.0,
+    "G4_drms1s_dB": 3.0
+  },
+  "brani": {
+    "titolo": {
+      "file": "assets/audio/musica/titolo.ogg",
+      "bytes": 1147661,
+      "durata_s": 80.0,
+      "campioni": 3528000,
+      "sr": 44100,
+      "kbps": 114.8,
+      "ebur128": {
+        "I_LUFS": -16.0,
+        "LRA_LU": 10.2,
+        "TP_dBTP": -1.9
+      },
+      "A1_loudness_ok": true,
+      "A2_true_peak_ok": true,
+      "giunzione": {
+        "misure": {
+          "salto_abs": 0.0031046494841575623,
+          "G1_salto_su_p99": 0.0571670410797876,
+          "G2_click_su_p999": 0.00016262380531642854,
+          "drms50_dB": 11.4265515020962,
+          "drms50_p99_interno_dB": 12.1534396242372,
+          "G3_drms50_su_p99": 0.9401907489060635,
+          "G4_drms1s_dB": 0.6010185497630722,
+          "drms1s_dB": 0.6010185497630722
+        },
+        "soglie": {
+          "G1_salto_su_p99": 1.0,
+          "G2_click_su_p999": 1.0,
+          "G3_drms50_su_p99": 1.0,
+          "G4_drms1s_dB": 3.0
+        },
+        "esiti": {
+          "G1_salto_su_p99": true,
+          "G2_click_su_p999": true,
+          "G3_drms50_su_p99": true,
+          "G4_drms1s_dB": true
+        },
+        "passa": true
+      },
+      "estratto_ascolto": "docs/gate2/evidence/audio/ascolto/titolo-giunzione.ogg",
+      "resa": {
+        "guadagno_dB": 13.1,
+        "riduzione_massima_limitatore_dB": 0.0,
+        "raccordo_8ms": false,
+        "periodicita_residuo_dB": -173.5
+      }
+    },
+    "ponte": {
+      "file": "assets/audio/musica/ponte.ogg",
+      "bytes": 1180132,
+      "durata_s": 71.4894,
+      "campioni": 3152681,
+      "sr": 44100,
+      "kbps": 132.1,
+      "ebur128": {
+        "I_LUFS": -16.1,
+        "LRA_LU": 2.8,
+        "TP_dBTP": -3.0
+      },
+      "A1_loudness_ok": true,
+      "A2_true_peak_ok": true,
+      "giunzione": {
+        "misure": {
+          "salto_abs": 0.05292452871799469,
+          "G1_salto_su_p99": 0.75786328811431,
+          "G2_click_su_p999": 0.6020273601186529,
+          "drms50_dB": 7.88627388010735,
+          "drms50_p99_interno_dB": 9.450717847662501,
+          "G3_drms50_su_p99": 0.8344629484476574,
+          "G4_drms1s_dB": 0.8151816202461504,
+          "drms1s_dB": 0.8151816202461504
+        },
+        "soglie": {
+          "G1_salto_su_p99": 1.0,
+          "G2_click_su_p999": 1.0,
+          "G3_drms50_su_p99": 1.0,
+          "G4_drms1s_dB": 3.0
+        },
+        "esiti": {
+          "G1_salto_su_p99": true,
+          "G2_click_su_p999": true,
+          "G3_drms50_su_p99": true,
+          "G4_drms1s_dB": true
+        },
+        "passa": true
+      },
+      "estratto_ascolto": "docs/gate2/evidence/audio/ascolto/ponte-giunzione.ogg",
+      "lavorazione": {
+        "guadagno_dB": -3.5,
+        "raccordo_8ms": false,
+        "originale_ebur128": {
+          "I_LUFS": -12.5,
+          "LRA_LU": 2.8,
+          "TP_dBTP": 0.2
+        },
+        "sha256_membro_zip": "34bda6381912109390c788d5f475f767d86941fbf8cfe29b1c2e4c0923b37961",
+        "giunzione_originale": {
+          "misure": {
+            "salto_abs": 0.07313111424446106,
+            "G1_salto_su_p99": 0.6835278316363709,
+            "G2_click_su_p999": 0.6277195675657831,
+            "drms50_dB": 7.801288606507104,
+            "drms50_p99_interno_dB": 9.340941714460604,
+            "G3_drms50_su_p99": 0.835171532483713,
+            "G4_drms1s_dB": 0.8077517223470352,
+            "drms1s_dB": 0.8077517223470352
+          },
+          "soglie": {
+            "G1_salto_su_p99": 1.0,
+            "G2_click_su_p999": 1.0,
+            "G3_drms50_su_p99": 1.0,
+            "G4_drms1s_dB": 3.0
+          },
+          "esiti": {
+            "G1_salto_su_p99": true,
+            "G2_click_su_p999": true,
+            "G3_drms50_su_p99": true,
+            "G4_drms1s_dB": true
+          },
+          "passa": true
+        }
+      }
+    },
+    "battaglia": {
+      "file": "assets/audio/musica/battaglia.ogg",
+      "bytes": 1807694,
+      "durata_s": 113.5484,
+      "campioni": 5007484,
+      "sr": 44100,
+      "kbps": 127.4,
+      "ebur128": {
+        "I_LUFS": -16.0,
+        "LRA_LU": 6.1,
+        "TP_dBTP": -2.6
+      },
+      "A1_loudness_ok": true,
+      "A2_true_peak_ok": true,
+      "giunzione": {
+        "misure": {
+          "salto_abs": 0.021298736333847046,
+          "G1_salto_su_p99": 0.32209099329198543,
+          "G2_click_su_p999": 0.11126592287324213,
+          "drms50_dB": 2.623532398821304,
+          "drms50_p99_interno_dB": 7.269325032091707,
+          "G3_drms50_su_p99": 0.36090453890000257,
+          "G4_drms1s_dB": 0.3254300846045055,
+          "drms1s_dB": 0.3254300846045055
+        },
+        "soglie": {
+          "G1_salto_su_p99": 1.0,
+          "G2_click_su_p999": 1.0,
+          "G3_drms50_su_p99": 1.0,
+          "G4_drms1s_dB": 3.0
+        },
+        "esiti": {
+          "G1_salto_su_p99": true,
+          "G2_click_su_p999": true,
+          "G3_drms50_su_p99": true,
+          "G4_drms1s_dB": true
+        },
+        "passa": true
+      },
+      "estratto_ascolto": "docs/gate2/evidence/audio/ascolto/battaglia-giunzione.ogg",
+      "lavorazione": {
+        "guadagno_dB": -2.9,
+        "raccordo_8ms": true,
+        "originale_ebur128": {
+          "I_LUFS": -13.1,
+          "LRA_LU": 6.1,
+          "TP_dBTP": -0.1
+        },
+        "sha256_membro_zip": "f957434432f49f5cc0a4d81351304d7daa646af5bcbeaccc29d47224cd40fb8f",
+        "giunzione_originale": {
+          "misure": {
+            "salto_abs": 0.38061071932315826,
+            "G1_salto_su_p99": 4.084807837907065,
+            "G2_click_su_p999": 0.26019124266948795,
+            "drms50_dB": 3.295632113585773,
+            "drms50_p99_interno_dB": 7.225640446991704,
+            "G3_drms50_su_p99": 0.4561024227212778,
+            "G4_drms1s_dB": 0.2770612340647922,
+            "drms1s_dB": 0.2770612340647922
+          },
+          "soglie": {
+            "G1_salto_su_p99": 1.0,
+            "G2_click_su_p999": 1.0,
+            "G3_drms50_su_p99": 1.0,
+            "G4_drms1s_dB": 3.0
+          },
+          "esiti": {
+            "G1_salto_su_p99": false,
+            "G2_click_su_p999": true,
+            "G3_drms50_su_p99": true,
+            "G4_drms1s_dB": true
+          },
+          "passa": false
+        }
+      }
+    }
+  },
+  "sfx": {
+    "colpo": {
+      "file": "assets/audio/sfx/colpo.ogg",
+      "bytes": 7626,
+      "durata_s": 0.481,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -5.6,
+      "TP_dBTP_4x_numpy": -5.62,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "colpo-critico": {
+      "file": "assets/audio/sfx/colpo-critico.ogg",
+      "bytes": 10469,
+      "durata_s": 0.787,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -3.7,
+      "TP_dBTP_4x_numpy": -3.72,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "risonanza-incrinata": {
+      "file": "assets/audio/sfx/risonanza-incrinata.ogg",
+      "bytes": 14291,
+      "durata_s": 0.89,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -5.8,
+      "TP_dBTP_4x_numpy": -5.8,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "infranto": {
+      "file": "assets/audio/sfx/infranto.ogg",
+      "bytes": 18727,
+      "durata_s": 1.318,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -2.8,
+      "TP_dBTP_4x_numpy": -2.7,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "barriera": {
+      "file": "assets/audio/sfx/barriera.ogg",
+      "bytes": 15965,
+      "durata_s": 1.437,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -8.0,
+      "TP_dBTP_4x_numpy": -7.98,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "contrattacco": {
+      "file": "assets/audio/sfx/contrattacco.ogg",
+      "bytes": 8357,
+      "durata_s": 0.493,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -5.8,
+      "TP_dBTP_4x_numpy": -5.79,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "campana-ponte": {
+      "file": "assets/audio/sfx/campana-ponte.ogg",
+      "bytes": 20837,
+      "durata_s": 5.602,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -6.2,
+      "TP_dBTP_4x_numpy": -6.16,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "cadenza": {
+      "file": "assets/audio/sfx/cadenza.ogg",
+      "bytes": 24072,
+      "durata_s": 2.729,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -3.0,
+      "TP_dBTP_4x_numpy": -3.04,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "ko": {
+      "file": "assets/audio/sfx/ko.ogg",
+      "bytes": 8087,
+      "durata_s": 0.772,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -6.0,
+      "TP_dBTP_4x_numpy": -5.96,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "ritardo": {
+      "file": "assets/audio/sfx/ritardo.ogg",
+      "bytes": 9005,
+      "durata_s": 0.683,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -8.9,
+      "TP_dBTP_4x_numpy": -8.9,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "anticipo": {
+      "file": "assets/audio/sfx/anticipo.ogg",
+      "bytes": 8639,
+      "durata_s": 0.612,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -9.1,
+      "TP_dBTP_4x_numpy": -9.06,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "ui-sposta": {
+      "file": "assets/audio/sfx/ui-sposta.ogg",
+      "bytes": 4272,
+      "durata_s": 0.07,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -15.5,
+      "TP_dBTP_4x_numpy": -15.5,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "ui-conferma": {
+      "file": "assets/audio/sfx/ui-conferma.ogg",
+      "bytes": 6382,
+      "durata_s": 0.351,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -12.0,
+      "TP_dBTP_4x_numpy": -12.0,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "ui-annulla": {
+      "file": "assets/audio/sfx/ui-annulla.ogg",
+      "bytes": 4755,
+      "durata_s": 0.205,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -12.9,
+      "TP_dBTP_4x_numpy": -12.86,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "sfiato": {
+      "file": "assets/audio/sfx/sfiato.ogg",
+      "bytes": 22824,
+      "durata_s": 1.9,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -5.6,
+      "TP_dBTP_4x_numpy": -5.78,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "servo": {
+      "file": "assets/audio/sfx/servo.ogg",
+      "bytes": 9104,
+      "durata_s": 0.584,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -11.8,
+      "TP_dBTP_4x_numpy": -11.85,
+      "A2_true_peak_ok": true,
+      "licenza": "PROPRIO"
+    },
+    "passi-pietra-1": {
+      "file": "assets/audio/sfx/passi-pietra-1.ogg",
+      "bytes": 7345,
+      "durata_s": 0.37,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -13.9,
+      "TP_dBTP_4x_numpy": -13.93,
+      "A2_true_peak_ok": true,
+      "licenza": "CC0-1.0"
+    },
+    "passi-pietra-2": {
+      "file": "assets/audio/sfx/passi-pietra-2.ogg",
+      "bytes": 7357,
+      "durata_s": 0.354,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -14.4,
+      "TP_dBTP_4x_numpy": -14.38,
+      "A2_true_peak_ok": true,
+      "licenza": "CC0-1.0"
+    },
+    "passi-pietra-3": {
+      "file": "assets/audio/sfx/passi-pietra-3.ogg",
+      "bytes": 7142,
+      "durata_s": 0.329,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -14.0,
+      "TP_dBTP_4x_numpy": -14.04,
+      "A2_true_peak_ok": true,
+      "licenza": "CC0-1.0"
+    },
+    "passi-pietra-4": {
+      "file": "assets/audio/sfx/passi-pietra-4.ogg",
+      "bytes": 7153,
+      "durata_s": 0.32,
+      "canali": 1,
+      "TP_dBTP_ffmpeg": -14.4,
+      "TP_dBTP_4x_numpy": -14.43,
+      "A2_true_peak_ok": true,
+      "licenza": "CC0-1.0"
+    }
+  },
+  "sfiato_note": [
+    {
+      "nota": "E4",
+      "attesa_hz": 329.63,
+      "misurata_hz": 328.38,
+      "scarto_cent": -6.6,
+      "sopra_il_fondo_dB": 32.3
+    },
+    {
+      "nota": "G4",
+      "attesa_hz": 392.0,
+      "misurata_hz": 391.64,
+      "scarto_cent": -1.6,
+      "sopra_il_fondo_dB": 27.4
+    },
+    {
+      "nota": "A4",
+      "attesa_hz": 440.0,
+      "misurata_hz": 440.08,
+      "scarto_cent": 0.3,
+      "sopra_il_fondo_dB": 25.6
+    }
+  ],
+  "A6_peso": {
+    "bytes": 4357896,
+    "MB": 4.358,
+    "limite_MB": 15,
+    "ok": true,
+    "musica_bytes": 4135487,
+    "sfx_bytes": 222409,
+    "file": 23
+  },
+  "ponte_alternativa_scartata": {
+    "opera": "Exploration4 - Prairie Nights (stesso archivio, CC0)",
+    "sha256_membro_zip": "c206948bb882dd9e88d98045efce0fdcef1c5dfe59f3b45ac470b566e78a30fe",
+    "stato": "non consegnato",
+    "motivo": "la giunzione non passa G3; la soglia è dichiarata prima della misura e non si sposta",
+    "originale_ebur128": {
+      "I_LUFS": -12.8,
+      "LRA_LU": 1.1,
+      "TP_dBTP": -0.0
+    },
+    "giunzione_originale": {
+      "misure": {
+        "salto_abs": 0.07179765251930803,
+        "G1_salto_su_p99": 0.5418229994243623,
+        "G2_click_su_p999": 0.30923779920409966,
+        "drms50_dB": 13.13296441571682,
+        "drms50_p99_interno_dB": 11.707442378455099,
+        "G3_drms50_su_p99": 1.1217620374442392,
+        "G4_drms1s_dB": 1.7315318225374234,
+        "drms1s_dB": 1.7315318225374234
+      },
+      "soglie": {
+        "G1_salto_su_p99": 1.0,
+        "G2_click_su_p999": 1.0,
+        "G3_drms50_su_p99": 1.0,
+        "G4_drms1s_dB": 3.0
+      },
+      "esiti": {
+        "G1_salto_su_p99": true,
+        "G2_click_su_p999": true,
+        "G3_drms50_su_p99": false,
+        "G4_drms1s_dB": true
+      },
+      "passa": false
+    },
+    "estratto_ascolto": "docs/gate2/evidence/audio/ascolto/ponte-alternativa-prairie-nights-giunzione.ogg"
+  },
+  "browser_offline": {
+    "comando": "node e2e/audio.mjs docs/gate2/evidence/audio",
+    "nota": "OfflineAudioContext in Chromium headless: misura l'uscita del motore, non l'hardware audio",
+    "controlli_passati": 31,
+    "controlli_totali": 31,
+    "loop": {
+      "titolo": {
+        "campioni_decodificati": 3528000,
+        "campioni_attesi": 3528000,
+        "sample_rate": 44100,
+        "loopStart": 0,
+        "loopEnd": 80,
+        "errore_massimo_vs_file": 0,
+        "picco_intorno_alla_giunzione": 0.33584311604499817,
+        "rms_minimo_10ms_alla_giunzione_dB": -30.74614992281655
+      },
+      "ponte": {
+        "campioni_decodificati": 3152681,
+        "campioni_attesi": 3152681,
+        "sample_rate": 44100,
+        "loopStart": 0,
+        "loopEnd": 71.48936507936509,
+        "errore_massimo_vs_file": 0,
+        "picco_intorno_alla_giunzione": 0.6853625178337097,
+        "rms_minimo_10ms_alla_giunzione_dB": -21.53903454312081
+      },
+      "battaglia": {
+        "campioni_decodificati": 5007484,
+        "campioni_attesi": 5007484,
+        "sample_rate": 44100,
+        "loopStart": 0,
+        "loopEnd": 113.54839002267573,
+        "errore_massimo_vs_file": 0,
+        "picco_intorno_alla_giunzione": 0.7100752592086792,
+        "rms_minimo_10ms_alla_giunzione_dB": -17.953338580792156
+      }
+    },
+    "stem": {
+      "clic_misurati": 6,
+      "scarto_massimo_campioni": 0,
+      "scarto_massimo_ms": 0,
+      "errore_ampiezza_somma": 0,
+      "primo_clic_solo_base": 0.5,
+      "livello_minimo_nel_passaggio_dB": -1.5814970451474054e-13,
+      "livello_finale_dB": 3.010299959008229
+    },
+    "duck": {
+      "durata_mossa_ms": 2800,
+      "durante_medio_dB": -6.001845415430135,
+      "durante_min_dB": -6.009432640708442,
+      "durante_max_dB": -5.9924512483363035,
+      "dopo_dB": -0.0016415644992772243,
+      "prima_dB": 0,
+      "brano_vero_durante_dB": -6.000000496702029,
+      "brano_vero_dopo_dB": 0
+    },
+    "volumi": {
+      "musica_a_1_dB": -0.0001238818986461882,
+      "musica_a_meta_dB": -12.041199826559248,
+      "musica_a_zero": 0
+    },
+    "sfx": {
+      "decodificati": 20,
+      "attesi": 20,
+      "colpo_sinistra_picco": 0.5216024518013,
+      "colpo_destra_picco": 0,
+      "colpo_file_picco": 0.5216024518013,
+      "sfiato_destra_picco": 0.5131980180740356,
+      "sfiato_sinistra_picco": 3.1424316846926154e-17,
+      "cadenza_durata_ms": 2728.8662131519272,
+      "cadenza_ms_tabella": 2800,
+      "durate_s": {
+        "ui-sposta": 0.07024943310657597,
+        "ui-conferma": 0.3506575963718821,
+        "ui-annulla": 0.20476190476190476,
+        "colpo": 0.48115646258503403,
+        "colpo-critico": 0.7870068027210885,
+        "risonanza-incrinata": 0.8904988662131519,
+        "infranto": 1.3181859410430838,
+        "contrattacco": 0.4932199546485261,
+        "barriera": 1.4370521541950114,
+        "ritardo": 0.6834240362811791,
+        "anticipo": 0.6115646258503401,
+        "sfiato": 1.900249433106576,
+        "servo": 0.5835374149659864,
+        "cadenza": 2.7288662131519272,
+        "ko": 0.7724489795918368,
+        "campana-ponte": 5.602358276643991,
+        "passi-pietra": 0.37
+      },
+      "problemi": [
+        "sfx:sconosciuto: non-esiste"
+      ]
+    },
+    "limitatore": {
+      "attivo": true,
+      "sotto_soglia_differenza_dB": -0.00012390901539288652,
+      "sovraccarico_picco_senza_dBFS": 5.066745351507652,
+      "sovraccarico_picco_con_dBFS": -1.8404086748396622,
+      "sovraccarico_picco_con_attacco_compreso_dBFS": -1.8404054753201051,
+      "brano_piu_effetti_picco_senza_dBFS": 8.614832827278278,
+      "brano_piu_effetti_picco_con_dBFS": -1.06934367837062
+    },
+    "variante": {
+      "chiesto": "titolo-A",
+      "suona": "titolo",
+      "rms_dB": -26.656347019263883,
+      "problemi": [
+        "cue: titolo-A non esiste: suona «titolo»"
+      ]
+    },
+    "mancante": {
+      "eccezione": false,
+      "picco_uscita": 0,
+      "problemi": [
+        "cue",
+        "manifesto",
+        "file",
+        "file"
+      ]
+    }
+  },
+  "riepilogo": {
+    "A1": true,
+    "A2": true,
+    "A3_file": {
+      "titolo": true,
+      "ponte": true,
+      "battaglia": true
+    },
+    "A3_ascolto_umano": "da fare: nessuno ha ascoltato le giunzioni (estratti in docs/gate2/evidence/audio/ascolto/)",
+    "A6": true
+  }
+}

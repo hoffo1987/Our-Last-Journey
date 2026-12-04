@@ -8,6 +8,7 @@ import {
   chooseEnemyAction, heroStats, embedFromMenu, recoverAfterFight, restAtBrace, exportParty, HIDDEN_NAME,
 } from '../src/combat/index.js';
 import { RULES } from '../src/data/combat/rules.js';
+import { ABILITIES } from '../src/data/combat/abilities.js';
 import { tick } from '../src/combat/timeline.js';
 import { POLICIES } from '../sim/policies.js';
 import { bossParty } from '../sim/scenarios.js';
@@ -259,6 +260,35 @@ test('Controcanto: serve il patto del falò, i tre in piedi e mezza Cadenza cias
   assert.equal(boss(r.state).shield, 2, '2 forzati + 1 di Frattura, solo il primo colpo incrina');
   assert.equal(unit(r.state, 'lyra').at, s.now + RULES.rank.heavy * tick(unit(s, 'lyra').speed), 'rango pesante');
   assert.equal(has(r.state), false);
+});
+
+test('Controcanto: al più due volte per scontro, e la vista dice quante ne restano', () => {
+  const full = (st) => twin(st, (x) => { for (const h of ['kaelen', 'lyra', 'nove']) unit(x, h).gauge = 100; });
+  const has = (st) => legal(st).some((a) => a.type === 'controcanto');
+  let s = full(createBattle('E5', bossParty('typical', true), 3));
+  assert.equal(RULES.controcanto.perBattle, 2);
+  assert.equal(observe(s).controcanto.usesLeft, 2);
+  for (let n = 1; n <= RULES.controcanto.perBattle; n++) {
+    assert.equal(has(s), true, `Controcanto n. ${n} disponibile`);
+    s = act(s, { type: 'controcanto', target: 'e1' }).state;
+    assert.equal(s.controcantoUses, n);
+    s = full(s);
+    while (unit(s, s.current).side !== 'hero') s = step(s).state;
+    s = full(s);
+    assert.equal(observe(s).controcanto.usesLeft, RULES.controcanto.perBattle - n);
+  }
+  assert.equal(has(s), false, 'il terzo non è una mossa legale, anche a Cadenza piena');
+  assert.equal(observe(s).controcanto.ready, false);
+  assert.throws(() => applyAction(s, { type: 'controcanto', target: 'e1' }));
+  // Senza patto non ce n'è nessuno da contare.
+  assert.equal(observe(createBattle('E5', bossParty('typical', false), 3)).controcanto.usesLeft, 0);
+});
+
+test('Controcanto: tre colpi leggeri — fa meno danno della Cadenza di Kaelen, il suo valore è ciò che tiene', () => {
+  const sum = RULES.controcanto.hits.reduce((a, h) => a + h.power, 0);
+  assert.ok(sum <= ABILITIES.k_step.power, `somma delle potenze ${sum} ≤ Passo Avanti ${ABILITIES.k_step.power}`);
+  assert.deepEqual(RULES.controcanto.hits.map((h) => h.hero), ['kaelen', 'lyra', 'nove']);
+  assert.equal(RULES.controcanto.forcedBreak, 2);
 });
 
 test("Controcanto in Fase 2: dissolve lo stadio d'Eclissi, richiama i cancellati, concede due turni limpidi", () => {

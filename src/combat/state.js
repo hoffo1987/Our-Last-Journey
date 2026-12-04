@@ -119,7 +119,7 @@ export function initialState(encounterId, partyState, seed) {
     now: 0, seq: 0, turnCount: 0, current: null, enemyCount: 0,
     units: [], wave: -1,
     party: { fragments: party.fragments, flags: party.flags, items: party.items },
-    registro: {}, eclipse: { stage: 0, counter: 0, sinceErase: 0 },
+    registro: {}, eclipse: { stage: 0, counter: 0, sinceErase: 0 }, controcantoUses: 0,
     lastHeroActor: null, rimando: 0,
     turnFlags: { stance: false, vampata: false },
     heroHpFloor: 0, over: null, overReason: null, openingEvents: [],

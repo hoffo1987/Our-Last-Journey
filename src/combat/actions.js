@@ -34,6 +34,7 @@ function targetsFor(state, actor, kind) {
 
 export function controcantoReady(state) {
   if (!state.party.flags.pact) return false;
+  if (state.controcantoUses >= RULES.controcanto.perBattle) return false;
   return HERO_IDS.every((h) => { const u = unitById(state, h); return u.present && u.alive && u.gauge >= RULES.controcanto.gaugeCost; });
 }
 
@@ -193,6 +194,7 @@ function resolveControcanto(state, u, action, mult, punished, ctx) {
   const C = RULES.controcanto;
   const target = unitById(state, action.target);
   emit(ctx, EV.CONTROCANTO, { unitId: u.id, targetId: target.id });
+  state.controcantoUses += 1;
   for (const h of HERO_IDS) unitById(state, h).gauge -= C.gaugeCost;
   const kaelen = unitById(state, 'kaelen');
   if (kaelen.posture !== 'frattura') { kaelen.posture = 'frattura'; emit(ctx, EV.POSTURE_CHANGE, { unitId: 'kaelen', posture: 'frattura' }); }

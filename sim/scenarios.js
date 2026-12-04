@@ -39,8 +39,10 @@ export const BOSS_SCENARIOS = [
   B('typ_pact_imperfect_v', 'typical', true, 'imperfect', { vampata: 'emergency' }, "Esperta imperfetta ε=0,2 · tipico · Controcanto · Vampata d'emergenza (C12)"),
   B('typ_pact_imperfect', 'typical', true, 'imperfect', {}, 'Esperta imperfetta ε=0,2 · tipico · Controcanto · senza Vampata'),
   B('typ_nopact_imperfect_v', 'typical', false, 'imperfect', { vampata: 'emergency' }, "Esperta imperfetta ε=0,2 · tipico · senza Controcanto · Vampata d'emergenza"),
-  B('typ_pact_greedy', 'typical', true, 'greedy', {}, 'Ignora Timeline e Break · tipico (C4)'),
-  B('seven_pact_greedy', 'seven', true, 'greedy', {}, 'Ignora Timeline e Break · 7 incastonati'),
+  B('typ_pact_greedy', 'typical', true, 'greedy', {}, 'Ignora Timeline e Break · tipico · Controcanto · senza Vampata (C4)'),
+  B('typ_pact_greedy_v', 'typical', true, 'greedy', { vampata: 'emergency' }, "Ignora Timeline e Break · tipico · Vampata d'emergenza (C4+V)"),
+  B('seven_pact_greedy', 'seven', true, 'greedy', {}, 'Ignora Timeline e Break · 7 incastonati dal menu (C4/7)'),
+  B('typ_nopact_greedy', 'typical', false, 'greedy', {}, 'Ignora Timeline e Break · tipico · senza Controcanto'),
   B('typ_pact_random', 'typical', true, 'random', {}, 'Casuale · tipico (C5)'),
   B('zero_pact_random', 'zero', true, 'random', {}, 'Casuale · 0 incastonati (7 Vampate possibili)'),
   B('abl_noPosture', 'typical', true, 'expert', { noPosture: true }, 'Ablazione: esperta senza cambi di postura'),
@@ -58,3 +60,9 @@ export const CHAIN_SCENARIOS = [
   { id: 'chain_imperfect', kind: 'chain', policy: 'imperfect', opts: {}, label: 'Esperta imperfetta ε=0,2' },
   { id: 'chain_random', kind: 'chain', policy: 'random', opts: {}, label: 'Casuale' },
 ];
+
+// Scenari da cui dipende un target a soglia: `npm run sim` li ripete su blocchi di semi disgiunti
+// (BILANCIAMENTO §1.1) per mostrare che l'esito non dipende dal seme scelto.
+export const REPLICATED = ['typ_pact_expert', 'typ_pact_expert_v', 'typ_pact_greedy', 'typ_pact_greedy_v', 'seven_pact_greedy',
+  'typ_pact_random', 'zero_pact_random', 'typ_pact_imperfect_v', 'zero_pact_expert', 'seven_pact_expert', 'burn_pact_expert'];
+export const REPLICA_STRIDE = 1_000_003; // base del blocco k = seme + k × passo (blocchi disgiunti finché battaglie < passo)

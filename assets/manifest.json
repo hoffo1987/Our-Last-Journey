@@ -1,0 +1,455 @@
+{
+  "generated_by": "tools/assets/manifest.py",
+  "assets": [
+    {
+      "id": "atlante-campanaro",
+      "type": "json",
+      "url": "assets/sprites/campanaro.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite",
+      "bytes": 1202,
+      "sha256": "7e0865f647bea3779f0fc726117c06b1b1139c8c8f6d99a91ef57701805813a8"
+    },
+    {
+      "id": "atlante-kaelen",
+      "type": "json",
+      "url": "assets/sprites/kaelen.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite",
+      "bytes": 1601,
+      "sha256": "0b0454f4d3bc428c2030fd64f8897e24bc67e3887755bcbfd138de3174a352a8"
+    },
+    {
+      "id": "atlante-lyra",
+      "type": "json",
+      "url": "assets/sprites/lyra.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite",
+      "bytes": 1598,
+      "sha256": "a9ff8ff51fe4cf0a2e78ff956db938df85f0949c7f0b1c51ed75d2f8fedfe89c"
+    },
+    {
+      "id": "atlante-nove",
+      "type": "json",
+      "url": "assets/sprites/nove.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite",
+      "bytes": 2032,
+      "sha256": "6d40a9793b91cf7b226402b6ba69de326607d8527de3aeabea4ac2681bafc592"
+    },
+    {
+      "id": "atlante-sordina",
+      "type": "json",
+      "url": "assets/sprites/sordina.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite",
+      "bytes": 1265,
+      "sha256": "abbc82414c0b2c9edb45453b1437ff1e054cc8b9a9f98ea4d2a7dc1d14709dea"
+    },
+    {
+      "id": "atlante-sordina-grave",
+      "type": "json",
+      "url": "assets/sprites/sordina_grave.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite",
+      "bytes": 1271,
+      "sha256": "326b26ff3466e3b70e189cc7237cc7c39d5ed18687352f28fdb29b5f330a52c2"
+    },
+    {
+      "id": "atlante-sordina-prima",
+      "type": "json",
+      "url": "assets/sprites/sordina_prima.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite",
+      "bytes": 1271,
+      "sha256": "048f67969d04c56bc329427b68d6102f7056663ab9c9338176a76820dbbf525d"
+    },
+    {
+      "id": "musica-battaglia",
+      "type": "audio",
+      "url": "assets/audio/musica/battaglia.ogg",
+      "group": "atto1",
+      "license": "CC0-1.0",
+      "provenance": "assets/provenance/audio.json#junkala-battaglia",
+      "bytes": 1807694,
+      "sha256": "db35c2580fadddc6cc8839ed5844146705f2a0c58ca5c2a76125432da82f633f"
+    },
+    {
+      "id": "musica-ponte",
+      "type": "audio",
+      "url": "assets/audio/musica/ponte.ogg",
+      "group": "atto1",
+      "license": "CC0-1.0",
+      "provenance": "assets/provenance/audio.json#junkala-ponte",
+      "bytes": 1180132,
+      "sha256": "8fbdb9b1446d978e0e589872f63560b5f14407ba51bf983a3b0e73c64d1821f5"
+    },
+    {
+      "id": "ponte-texture",
+      "type": "json",
+      "url": "assets/textures/ponte.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#atlanti-sprite",
+      "bytes": 1859,
+      "sha256": "4bc916f0c475f8c90e6d3c538b311b00cb21fbf2e2edf79ac2cfec67ff0d8833"
+    },
+    {
+      "id": "sfx-anticipo",
+      "type": "audio",
+      "url": "assets/audio/sfx/anticipo.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 8639,
+      "sha256": "e8fd80258bd2cdd43e13d799e79839f94bd30660db9e216d08b6397e19d160c1"
+    },
+    {
+      "id": "sfx-barriera",
+      "type": "audio",
+      "url": "assets/audio/sfx/barriera.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 15965,
+      "sha256": "7b3a1bca20b38e967590bfc658e304f3dc15ee6e21ee8957d8154d9e63b5f559"
+    },
+    {
+      "id": "sfx-cadenza",
+      "type": "audio",
+      "url": "assets/audio/sfx/cadenza.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 24072,
+      "sha256": "305adc373091eee465a7f30867f3d719fab1c7edba54118a0b9234631790ab8b"
+    },
+    {
+      "id": "sfx-campana-ponte",
+      "type": "audio",
+      "url": "assets/audio/sfx/campana-ponte.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 20837,
+      "sha256": "1172d5bc8d6e5979b3a03e2f7aa5eeef9b04725bd66694184f57d1d151023941"
+    },
+    {
+      "id": "sfx-colpo",
+      "type": "audio",
+      "url": "assets/audio/sfx/colpo.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 7626,
+      "sha256": "be7ab8a9504dc0ed7575d59dd897ae58a341ae45d901e16f0c6ef56b06f766dc"
+    },
+    {
+      "id": "sfx-colpo-critico",
+      "type": "audio",
+      "url": "assets/audio/sfx/colpo-critico.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 10469,
+      "sha256": "0625a5d3bbab16f40a8ad315d67c446c0572e00916e6ba0784b9db54f3059eb8"
+    },
+    {
+      "id": "sfx-contrattacco",
+      "type": "audio",
+      "url": "assets/audio/sfx/contrattacco.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 8357,
+      "sha256": "20096d180fb74ef9cd9d04ef584687c267504194394d1bda9a52ff45c45e03c0"
+    },
+    {
+      "id": "sfx-infranto",
+      "type": "audio",
+      "url": "assets/audio/sfx/infranto.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 18727,
+      "sha256": "e0aeb934014d78cf7233b7571acbbfb754f2e158b75ca7bb51af0ed5f850a968"
+    },
+    {
+      "id": "sfx-ko",
+      "type": "audio",
+      "url": "assets/audio/sfx/ko.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 8087,
+      "sha256": "e0c6ae21627f5e19cc0f00a76a6d024a68cda411d2bc694c1450963f89f0323c"
+    },
+    {
+      "id": "sfx-passi-pietra-1",
+      "type": "audio",
+      "url": "assets/audio/sfx/passi-pietra-1.ogg",
+      "group": "atto1",
+      "license": "CC0-1.0",
+      "provenance": "assets/provenance/audio.json#sfx-passi-pietra",
+      "bytes": 7345,
+      "sha256": "21b80de58cdb330138194fbbd3aa23b9dfcf481f317df6b7d6e00fcaa7443ac7"
+    },
+    {
+      "id": "sfx-passi-pietra-2",
+      "type": "audio",
+      "url": "assets/audio/sfx/passi-pietra-2.ogg",
+      "group": "atto1",
+      "license": "CC0-1.0",
+      "provenance": "assets/provenance/audio.json#sfx-passi-pietra",
+      "bytes": 7357,
+      "sha256": "0b9fbb40fb5f1abef0abd0bfe949ed45f170dcc6b12c059c92c5d8493aa99b99"
+    },
+    {
+      "id": "sfx-passi-pietra-3",
+      "type": "audio",
+      "url": "assets/audio/sfx/passi-pietra-3.ogg",
+      "group": "atto1",
+      "license": "CC0-1.0",
+      "provenance": "assets/provenance/audio.json#sfx-passi-pietra",
+      "bytes": 7142,
+      "sha256": "6f7528ffcd6b3c23227df908de5962269595c816d88181e748ff3eea2b4cc49e"
+    },
+    {
+      "id": "sfx-passi-pietra-4",
+      "type": "audio",
+      "url": "assets/audio/sfx/passi-pietra-4.ogg",
+      "group": "atto1",
+      "license": "CC0-1.0",
+      "provenance": "assets/provenance/audio.json#sfx-passi-pietra",
+      "bytes": 7153,
+      "sha256": "4250924f6e777e4f1193ac1a8f6ac883e1164c4acc390a95db5cb08b65618e67"
+    },
+    {
+      "id": "sfx-risonanza-incrinata",
+      "type": "audio",
+      "url": "assets/audio/sfx/risonanza-incrinata.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 14291,
+      "sha256": "92341281bdcd2175fdcef48f3d95861b534fdf8e1cda2150993d093bfa1e935a"
+    },
+    {
+      "id": "sfx-ritardo",
+      "type": "audio",
+      "url": "assets/audio/sfx/ritardo.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 9005,
+      "sha256": "5e1e349bcaf2fdfa551951e0cc006bb71309fb7b55e5efa6ca3df66210e45c6d"
+    },
+    {
+      "id": "sfx-servo",
+      "type": "audio",
+      "url": "assets/audio/sfx/servo.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 9104,
+      "sha256": "4d7a1e8900b8aec039f68593c42444c6a71f376918432c0469d2280947084acb"
+    },
+    {
+      "id": "sfx-sfiato",
+      "type": "audio",
+      "url": "assets/audio/sfx/sfiato.ogg",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 22824,
+      "sha256": "20aab8b7a6af71525d884124720db2d78a4d31912cd86c836340bae6139e7d4d"
+    },
+    {
+      "id": "sprite-campanaro",
+      "type": "image",
+      "url": "assets/sprites/campanaro.png",
+      "group": "atto1",
+      "license": "CC-BY-3.0",
+      "provenance": "assets/provenance/sprites.json#sprite-campanaro",
+      "bytes": 31968,
+      "sha256": "ef6d1a40dce35357aa3c321ee8a93960aa0c6fac16cfa840ca3c7d2ba1dd085c"
+    },
+    {
+      "id": "sprite-kaelen",
+      "type": "image",
+      "url": "assets/sprites/lpc/kaelen.png",
+      "group": "atto1",
+      "license": "CC-BY-SA-3.0",
+      "provenance": "assets/provenance/sprites.json#sprite-kaelen",
+      "bytes": 68325,
+      "sha256": "c64d2447633ac5a180d37f3dfcb0dce1652e0265914a96fb4f0e2f9905e14ec2"
+    },
+    {
+      "id": "sprite-lyra",
+      "type": "image",
+      "url": "assets/sprites/lpc/lyra.png",
+      "group": "atto1",
+      "license": "CC-BY-SA-3.0",
+      "provenance": "assets/provenance/sprites.json#sprite-lyra",
+      "bytes": 49088,
+      "sha256": "06cf2c072cbee4979c04495c825b958217ca0e2f3ec51c7b2f320ae689165fbb"
+    },
+    {
+      "id": "sprite-nove",
+      "type": "image",
+      "url": "assets/sprites/lpc/nove.png",
+      "group": "atto1",
+      "license": "CC-BY-SA-3.0",
+      "provenance": "assets/provenance/sprites.json#sprite-nove",
+      "bytes": 45633,
+      "sha256": "19e8bc9b445f277e250398e9fa977fba585879818609b01cd545abfd834fe51b"
+    },
+    {
+      "id": "sprite-sordina",
+      "type": "image",
+      "url": "assets/sprites/sordina.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#sprite-sordine",
+      "bytes": 14277,
+      "sha256": "e3bd1426e23edb8e8e537dbb86750a672801e180ac559eae230475540cf27f20"
+    },
+    {
+      "id": "sprite-sordina-grave",
+      "type": "image",
+      "url": "assets/sprites/sordina_grave.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#sprite-sordine",
+      "bytes": 15954,
+      "sha256": "d65070e233cedf0fff0bcafe6c6963dceaa45110dc3bbd8a060ef2f4e065bd92"
+    },
+    {
+      "id": "sprite-sordina-prima",
+      "type": "image",
+      "url": "assets/sprites/sordina_prima.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#sprite-sordine",
+      "bytes": 13560,
+      "sha256": "fb4782dfe650f5d78ab66853affe5770d4af57d390664700d69cf4e4bc68696a"
+    },
+    {
+      "id": "tex-ponte-assi",
+      "type": "image",
+      "url": "assets/textures/ponte/assi.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-ponte",
+      "bytes": 3192,
+      "sha256": "6ff095597c1e7d8845a5946a2f217725418adfda6c125566105732e8e5c2c9a0"
+    },
+    {
+      "id": "tex-ponte-campana",
+      "type": "image",
+      "url": "assets/textures/ponte/campana.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-campane",
+      "bytes": 840,
+      "sha256": "3485961ff4401bfe4bb494891257f9da1e6f77a5718d6631878a08dc01cd5b9d"
+    },
+    {
+      "id": "tex-ponte-campanella",
+      "type": "image",
+      "url": "assets/textures/ponte/campanella.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-campane",
+      "bytes": 428,
+      "sha256": "a48b93e506225a29c13619c3b875622e7dd919e86f8236766e5ab0b327594810"
+    },
+    {
+      "id": "tex-ponte-lanterna",
+      "type": "image",
+      "url": "assets/textures/ponte/lanterna.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-ponte",
+      "bytes": 453,
+      "sha256": "791793408152a79c753420d35b44f3ddb568243d60f5d09bf212a5b43a614d8c"
+    },
+    {
+      "id": "tex-ponte-lanterna-luce",
+      "type": "image",
+      "url": "assets/textures/ponte/lanterna_luce.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-ponte",
+      "bytes": 178,
+      "sha256": "0faa5b578d381726b255c37fb40ba70a984f29368e7a82b79b10f0b4c5c9c793"
+    },
+    {
+      "id": "tex-ponte-parapetto",
+      "type": "image",
+      "url": "assets/textures/ponte/parapetto.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-ponte",
+      "bytes": 481,
+      "sha256": "496d996c0fcf3cb8349cd112f6cd98955a36319d28d5bafc88fe5b15d94c1a4e"
+    },
+    {
+      "id": "tex-ponte-pietra",
+      "type": "image",
+      "url": "assets/textures/ponte/pietra.png",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/sprites.json#texture-ponte",
+      "bytes": 2456,
+      "sha256": "9f395a02ba8b0268791191cb35efd318344e44672d38bfc4246e56388e3028dc"
+    },
+    {
+      "id": "musica-titolo",
+      "type": "audio",
+      "url": "assets/audio/musica/titolo.ogg",
+      "group": "avvio",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#leitmotiv-titolo",
+      "bytes": 1147661,
+      "sha256": "c05098e32c5b0bcebdfb01fd1882ed13c97f5ae43afbe62c3cd013d6c706143d"
+    },
+    {
+      "id": "sfx-ui-annulla",
+      "type": "audio",
+      "url": "assets/audio/sfx/ui-annulla.ogg",
+      "group": "avvio",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 4755,
+      "sha256": "8f339e1851be351840f8eb51e602305375312b8f81dee6e6bbb93af6cf072c64"
+    },
+    {
+      "id": "sfx-ui-conferma",
+      "type": "audio",
+      "url": "assets/audio/sfx/ui-conferma.ogg",
+      "group": "avvio",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 6382,
+      "sha256": "73b7771284a2d9dff2ed51181581f6527f48286ff6c786c28697d300fcac0508"
+    },
+    {
+      "id": "sfx-ui-sposta",
+      "type": "audio",
+      "url": "assets/audio/sfx/ui-sposta.ogg",
+      "group": "avvio",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/audio.json#sfx-sintesi",
+      "bytes": 4272,
+      "sha256": "ae52701175441299cd34d7df4fb074202ed6000eeef9a8f186d8866c2e975353"
+    }
+  ]
+}

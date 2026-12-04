@@ -1,0 +1,226 @@
+{
+  "voci": [
+    {
+      "id": "leitmotiv-titolo",
+      "opera": "Solaris Fracta — «Ninna nanna di vetro» (leitmotiv, cue del titolo)",
+      "autori": "Solaris Fracta (partitura originale scritta come codice)",
+      "licenza": "PROPRIO",
+      "fonte": "tools/audio/compose_titolo.py",
+      "note": "Partitura originale in Re minore, 3/4, 72 bpm, 32 battute (80 s); le prime tre note sono il motivo Mi–Sol–La (tools/audio/motivo.py). Resa con FluidSynth 2.3.4 e la SoundFont MuseScore General (voce «soundfont-musescore-general»), tre ripetizioni con taglio di quella centrale, −16 LUFS, Vorbis q4. Comando: python3 -I tools/audio/render_titolo.py",
+      "files": [
+        {
+          "path": "assets/audio/musica/titolo.ogg",
+          "sha256": "c05098e32c5b0bcebdfb01fd1882ed13c97f5ae43afbe62c3cd013d6c706143d",
+          "derivato_da": [
+            "tools/audio/compose_titolo.py",
+            "tools/audio/render_titolo.py",
+            "soundfont-musescore-general"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "soundfont-musescore-general",
+      "opera": "MuseScore General HQ 0.2.1 (SoundFont usata per la resa del leitmotiv)",
+      "autori": "S. Christian Collins, da Fluid R3 Mono (Michael Cowgill) e Fluid R3 (Frank Wen); archi d'insieme da VSCO 2 CE (Versilian Studios)",
+      "licenza": "MIT",
+      "fonte": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General_License.md",
+      "note": "Pacchetto Ubuntu musescore-general-soundfont-lossless 0.2.1-1, file /usr/share/sounds/sf2/MuseScore_General_Full.sf2, sha256 59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f. Il file non è distribuito col gioco: è distribuita solo la resa. Prova di licenza: docs/gate0/evidence/musica-librerie/licenze/ftp.osuosl.org_MuseScore_General_License.md (sha256 5ad8d737e13c7f01f5b9674872a82a92b4ba253603e8ed14b9db12293550b4b9, scaricata il 2026-12-04).",
+      "files": []
+    },
+    {
+      "id": "junkala-ponte",
+      "opera": "Exploration1 - Grasslands (JRPG Music Pack #1 [Exploration])",
+      "autori": "Juhani Junkala (SubspaceAudio)",
+      "licenza": "CC0-1.0",
+      "fonte": "https://opengameart.org/content/jrpg-pack-1-exploration",
+      "note": "Cue «ponte». Archivio: https://opengameart.org/sites/default/files/JRPG%20Music%20Pack%20%231%20%5BExploration%5D%20by%20Juhani%20Junkala.zip (sha256 115a36ca3e076e8e4bd6617a205f2b8834ea7bf250f2ba39613a7f1f1834d60a), membro «Exploration1 - Grasslands.ogg» (sha256 34bda6381912109390c788d5f475f767d86941fbf8cfe29b1c2e4c0923b37961, uguale a docs/gate0/evidence/musica-brani/dati/sha256-membri-zip.txt). Prova di licenza: docs/gate0/evidence/musica-brani/licenze/oga-jrpg-pack-1-exploration.html (sha256 49d59bd7f368cda71d856204dc17d8495393a1a3db524e0bd2250c4e3af48bbf, scaricata il 2026-12-04) e docs/gate0/evidence/musica-brani/licenze/junkala-jrpg-pack-INFO.txt (dallo zip: «released under CC0»). L'API di Wayback segnala uno snapshot della pagina del 2026-02-18 (non scaricato). Modifiche: guadagno -3.5 dB (da -12.5 a -16.1 LUFS), ricodifica Vorbis q4. Comando: python3 -I tools/audio/brani_esterni.py",
+      "files": [
+        {
+          "path": "assets/audio/musica/ponte.ogg",
+          "sha256": "8fbdb9b1446d978e0e589872f63560b5f14407ba51bf983a3b0e73c64d1821f5",
+          "derivato_da": [
+            "Exploration1 - Grasslands.ogg sha256:34bda6381912109390c788d5f475f767d86941fbf8cfe29b1c2e4c0923b37961"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "junkala-battaglia",
+      "opera": "Action1 - Encounter With The Witches (JRPG Music Pack #5 [Action])",
+      "autori": "Juhani Junkala (SubspaceAudio)",
+      "licenza": "CC0-1.0",
+      "fonte": "https://opengameart.org/content/jrpg-pack-5-action",
+      "note": "Cue «battaglia». Archivio: https://opengameart.org/sites/default/files/JRPG%20Music%20Pack%20%235%20%5BAction%5D%20by%20Juhani%20Junkala.zip (sha256 5a320c6e3d60a8b69700989f84691f6d87eca86e0c2817c3586fb108b64d5ad6), membro «Action1 - Encounter With The Witches.ogg» (sha256 f957434432f49f5cc0a4d81351304d7daa646af5bcbeaccc29d47224cd40fb8f, uguale a docs/gate0/evidence/musica-brani/dati/sha256-membri-zip.txt). Prova di licenza: docs/gate0/evidence/musica-brani/licenze/oga-jrpg-pack-5-action.html (sha256 a8c1b4df89b34f6d36d2b97dde2507b26244413f28c6cf1a9050fa8a6d43c0de, scaricata il 2026-12-04) e docs/gate0/evidence/musica-brani/licenze/junkala-jrpg-pack-INFO.txt (dallo zip: «released under CC0»). L'API di Wayback segnala uno snapshot della pagina del 2026-11-30 (non scaricato). Modifiche: guadagno -2.9 dB (da -13.1 a -16.0 LUFS), micro-raccordo di 8 ms sull'ultimo tratto per togliere il gradino alla giunzione del loop, ricodifica Vorbis q4. Comando: python3 -I tools/audio/brani_esterni.py",
+      "files": [
+        {
+          "path": "assets/audio/musica/battaglia.ogg",
+          "sha256": "db35c2580fadddc6cc8839ed5844146705f2a0c58ca5c2a76125432da82f633f",
+          "derivato_da": [
+            "Action1 - Encounter With The Witches.ogg sha256:f957434432f49f5cc0a4d81351304d7daa646af5bcbeaccc29d47224cd40fb8f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sfx-sintesi",
+      "opera": "Solaris Fracta — effetti sonori per sintesi modale (cristallo, campane, carillon, NOVE)",
+      "autori": "Solaris Fracta (sintesi con codice proprio)",
+      "licenza": "PROPRIO",
+      "fonte": "tools/audio/build_sfx.py",
+      "note": "Somme di modi smorzati, rumore filtrato e riverbero sintetico (numpy/scipy), semi fissi: nessun campione esterno. Lo sfiato usa le tre note del motivo (tools/audio/motivo.py). Comando: python3 -I tools/audio/build_sfx.py",
+      "files": [
+        {
+          "path": "assets/audio/sfx/colpo.ogg",
+          "sha256": "be7ab8a9504dc0ed7575d59dd897ae58a341ae45d901e16f0c6ef56b06f766dc",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_cristallo.py::colpo (seme 11)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/colpo-critico.ogg",
+          "sha256": "0625a5d3bbab16f40a8ad315d67c446c0572e00916e6ba0784b9db54f3059eb8",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_cristallo.py::colpo_critico (seme 12)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/risonanza-incrinata.ogg",
+          "sha256": "92341281bdcd2175fdcef48f3d95861b534fdf8e1cda2150993d093bfa1e935a",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_cristallo.py::risonanza_incrinata (seme 13)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/infranto.ogg",
+          "sha256": "e0aeb934014d78cf7233b7571acbbfb754f2e158b75ca7bb51af0ed5f850a968",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_cristallo.py::infranto (seme 14)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/barriera.ogg",
+          "sha256": "7b3a1bca20b38e967590bfc658e304f3dc15ee6e21ee8957d8154d9e63b5f559",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_cristallo.py::barriera (seme 15)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/contrattacco.ogg",
+          "sha256": "20096d180fb74ef9cd9d04ef584687c267504194394d1bda9a52ff45c45e03c0",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_cristallo.py::contrattacco (seme 16)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/campana-ponte.ogg",
+          "sha256": "1172d5bc8d6e5979b3a03e2f7aa5eeef9b04725bd66694184f57d1d151023941",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::campana_ponte (seme 21)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/cadenza.ogg",
+          "sha256": "305adc373091eee465a7f30867f3d719fab1c7edba54118a0b9234631790ab8b",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::cadenza (seme 22)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/ko.ogg",
+          "sha256": "e0c6ae21627f5e19cc0f00a76a6d024a68cda411d2bc694c1450963f89f0323c",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::ko (seme 23)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/ritardo.ogg",
+          "sha256": "5e1e349bcaf2fdfa551951e0cc006bb71309fb7b55e5efa6ca3df66210e45c6d",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::ritardo (seme 24)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/anticipo.ogg",
+          "sha256": "e8fd80258bd2cdd43e13d799e79839f94bd30660db9e216d08b6397e19d160c1",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::anticipo (seme 25)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/ui-sposta.ogg",
+          "sha256": "ae52701175441299cd34d7df4fb074202ed6000eeef9a8f186d8866c2e975353",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::ui_sposta (seme 26)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/ui-conferma.ogg",
+          "sha256": "73b7771284a2d9dff2ed51181581f6527f48286ff6c786c28697d300fcac0508",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::ui_conferma (seme 27)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/ui-annulla.ogg",
+          "sha256": "8f339e1851be351840f8eb51e602305375312b8f81dee6e6bbb93af6cf072c64",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_campane.py::ui_annulla (seme 28)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/sfiato.ogg",
+          "sha256": "20aab8b7a6af71525d884124720db2d78a4d31912cd86c836340bae6139e7d4d",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_nove.py::sfiato (seme 31)"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/servo.ogg",
+          "sha256": "4d7a1e8900b8aec039f68593c42444c6a71f376918432c0469d2280947084acb",
+          "derivato_da": [
+            "sintesi: tools/audio/sfx_nove.py::servo (seme 32)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sfx-passi-pietra",
+      "opera": "Fantozzi's Footsteps (Grass/Sand & Stone) — passi su pietra",
+      "autori": "Fantozzi (registrazioni), qubodup (tagli)",
+      "licenza": "CC0-1.0",
+      "fonte": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "note": "Archivio: https://opengameart.org/sites/default/files/Fantozzi-footsteps.7z (sha256 415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd). Prova di licenza: docs/gate0/evidence/sfx/licenze/oga_fantozzi_stone.html (sha256 6f79edad74d90799219dfd2933e9f1a3de26ca330fc72351ca8356ccbba3aac3, scaricata il 2026-12-04). Modifiche: mono, passa-alto a 60 Hz, sfumatura ai bordi, livello, Vorbis q5.",
+      "files": [
+        {
+          "path": "assets/audio/sfx/passi-pietra-1.ogg",
+          "sha256": "21b80de58cdb330138194fbbd3aa23b9dfcf481f317df6b7d6e00fcaa7443ac7",
+          "derivato_da": [
+            "Fantozzi-footsteps/flac/Fantozzi-StoneL1.flac sha256:7cfa4a2f500ae2bd19a961022296611d837c34ca2e556fe68deb692388f49971"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/passi-pietra-2.ogg",
+          "sha256": "0b9fbb40fb5f1abef0abd0bfe949ed45f170dcc6b12c059c92c5d8493aa99b99",
+          "derivato_da": [
+            "Fantozzi-footsteps/flac/Fantozzi-StoneR1.flac sha256:7073bddd2e3ba432e15a83844180c0ebc52835c2c6bab0fa902ee5952499c729"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/passi-pietra-3.ogg",
+          "sha256": "6f7528ffcd6b3c23227df908de5962269595c816d88181e748ff3eea2b4cc49e",
+          "derivato_da": [
+            "Fantozzi-footsteps/flac/Fantozzi-StoneL2.flac sha256:dcbd6be44af4b3206daa36c5398035ca527bb057c51ce00482b9ca6356be2468"
+          ]
+        },
+        {
+          "path": "assets/audio/sfx/passi-pietra-4.ogg",
+          "sha256": "4250924f6e777e4f1193ac1a8f6ac883e1164c4acc390a95db5cb08b65618e67",
+          "derivato_da": [
+            "Fantozzi-footsteps/flac/Fantozzi-StoneR2.flac sha256:d66330b4a32e93b0dfdcb8c53667654de8702a0fa48b2d06c48d94dc66b3e1cc"
+          ]
+        }
+      ]
+    }
+  ]
+}

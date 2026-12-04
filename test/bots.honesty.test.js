@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createBattle, applyAction, runEnemyTurn, observe, observePreview, isOver, actionKey, previewTimeline } from '../src/combat/index.js';
+import { createBattle, applyAction, runEnemyTurn, observe, observePreview, isOver, actionKey, previewTimeline, getLegalActions } from '../src/combat/index.js';
+import { ABILITIES } from '../src/data/combat/abilities.js';
 import { makeRng } from '../src/combat/rng.js';
 import { POLICIES } from '../sim/policies.js';
 import { runBattle } from '../sim/runner.js';
@@ -126,17 +127,81 @@ test('politiche: funzionano su una vista congelata (non la modificano) e non toc
   }
 });
 
-test('politica «ignora Timeline e Break»: mai postura, mai Indugio/Sprone, mai supporto ai compagni, mai Vampata', () => {
-  const used = new Set();
-  let events = [];
+// ---- «ignora Timeline e Break»: gli handicap sono SOLO quelli dichiarati (TARGET C4, COMBAT_SPEC §13) ----
+const ELEMENT_ATTACK = (a) => a.type === 'controcanto' || (a.type === 'ability' && !!ABILITIES[a.id].element);
+/** Avvolge una politica e annota ogni decisione insieme alla vista da cui è stata presa. */
+function recording(policy, log) {
+  return { decide(view, ctx) { const a = policy.decide(view, ctx); log.push({ view, action: a }); return a; } };
+}
+
+test('politica «ignora Timeline e Break»: handicap dichiarati — mai postura per scelta, mai Indugio/Sprone, mai supporto o difese, mai Vampata', () => {
+  const log = [];
   for (let i = 0; i < 40; i++) {
-    const r = runBattle({ encounterId: i % 2 ? 'E5' : 'E2', party: i % 2 ? bossParty('zero', true) : {}, seed: 300 + i, policy: POLICIES.greedy(), collectEvents: true });
-    events = events.concat(r.events);
+    runBattle({ encounterId: i % 2 ? 'E5' : 'E2', party: i % 2 ? bossParty(i % 4 === 1 ? 'zero' : 'typical', true) : {}, seed: 300 + i, policy: recording(POLICIES.greedy(), log) });
   }
-  for (const e of events) if (e.type === 'action') used.add(e.abilityId);
-  for (const id of ['l_delay', 'l_haste', 'k_cover', 'call', 'l_barrier', 'k_brace']) assert.ok(!used.has(id), `greedy ha usato ${id}`);
-  for (const type of ['posture_change', 'vampata', 'controcanto', 'timeline_delay']) assert.equal(events.filter((e) => e.type === type).length, 0, type);
+  const used = new Set(log.map((d) => d.action.id ?? d.action.type));
+  for (const id of ['l_delay', 'l_haste', 'k_cover', 'call', 'l_barrier', 'k_brace', 'stance', 'embed']) assert.ok(!used.has(id), `greedy ha usato ${id}`);
   assert.ok(used.has('l_heal') && used.has('k_strike'));
+});
+
+test('politica «ignora Timeline e Break»: nessun handicap in più — usa il Controcanto quando è disponibile', () => {
+  let controcanti = 0, ready = 0;
+  for (let i = 0; i < 20; i++) {
+    const log = [];
+    const r = runBattle({ encounterId: 'E5', party: bossParty('typical', true), seed: 900 + i, policy: recording(POLICIES.greedy(), log) });
+    controcanti += r.metrics.controcanto;
+    ready += log.filter((d) => d.view.legalActions.some((a) => a.type === 'controcanto' && !a.flagged)).length;
+  }
+  assert.ok(ready > 0, 'il Controcanto è stato disponibile');
+  assert.ok(controcanti >= 20, `il Controcanto è un attacco: va usato (usato ${controcanti} volte in 20 battaglie)`);
+  // Senza il patto del falò non esiste: nessun Controcanto.
+  assert.equal(runBattle({ encounterId: 'E5', party: bossParty('typical', false), seed: 900, policy: POLICIES.greedy() }).metrics.controcanto, 0);
+});
+
+test('politica «ignora Timeline e Break»: nessun handicap in più — le debolezze note contano nel danno', () => {
+  let s = createBattle('E5', bossParty('typical', true), 11);
+  while (s.current !== 'lyra') s = unit(s, s.current).side === 'hero' ? applyAction(s, getLegalActions(s, s.current).find((a) => a.type === 'ability' && ABILITIES[a.id].element)).state : runEnemyTurn(s).state;
+  const base = observe(s);
+  const pick = (known) => {
+    const view = JSON.parse(JSON.stringify(base));
+    for (const a of view.legalActions) a.flagged = false;
+    view.enemies[0].known = { weak: [], resist: [], absorb: [], neutral: [], ...known };
+    return POLICIES.greedy().decide(view, { rng: makeRng(1), memory: {}, preview: null }).id;
+  };
+  assert.equal(pick({}), 'l_frost', 'niente di noto: il colpo nominale più alto (Brina 1,1)');
+  assert.equal(pick({ weak: ['light'] }), 'l_ray', 'Luce debole nota: Raggio 1,0 × 1,3 batte Brina 1,1');
+  assert.equal(pick({ resist: ['ice'] }), 'l_ray', 'Ghiaccio resistito noto: Raggio batte Brina dimezzata');
+  assert.equal(pick({ weak: ['ice'] }), 'l_frost');
+});
+
+test('politica «ignora Timeline e Break»: nessun handicap in più — legge il Registro e non ripete la mossa segnata se ha alternative', () => {
+  // Decisione singola: Brina segnata ⇒ Raggio; cura segnata ⇒ niente cura dimezzata.
+  let s = createBattle('E5', bossParty('typical', true), 11);
+  while (s.current !== 'lyra') s = unit(s, s.current).side === 'hero' ? applyAction(s, getLegalActions(s, s.current).find((a) => a.type === 'ability' && ABILITIES[a.id].element)).state : runEnemyTurn(s).state;
+  const view = JSON.parse(JSON.stringify(observe(s)));
+  for (const a of view.legalActions) a.flagged = a.id === 'l_frost';
+  assert.equal(POLICIES.greedy().decide(view, { rng: makeRng(1), memory: {}, preview: null }).id, 'l_ray');
+  view.heroes.find((h) => h.id === 'kaelen').hp = 10;
+  view.items.tonic = 0;
+  view.legalActions = view.legalActions.filter((a) => a.id !== 'tonic');
+  for (const a of view.legalActions) a.flagged = a.id === 'l_heal';
+  assert.ok(ELEMENT_ATTACK(POLICIES.greedy().decide(view, { rng: makeRng(1), memory: {}, preview: null })), 'cura segnata e nessun Tonico: attacca');
+  // In partita: ogni mossa segnata scelta è forzata (nessun altro attacco o Controcanto non segnato).
+  let flaggedChosen = 0, decisions = 0, punished = 0;
+  for (let i = 0; i < 30; i++) {
+    const log = [];
+    const r = runBattle({ encounterId: 'E5', party: bossParty(i % 2 ? 'seven' : 'typical', true), seed: 1200 + i, policy: recording(POLICIES.greedy(), log) });
+    punished += r.metrics.punished;
+    for (const d of log) {
+      decisions++;
+      if (!d.action.flagged) continue;
+      flaggedChosen++;
+      const alternatives = d.view.legalActions.filter((a) => !a.flagged && ELEMENT_ATTACK(a));
+      assert.deepEqual(alternatives.map((a) => a.id ?? a.type), [], `mossa segnata ${d.action.id ?? d.action.type} scelta da ${d.view.actorId} con alternative`);
+    }
+  }
+  assert.equal(punished, flaggedChosen);
+  assert.ok(decisions > 500 && punished / 30 <= 4, `punizioni per battaglia: ${(punished / 30).toFixed(1)} (prima della correzione: 7,6)`);
 });
 
 test('politica casuale: sceglie fra le sole mosse legali della vista, col proprio PRNG', () => {

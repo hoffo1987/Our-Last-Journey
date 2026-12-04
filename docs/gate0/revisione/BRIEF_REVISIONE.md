@@ -157,6 +157,11 @@ Niente doppia conferma; NOVE non ha battute in più nella nuova partita. Il gioc
 - `parole_battaglia`: battute in battaglia (≤ 7 parole l'una). Non contano nel tempo di lettura, perché stanno già dentro `combattimento_s`.
 - `combattimento_s` è il valore centrale della banda dell'incontro. Per il boss si usa un beat per fase, con `fase_boss: 1` o `2`.
 - `insegna` / `verifica` usano i nomi del Lessico (D-27). Una meccanica può comparire in `verifica` solo dopo essere comparsa in `insegna`; nel boss compaiono al massimo 3 regole nuove (desi-7).
+- Campo opzionale di primo livello `"varianti": [{ "id", "parole", "nota" }]`: testo scritto che non sta su un percorso lineare (varianti del falò, battute della veglia, risposte alternative nel confronto).
+- **Regole di conteggio (valgono per lo strumento, per TARGET N3 e per la narrativa):**
+  - N3 riga 1 = `parole_obbligatorie` + `parole_interfaccia_bloccante` sul percorso minimo, con il finale più lungo fra A e B.
+  - N3 riga 2 = la stessa somma più `parole_opzionali` sul percorso completo, con il finale più lungo fra A, B e C.
+  - N3 riga 3 (totale scritto) = `parole_obbligatorie` + `parole_opzionali` + `parole_battaglia` di **tutti** i beat, tutti i finali compresi, più le varianti. L'interfaccia ha un tetto proprio (riga 4), che si misura al Gate 3 sul testo vero; lo strumento riporta solo la somma dell'interfaccia bloccante.
 - Tempo di un beat = (`parole_obbligatorie` + `parole_interfaccia_bloccante` [+ `parole_opzionali` sul percorso completo]) ÷ parole al minuto + `combattimento_s` + `puzzle_s` + `attraversamento_s` + decisioni × 15 s + (60 s se c'è la scelta finale).
 
 ## 3. Target da riscrivere (indicazioni per TARGET.md, rev. 4)
