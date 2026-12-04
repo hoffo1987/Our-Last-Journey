@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solaris Fracta — L'Elegia dell'Ottavo Cristallo</title>
+  <meta name="description" content="Un gioco di ruolo da browser di venti minuti, in cui la memoria è la risorsa.">
+  <meta name="color-scheme" content="dark">
+  <link rel="preload" href="vendor/fonts/cinzel/files/cinzel-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/main.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/",
+      "inkjs": "./vendor/inkjs/dist/ink.mjs"
+    }
+  }
+  </script>
+  <link rel="modulepreload" href="src/main.js">
+</head>
+<body>
+  <!-- Il diorama (three.js) sta dietro; l'interfaccia è DOM vero sopra, per tastiera, lettori di schermo e axe-core. -->
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="veil" aria-hidden="true"></div>
+  <main id="ui" aria-live="off"></main>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <noscript>
+    <p class="noscript">Solaris Fracta è un gioco da browser e ha bisogno di JavaScript.</p>
+  </noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
