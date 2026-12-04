@@ -262,7 +262,7 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
 
 ### 1b-19 · Recupero fra gli scontri come leva; il ristoro prima del boss
 
-- **Fonte:** D-18 («il recupero fra uno scontro e l'altro resta una leva di bilanciamento del Gate 1b»); D-33 (provvisoria: ristoro al montacarichi, II.08).
+- **Fonte:** BRIEF_REVISIONE, voce D-18 («il recupero fra uno scontro e l'altro resta una leva di bilanciamento del Gate 1b»; la frase è nel brief, non nel testo di D-18); D-33 (provvisoria: ristoro al montacarichi, II.08).
 - **Che cosa cambia:**
   - **Fra E1, E2 ed E3** niente di strutturale: `RULES.betweenFights.recoverRatio` (oggi 0,3) e `reviveRatio` restano i parametri di `recoverAfterFight`, e il piano li dichiara leve della taratura di C6 (e, attraverso la catena, di C3 in catena), da usare dopo la vita dei nemici e prima di toccare le regole. L'unico ristoro pieno prima di E3 resta la Brace (II.05).
   - **Prima del boss** il recupero non è una leva: è il **ristoro** di D-33. Al montacarichi (II.08), dopo E3, i tre eroi tornano a vita piena, anche chi è a terra; i Tonici restano quelli che erano (1b-17); Cadenze e calore di NOVE si azzerano comunque a ogni scontro. Nuova `ristoro(party)` in `state.js`, che `runChain` chiama fra E3 ed E4 e che il gioco (Gate 2b) chiama nella scena di II.08. È ciò che rende vero lo stato d'ingresso al boss di TARGET §0 (S1). Il punto di ripresa dell'inizio del boss (1b-18) si scrive **dopo** il ristoro: chi sceglie «Dall'inizio dello scontro» riparte a vita piena (NARRATIVA §8.4).
