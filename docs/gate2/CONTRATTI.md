@@ -163,7 +163,7 @@ Rispetto al Gate 2a (commit 4b01e8d). Ogni tipo ha una voce nella mappa dell'aud
 | `damage` | `{ sourceId, targetId, amount, element, crit, relation, reaction, scripted }` | via `absorbedByBarrier`; un colpo che rimbalza sul guscio del Campanaro ha `amount: 0` |
 | `revive`, `cracked`, `barrier`, `brace`, `registro_burn`, `eclipse_fed` | — | tolti (voci 1b-05, 1b-12, 1b-13, 1b-17) |
 
-Ordine alla caduta di F1, in un solo passo: `action`, `resonance_reduced`, `infranto`, `indugio_lucchetto`, `fragment_found`, `telegraph`, `damage` (a 0), e nessun `turn_start`. Il passo dopo è la decisione: `fragment_decision` (con le eventuali `fragment_embedded` e `vampata`), poi `turn_start` di chi segue.
+Ordine alla caduta di F1, in un solo passo. Garantita è la sottosequenza `action` → `resonance_reduced` → `infranto` → `fragment_found` → `telegraph` (c_rintocco_finale) → `damage` (a 0, il rimbalzo), e nessun `turn_start`. Fra questi e dopo possono comparire altri eventi, e l'interfaccia non deve contare su posizioni fisse: `indugio_lucchetto` dopo `infranto` solo se il lucchetto non c'era già (41 cadute su 800 senza); `cadenza_gain` prima e dopo il `damage`, poi `heat_change` ed eventualmente `overheat` quando il colpo è di NOVE (304 su 800). Il passo dopo è la decisione: `fragment_decision` (con le eventuali `fragment_embedded` e `vampata`), a volte `heat_held`, poi `turn_start` di chi segue. Misura: 4 politiche × 200 semi, script del controllo della chiusura del Gate 1b. La regola per l'interfaccia è riprodurre la coda nell'ordine in cui arriva, reagendo al tipo di ogni evento.
 
 ## 6. Manifesto degli asset — `assets/manifest.json`
 
