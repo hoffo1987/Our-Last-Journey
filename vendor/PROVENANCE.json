@@ -1,0 +1,216 @@
+{
+  "generated": "2026-12-04",
+  "tool": "tools/assets/vendor_npm.py",
+  "packages": [
+    {
+      "name": "three",
+      "version": "0.187.0",
+      "license": "MIT",
+      "tarball": "https://registry.npmjs.org/three/-/three-0.187.0.tgz",
+      "integrity": "sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==",
+      "files": [
+        {
+          "path": "vendor/three/build/three.module.js",
+          "bytes": 658900,
+          "sha256": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341"
+        },
+        {
+          "path": "vendor/three/build/three.core.js",
+          "bytes": 1474799,
+          "sha256": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578"
+        },
+        {
+          "path": "vendor/three/examples/jsm/postprocessing/EffectComposer.js",
+          "bytes": 8501,
+          "sha256": "4e079a5886152d7e529a59aef644e968ab4d32c6a33ce016b36bf29b2eac26f7"
+        },
+        {
+          "path": "vendor/three/examples/jsm/postprocessing/RenderPass.js",
+          "bytes": 4280,
+          "sha256": "817f6c3cdcd0fd41515d112359ea0532568eefb5aabd3b33903957ebca1b8a6a"
+        },
+        {
+          "path": "vendor/three/examples/jsm/postprocessing/ShaderPass.js",
+          "bytes": 3228,
+          "sha256": "e2500a5913b26bbf5148ceaae644c6edcff06a18b01494ee37bf856353d2ab9d"
+        },
+        {
+          "path": "vendor/three/examples/jsm/postprocessing/Pass.js",
+          "bytes": 4218,
+          "sha256": "444b409c235ead986893c472e720da1b779a56985c7d10b279c7944b52bd61c5"
+        },
+        {
+          "path": "vendor/three/examples/jsm/postprocessing/MaskPass.js",
+          "bytes": 4694,
+          "sha256": "7cd08eee9d5d6f5578beaddbdcbe9c384f6873810af27f22ab7db3ceeb127aa3"
+        },
+        {
+          "path": "vendor/three/examples/jsm/postprocessing/BokehPass.js",
+          "bytes": 5532,
+          "sha256": "3e1b0b0077a190fcea7f728c3929d1b33fb182bbac15549635e113193d868f45"
+        },
+        {
+          "path": "vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js",
+          "bytes": 15397,
+          "sha256": "ba8f2fcadfa6588384c9473498f974d81d120f02f0e63a0e59c265202a006b5a"
+        },
+        {
+          "path": "vendor/three/examples/jsm/postprocessing/OutputPass.js",
+          "bytes": 4184,
+          "sha256": "02e4a261af34de71338185e9e87f0cbe5cba9115608d984363e1269dec1d2272"
+        },
+        {
+          "path": "vendor/three/examples/jsm/postprocessing/LUTPass.js",
+          "bytes": 2230,
+          "sha256": "aef64d31e2528d25bccc00dd0c2d5aaf0a1d10f8ff9c7b66cfb48aeaba54987f"
+        },
+        {
+          "path": "vendor/three/examples/jsm/shaders/CopyShader.js",
+          "bytes": 729,
+          "sha256": "a33057d5ac91c43304c186ac0e8816e62bb2ed471d3a00ff3018dfd5c0389718"
+        },
+        {
+          "path": "vendor/three/examples/jsm/shaders/BokehShader.js",
+          "bytes": 5934,
+          "sha256": "bd8525158e3574a803f2e2ce5d5e263349a80ee41bf789e71446b9caa256aa9a"
+        },
+        {
+          "path": "vendor/three/examples/jsm/shaders/LuminosityHighPassShader.js",
+          "bytes": 1291,
+          "sha256": "5044f780b6e6cf863947f64c36fe1587132f7fbe395ada863cd1e5f0388dcf1e"
+        },
+        {
+          "path": "vendor/three/examples/jsm/shaders/OutputShader.js",
+          "bytes": 1876,
+          "sha256": "353479f77a8d7e2629d49ccac9fc2f5dbfdda5442e0adf867b00377a2fcb0cb2"
+        },
+        {
+          "path": "vendor/three/examples/jsm/loaders/LUTCubeLoader.js",
+          "bytes": 4827,
+          "sha256": "f09efc33aa83e13ebd8d727f5a8abcc170dd1e8035cfe888974a1af263b095dd"
+        },
+        {
+          "path": "vendor/three/LICENSE",
+          "bytes": 1081,
+          "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+        }
+      ]
+    },
+    {
+      "name": "inkjs",
+      "version": "2.4.0",
+      "license": "MIT",
+      "tarball": "https://registry.npmjs.org/inkjs/-/inkjs-2.4.0.tgz",
+      "integrity": "sha512-EoPCYESIbMtfI8SqEDZCJwn+A5is0QozMLw250iic1ReJCgZpRKIezWj0VqgRUzAx0f3MmEbsUjY/ILe2815JQ==",
+      "files": [
+        {
+          "path": "vendor/inkjs/dist/ink.mjs",
+          "bytes": 128049,
+          "sha256": "e5f3579deb59aa2958660c334f900f8e7fe8939551fe8488fae8d77c00274d69"
+        },
+        {
+          "path": "vendor/inkjs/dist/ink-full.mjs",
+          "bytes": 248365,
+          "sha256": "094d2610fa6c25b1c780495fa583d3766818bc748527c84f2c6a5509715ba7c5"
+        },
+        {
+          "path": "vendor/inkjs/LICENSE.md",
+          "bytes": 1121,
+          "sha256": "040e957a77e3e19432e265cb549d5c3b4ca6f3551e24d22b81785ffd1bc2b67b"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/cinzel",
+      "version": "5.3.0",
+      "license": "OFL-1.1",
+      "tarball": "https://registry.npmjs.org/@fontsource/cinzel/-/cinzel-5.3.0.tgz",
+      "integrity": "sha512-KEOYTsrRppW0uRIPWBDPrQgunCS6f8u4nzZxYRBfo9SCknKojLYjK7B0ZoVmJhyVLefz271ZQRF9EOpHZlfhRw==",
+      "files": [
+        {
+          "path": "vendor/fonts/cinzel/files/cinzel-latin-400-normal.woff2",
+          "bytes": 14128,
+          "sha256": "b873cdd90d6bd9ca4793c805b4175abfae00b3611ee8afccf63067133dcf1217"
+        },
+        {
+          "path": "vendor/fonts/cinzel/files/cinzel-latin-600-normal.woff2",
+          "bytes": 15204,
+          "sha256": "61efc27ceb7d08bb841652fa8979c0b6833b92548b7f9544c07968a6c02f28e4"
+        },
+        {
+          "path": "vendor/fonts/cinzel/files/cinzel-latin-700-normal.woff2",
+          "bytes": 15184,
+          "sha256": "8efa224fe70fef188a39c095e218b81fd31061809f2752537e33a9ec7b9c2263"
+        },
+        {
+          "path": "vendor/fonts/cinzel/LICENSE",
+          "bytes": 4382,
+          "sha256": "f5a242cf68ad6ebd0603b3359a74c593ca080318a681035be5296ba2c6b04ae6"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/cormorant-garamond",
+      "version": "5.3.0",
+      "license": "OFL-1.1",
+      "tarball": "https://registry.npmjs.org/@fontsource/cormorant-garamond/-/cormorant-garamond-5.3.0.tgz",
+      "integrity": "sha512-weuGsCirGVWBWqpt6YUp0yLThTe4G8YO45noq8wxeJCRvEpq5lFrxNMFSTxcyOyV5k5otzJ8guDzYegdYlcLMQ==",
+      "files": [
+        {
+          "path": "vendor/fonts/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2",
+          "bytes": 22876,
+          "sha256": "8048ac209bec741e1c29cd0cfac5aac1c0c2ba8c3ddbd4a58fa9bd92ef5c63c2"
+        },
+        {
+          "path": "vendor/fonts/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2",
+          "bytes": 23396,
+          "sha256": "ae062b6d5ae308e7edf61b28b07b9984bbb6e961b1f34d9b2c2f4389c33f21ea"
+        },
+        {
+          "path": "vendor/fonts/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2",
+          "bytes": 22340,
+          "sha256": "21a0fc1c5c22708cf4aa0c147fd32982e25bf9e21efec0ca31a4495ba41753eb"
+        },
+        {
+          "path": "vendor/fonts/cormorant-garamond/files/cormorant-garamond-latin-400-italic.woff2",
+          "bytes": 23660,
+          "sha256": "e48e58027030df56869b795ca6f19b7012158275f7ad7cde1900b4a0b68d02e2"
+        },
+        {
+          "path": "vendor/fonts/cormorant-garamond/LICENSE",
+          "bytes": 4504,
+          "sha256": "732f37009943e7f4378cf37113c9bcc4716af002a8583511aa91ed5d37683e73"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/barlow-semi-condensed",
+      "version": "5.3.0",
+      "license": "OFL-1.1",
+      "tarball": "https://registry.npmjs.org/@fontsource/barlow-semi-condensed/-/barlow-semi-condensed-5.3.0.tgz",
+      "integrity": "sha512-EdpQ1GlLMofGqDsQhEw+g6DonNKmzt21p8y/oNbTl4BFzEkqYkFyE2fj25YGxmZBL/LZZGAxe74FlvEWcgc31w==",
+      "files": [
+        {
+          "path": "vendor/fonts/barlow-semi-condensed/files/barlow-semi-condensed-latin-400-normal.woff2",
+          "bytes": 22300,
+          "sha256": "d03a7a5f6b74534c80699289d4f6495fdb09a7596774a4ede79129d2f8bb67b1"
+        },
+        {
+          "path": "vendor/fonts/barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff2",
+          "bytes": 22984,
+          "sha256": "f158417e9207b5362f9b71a2fe779ce5bb836ad972f38445c3163af39d2c998d"
+        },
+        {
+          "path": "vendor/fonts/barlow-semi-condensed/files/barlow-semi-condensed-latin-700-normal.woff2",
+          "bytes": 23244,
+          "sha256": "fb958c8c20a05552ac8a85d925d96028d52565792650e941a5fe96b6997aa5cb"
+        },
+        {
+          "path": "vendor/fonts/barlow-semi-condensed/LICENSE",
+          "bytes": 6235,
+          "sha256": "56027070a748db90a33c074bf7b9b7f0df66dd38a8a0d3e3a951f79035f9c4a0"
+        }
+      ]
+    }
+  ]
+}

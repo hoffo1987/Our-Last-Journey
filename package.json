@@ -1,0 +1,15 @@
+{
+  "name": "solaris-fracta",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Solaris Fracta — L'Elegia dell'Ottavo Cristallo. RPG one-shot per browser.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "sim": "node sim/run.js"
+  },
+  "devDependencies": {
+    "fast-check": "^3.23.2"
+  }
+}

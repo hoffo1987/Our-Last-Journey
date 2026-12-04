@@ -1,0 +1,165 @@
+// Stato di battaglia: un oggetto semplice (solo numeri, stringhe, array, oggetti) quindi
+// serializzabile in JSON e clonabile a basso costo. Il motore clona e poi muta la copia.
+
+import { HEROES, HERO_IDS } from '../data/combat/heroes.js';
+import { ENEMIES } from '../data/combat/enemies.js';
+import { ENCOUNTERS } from '../data/combat/encounters.js';
+import { FRAGMENTS, FRAGMENT_IDS, EMBED_LEVEL } from '../data/combat/fragments.js';
+import { DEFAULT_ITEMS } from '../data/combat/abilities.js';
+import { RULES } from '../data/combat/rules.js';
+import { seedRng } from './rng.js';
+
+export function cloneState(v) {
+  if (v === null || typeof v !== 'object') return v;
+  if (Array.isArray(v)) {
+    const a = new Array(v.length);
+    for (let i = 0; i < v.length; i++) a[i] = cloneState(v[i]);
+    return a;
+  }
+  const o = {};
+  for (const k in v) o[k] = cloneState(v[k]);
+  return o;
+}
+
+/** Stato del party fuori battaglia, con i valori mancanti riempiti. */
+export function normalizeParty(p = {}) {
+  const fragments = {};
+  for (const f of FRAGMENT_IDS) fragments[f] = p.fragments?.[f] ?? 'missing';
+  const heroes = {};
+  for (const h of HERO_IDS) heroes[h] = { hp: p.heroes?.[h]?.hp ?? null, gauge: p.heroes?.[h]?.gauge ?? 0 };
+  return {
+    heroes,
+    fragments, // 'missing' | 'kept' | 'kaelen' | 'lyra' | 'nove'
+    flags: { pact: !!p.flags?.pact, vigil: p.flags?.vigil ?? null },
+    items: { ...DEFAULT_ITEMS, ...(p.items ?? {}) },
+  };
+}
+
+/** Statistiche di un eroe, dati i Frammenti incastonati in lui. */
+export function heroStats(heroId, fragments) {
+  const base = HEROES[heroId];
+  let hpM = 1, atkM = 1, defM = 1, speed = base.speed, crit = RULES.critChance, cadGain = 1;
+  for (const f of FRAGMENT_IDS) {
+    if (fragments[f] !== heroId) continue;
+    const n = FRAGMENTS[f].nuance;
+    hpM += EMBED_LEVEL.maxHp + (n.maxHp ?? 0);
+    atkM += EMBED_LEVEL.atk + (n.atk ?? 0);
+    defM += EMBED_LEVEL.def + (n.def ?? 0);
+    speed += n.speed ?? 0;
+    crit += n.crit ?? 0;
+    cadGain += n.cadenzaGain ?? 0;
+  }
+  return {
+    maxHp: Math.round(base.maxHp * hpM), atk: Math.round(base.atk * atkM * 10) / 10,
+    def: Math.round(base.def * defM * 10) / 10, speed, crit, cadGain,
+  };
+}
+
+export function notionActive(state, notion) {
+  for (const f of FRAGMENT_IDS) if (FRAGMENTS[f].notion === notion && state.party.fragments[f] === 'kept') return FRAGMENTS[f];
+  return null;
+}
+
+export function anchorCount(state) {
+  let n = 0;
+  for (const f of FRAGMENT_IDS) if (state.party.fragments[f] === 'kept') n++;
+  return n;
+}
+
+export function makeHero(heroId, party) {
+  const st = heroStats(heroId, party.fragments);
+  const saved = party.heroes[heroId];
+  const hp = saved.hp == null ? st.maxHp : Math.max(1, Math.min(st.maxHp, Math.round(saved.hp)));
+  return {
+    id: heroId, side: 'hero', name: HEROES[heroId].name,
+    hp, maxHp: st.maxHp, atk: st.atk, def: st.def, speed: st.speed, crit: st.crit, cadGain: st.cadGain,
+    at: 0, seq: 0, alive: true, present: false,
+    posture: HEROES[heroId].posture ?? null,
+    heat: 0, overheated: false, sustained: false,
+    gauge: Math.max(0, Math.min(RULES.cadenza.max, saved.gauge ?? 0)),
+    barrier: null, covered: false, braced: false, clarity: 0, erased: false,
+  };
+}
+
+export function makeEnemy(state, defId) {
+  const def = ENEMIES[defId];
+  const ph = def.phases ? def.phases[0] : def;
+  return {
+    id: `e${++state.enemyCount}`, side: 'enemy', defId, name: def.name, family: def.family, boss: !!def.boss,
+    hp: ph.maxHp, maxHp: ph.maxHp, atk: ph.atk, def: ph.def, speed: def.speed, crit: def.crit ?? RULES.critChance,
+    at: 0, seq: 0, alive: true, present: true,
+    shield: ph.shield, maxShield: ph.shield,
+    weak: [...(ph.weak ?? [])], resist: [...(ph.resist ?? [])], absorb: [...(ph.absorb ?? [])],
+    broken: false, cracked: 0, charging: null, step: 0, revealed: {}, phase: 0,
+    rage: 1, notes: 0, guard: def.guard ?? 1, hpFloor: !!def.hpFloorUntilExhaust, delayResist: def.delayResist ?? 1,
+  };
+}
+
+/** Definizione della fase corrente di un nemico (o il nemico stesso se non ha fasi). */
+export function phaseDef(unit) {
+  const def = ENEMIES[unit.defId];
+  return def.phases ? def.phases[unit.phase] : def;
+}
+
+export const unitById = (state, id) => state.units.find((u) => u.id === id);
+export const currentUnit = (state) => unitById(state, state.current);
+export const heroesOf = (state) => state.units.filter((u) => u.side === 'hero' && u.present);
+export const aliveHeroes = (state) => state.units.filter((u) => u.side === 'hero' && u.present && u.alive);
+export const aliveEnemies = (state) => state.units.filter((u) => u.side === 'enemy' && u.alive);
+export const currentWave = (state) => ENCOUNTERS[state.encounterId].waves[state.wave];
+
+export function initialState(encounterId, partyState, seed) {
+  const enc = ENCOUNTERS[encounterId];
+  if (!enc) throw new Error(`Incontro sconosciuto: ${encounterId}`);
+  const party = normalizeParty(partyState);
+  // Frammenti non ancora ottenibili a questo punto del beat sheet: ignorati.
+  for (const f of FRAGMENT_IDS) if (!enc.fragmentsObtainable.includes(f)) party.fragments[f] = 'missing';
+  const state = {
+    v: 1, encounterId, seed: seed | 0, rng: seedRng(seed | 0),
+    now: 0, seq: 0, turnCount: 0, current: null, enemyCount: 0,
+    units: [], wave: -1,
+    party: { fragments: party.fragments, flags: party.flags, items: party.items },
+    registro: {}, eclipse: { stage: 0, counter: 0, sinceErase: 0 },
+    lastHeroActor: null, rimando: 0,
+    turnFlags: { stance: false, vampata: false },
+    heroHpFloor: 0, over: null, overReason: null, openingEvents: [],
+  };
+  for (const h of HERO_IDS) state.units.push(makeHero(h, party));
+  return state;
+}
+
+/** Stato del party da portare fuori dalla battaglia (HP e Cadenza si conservano). */
+export function exportParty(state) {
+  const heroes = {};
+  for (const u of state.units) if (u.side === 'hero') heroes[u.id] = { hp: u.alive ? u.hp : 0, gauge: u.gauge };
+  return { heroes, fragments: { ...state.party.fragments }, flags: { ...state.party.flags }, items: { ...state.party.items } };
+}
+
+/** Dopo una vittoria: recupero parziale; chi è a terra si rialza. */
+export function recoverAfterFight(partyState) {
+  const p = normalizeParty(partyState);
+  for (const h of HERO_IDS) {
+    const max = heroStats(h, p.fragments).maxHp;
+    const hp = p.heroes[h].hp == null ? max : p.heroes[h].hp;
+    p.heroes[h].hp = hp <= 0 ? Math.round(max * RULES.betweenFights.reviveRatio)
+      : Math.min(max, hp + Math.round(max * RULES.betweenFights.recoverRatio));
+  }
+  return p;
+}
+
+/** La Brace d'Eco: vita piena, scorte ripristinate, Cadenze a zero tranne chi veglia. */
+export function restAtBrace(partyState, { pact = false, vigil = null } = {}) {
+  const p = normalizeParty(partyState);
+  for (const h of HERO_IDS) p.heroes[h] = { hp: null, gauge: h === vigil ? RULES.vigilGauge : 0 };
+  p.items = { ...DEFAULT_ITEMS };
+  p.flags = { pact, vigil };
+  return p;
+}
+
+/** Incastona un Frammento dal menu (fuori battaglia): nessuna Vampata. */
+export function embedFromMenu(partyState, fragment, heroId) {
+  const p = normalizeParty(partyState);
+  if (p.fragments[fragment] !== 'kept') throw new Error(`Frammento non custodito: ${fragment}`);
+  p.fragments[fragment] = heroId;
+  return p;
+}
