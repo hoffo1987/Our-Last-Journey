@@ -1,4 +1,4 @@
-// Renderer del diorama HD-2D (CONTRATTI §3). `install(ctx)` crea il renderer three.js sul canvas
+// Renderer del diorama: sprite in pixel con luce volumetrica e profondità di campo (CONTRATTI §3). `install(ctx)` crea il renderer three.js sul canvas
 // `ctx.stage`, espone `ctx.render` e disegna a ogni evento `frame` del bus.
 //
 //   loadArea(id)                 diorama di un luogo (dati in src/data/world/)
