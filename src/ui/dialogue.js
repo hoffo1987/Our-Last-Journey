@@ -8,15 +8,32 @@
 //    il secondo va avanti;
 //  - le scelte compaiono a testo completo e si usano con frecce + conferma oppure col mouse;
 //  - la finestra è aperta solo se ha qualcosa da far leggere o scegliere: con sole interazioni
-//    nel mondo e nessuna battuta nuova non si apre (e non mostra mai una battuta già letta), e
-//    quando la storia finisce una sola conferma chiude l'ultima battuta;
+//    nel mondo e nessuna battuta nuova non si apre, e quando la storia finisce una sola conferma
+//    chiude l'ultima battuta;
 //  - una battuta è letta quando il giocatore la conferma con «Avanti» oppure prende una delle
 //    scelte arrivate con lei: in tutti e due i casi, se dopo non c'è niente da leggere né da
 //    scegliere la finestra si chiude da sola e il focus torna al mondo;
-//  - un tasto tenuto premuto non fa mai due cose, e il tasto che ha completato o fatto
-//    avanzare non può attivare il pulsante che riceve il focus subito dopo;
+//  - una battuta a cui il giocatore ha già risposto non si mostra più: se dopo una scelta
+//    arrivano altre scelte senza una battuta nuova (il copione torna a un punto di scelta), la
+//    finestra mostra le scelte da sole, senza la battuta di prima sopra. Se quelle scelte hanno
+//    bisogno della loro domanda, è il copione a ridirla (STORIA_CONVENZIONI §4). Le scelte che
+//    arrivano dopo «Avanti» senza una battuta nuova sono invece di quella battuta, che resta;
+//  - un tasto tenuto premuto non fa mai due cose: il tasto che ha completato, fatto avanzare o
+//    scelto non attiva più niente finché non è rilasciato, né il pulsante che riceve il focus
+//    dentro la finestra né quello del mondo a cui il focus torna quando la finestra si chiude;
 //  - il testo visibile è nascosto ai lettori di schermo mentre si scrive: la battuta intera
-//    va una volta sola in una regione aria-live.
+//    va una volta sola in una regione aria-live. La regione sta accanto al pannello, non dentro,
+//    e resta nell'albero di accessibilità anche a finestra chiusa: una regione che compare già
+//    piena, insieme al pannello, molti lettori di schermo non la annunciano.
+//
+// IL CONGEDO (onDismiss): il contratto con la scena
+// `onDismiss()` è chiamata una volta ogni volta che la finestra si chiude DOPO un gesto del
+// giocatore al suo interno (la conferma di una battuta, oppure una scelta, anche arrivata senza
+// battuta) quando quel gesto non porta altro da leggere né da scegliere: restano solo interazioni
+// nel mondo, oppure la storia è finita. È il momento della regia che viene dopo la lettura.
+// Non è chiamata quando la finestra si chiude perché la storia aspetta un comando del gioco (la
+// scena riceve `story:command { waiting: true }`), né quando non si è mai aperta (un giro di sole
+// interazioni raggiunto senza passare da una battuta o da una scelta), né per `hide()`.
 
 import { h } from './dom.js';
 import { rovingFocus } from '../core/input.js';
@@ -50,8 +67,9 @@ export function spokenLine({ speaker, text }) {
  * @param settings  () => { textSpeed, reduceMotion }
  * @param onAdvance () => void   il giocatore chiede la battuta successiva
  * @param onChoose  (index) => void   il giocatore prende una scelta (indice di story:choice)
- * @param onDismiss () => void   la battuta è stata letta e il dialogo non ha altro da chiedere:
- *                  restano solo interazioni nel mondo, oppure la storia è finita
+ * @param onDismiss () => void   il congedo (vedi in testa al file): dopo un gesto del giocatore
+ *                  nella finestra, conferma o scelta, il dialogo non ha altro da chiedere: restano
+ *                  solo interazioni nel mondo, oppure la storia è finita
  */
 export function createDialogue({ root, bus, settings = () => ({}), onAdvance, onChoose, onDismiss } = {}) {
   const doc = root.ownerDocument;
@@ -61,22 +79,26 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
   const shownEl = h('span', { class: 'dialogo-visto' });
   const restEl = h('span', { class: 'dialogo-resto' });
   const textEl = h('p', { class: 'dialogo-testo', 'aria-hidden': 'true' }, shownEl, restEl);
-  const liveEl = h('p', { class: 'sr-only dialogo-voce', 'aria-live': 'polite', 'aria-atomic': 'true' });
+  // Fuori dal pannello e mai nascosta: esiste, vuota, prima che arrivi la prima battuta.
+  const liveEl = h('div', { class: 'sr-only dialogo-voce', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
   const choicesEl = h('div', { class: 'dialogo-scelte', role: 'group', 'aria-label': LABELS.choices, hidden: true });
   const nextEl = h('button', { class: 'pulsante dialogo-avanti', type: 'button' }, LABELS.next);
   const box = h('section', { class: 'pannello dialogo', 'aria-label': LABELS.region, hidden: true },
-    nameEl, textEl, liveEl, choicesEl, nextEl);
-  root.appendChild(box);
+    nameEl, textEl, choicesEl, nextEl);
+  root.append(liveEl, box);
 
   let line = null; // battuta sullo schermo
   let chars = 0; // caratteri visibili
   let startedAt = 0;
   let frame = 0;
+  let speakFrame = 0; // annuncio rimandato di un fotogramma (stessa battuta due volte di fila)
   let pending = null; // scelte arrivate mentre il testo si scrive
   let open = null; // scelte sullo schermo: [{ index, text, disabled }]
   let worldOnly = false; // le scelte aperte sono tutte interazioni nel mondo
   let ended = false; // la storia è finita: la battuta sullo schermo è l'ultima
-  let advancing = false; // la battuta sullo schermo è già stata letta (confermata, o presa una sua scelta): si aspetta ciò che segue
+  // Il giocatore ha fatto il suo gesto e si aspetta ciò che segue: false, oppure quale gesto.
+  // 'avanti': ha confermato la battuta sullo schermo; 'scelta': ha preso una scelta (la battuta, se c'era, è letta).
+  let advancing = false;
   let focusOwed = false; // il focus era su una scelta appena tolta: alla chiusura va restituito
   let nav = null;
   let returnFocus = null;
@@ -132,9 +154,7 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
     box.classList.toggle('senza-nome', line.speaker === '');
     nameEl.textContent = line.speaker;
     nameEl.hidden = line.speaker === '';
-    // Regione vuotata e riempita: la battuta è letta anche se uguale alla precedente.
-    liveEl.textContent = '';
-    liveEl.textContent = spokenLine(line);
+    speak(spokenLine(line));
     nextEl.hidden = false;
     if (frame) { win.cancelAnimationFrame(frame); frame = 0; }
     if (instant()) {
@@ -147,6 +167,38 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
       frame = win.requestAnimationFrame(tick);
     }
     focusInside(nextEl);
+  }
+
+  /**
+   * La battuta intera nella regione aria-live. La regione c'è già (non compare con il pannello),
+   * quindi cambiare il testo è l'aggiornamento che il lettore di schermo annuncia. Se la battuta è
+   * uguale a quella già nella regione, la si vuota e la si riscrive al fotogramma dopo: scritta
+   * nello stesso turno non sarebbe un cambiamento.
+   */
+  function speak(text) {
+    if (speakFrame) { win.cancelAnimationFrame(speakFrame); speakFrame = 0; }
+    if (liveEl.textContent !== text) { liveEl.textContent = text; return; }
+    liveEl.textContent = '';
+    speakFrame = win.requestAnimationFrame(() => { speakFrame = 0; liveEl.textContent = text; });
+  }
+
+  function silence() {
+    if (speakFrame) { win.cancelAnimationFrame(speakFrame); speakFrame = 0; }
+    liveEl.textContent = '';
+  }
+
+  /** La battuta sullo schermo è stata letta e non ne arriva un'altra: il pannello la dimentica. */
+  function forgetLine() {
+    if (frame) { win.cancelAnimationFrame(frame); frame = 0; }
+    line = null;
+    chars = 0;
+    ended = false;
+    pending = null;
+    nameEl.textContent = '';
+    nameEl.hidden = true;
+    shownEl.textContent = '';
+    restEl.textContent = '';
+    silence();
   }
 
   function clearChoices() {
@@ -186,12 +238,19 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
     const visible = choices.some((c) => !c.inspect);
     if (!visible && (line === null || advancing)) {
       // Solo interazioni nel mondo e niente da leggere (nessuna battuta, oppure una già confermata):
-      // la finestra non ha niente da mostrare e non deve aprirsi né restare aperta.
-      const read = line !== null;
+      // la finestra non ha niente da mostrare e non deve aprirsi né restare aperta. Se il
+      // giocatore ci è arrivato con un gesto nella finestra, è un congedo.
+      const acted = advancing;
       hide();
-      if (read) onDismiss?.();
+      if (acted) onDismiss?.();
       return;
     }
+    // Scelte arrivate senza una battuta nuova. Dopo una scelta (il copione è tornato a un punto di
+    // scelta) la battuta sullo schermo era la domanda di quella scelta, già letta e già risposta:
+    // non si mostra sopra scelte che non sono le sue. Dopo «Avanti» invece resta: sono le scelte
+    // di quella battuta, arrivate un passo dopo (una condizione che interroga il gioco, §4).
+    if (line !== null && advancing === 'scelta') forgetLine();
+    advancing = false;
     if (line === null) {
       // Scelte senza una battuta: la finestra si apre con le sole scelte.
       box.hidden = false;
@@ -204,12 +263,16 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
     else renderChoices(choices);
   }
 
-  /** La storia è finita. Se la battuta sullo schermo è ancora da leggere resta; altrimenti si chiude. */
+  /**
+   * La storia è finita. Se la battuta sullo schermo è ancora da leggere resta; altrimenti la
+   * finestra si chiude, e se a finire la storia è stato un gesto del giocatore (la conferma di
+   * una battuta, o una scelta, anche senza battuta) è un congedo.
+   */
   function end() {
     if (line !== null && !advancing) { ended = true; return; }
-    const read = line !== null;
+    const acted = advancing;
     hide();
-    if (read) onDismiss?.();
+    if (acted) onDismiss?.();
   }
 
   function hide() {
@@ -218,19 +281,11 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
     // Il pulsante della scelta presa non c'è più e il focus è caduto sul documento: è ancora del dialogo.
     const hadFocus = box.contains(active) || (focusOwed && (active === null || active === doc.body));
     focusOwed = false;
-    line = null;
-    chars = 0;
-    ended = false;
+    // Niente resta nel pannello chiuso: se si riapre per delle scelte non mostra una battuta vecchia.
+    forgetLine();
     advancing = false;
-    pending = null;
     clearChoices();
     box.hidden = true;
-    // Niente resta nel pannello chiuso: se si riapre per delle scelte non mostra una battuta vecchia.
-    nameEl.textContent = '';
-    nameEl.hidden = true;
-    shownEl.textContent = '';
-    restEl.textContent = '';
-    liveEl.textContent = '';
     if (hadFocus && returnFocus && doc.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
     returnFocus = null;
   }
@@ -245,7 +300,7 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
     // Chi sceglie ha letto la battuta: se la scelta non porta a un'altra battuta né ad altre
     // scelte di dialogo (solo interazioni nel mondo, o la fine), la finestra si chiude da sola,
     // come dopo «Avanti».
-    advancing = true;
+    advancing = 'scelta';
     onChoose?.(index);
     return true;
   }
@@ -260,7 +315,7 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
     counts.advances += 1;
     // Da qui la battuta è letta: se ciò che segue non è un'altra battuta né una scelta di dialogo
     // (la storia finisce, restano solo interazioni nel mondo), la finestra si chiude da sola.
-    advancing = true;
+    advancing = 'avanti';
     onAdvance?.();
     return true;
   }
@@ -297,13 +352,17 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
   function onKeyDown(e) {
     if (!ACTIVATORS.has(e.code)) return;
     down.add(e.code);
-    // Su un pulsante il browser trasforma Invio e Spazio in un clic: fermarlo se il tasto
-    // è tenuto premuto o ha già agito.
-    if (box.contains(e.target) && e.target.tagName === 'BUTTON' && (e.repeat || used.has(e.code))) e.preventDefault();
+    // Su un pulsante il browser trasforma Invio e Spazio in un clic. Un tasto che ha già fatto il
+    // suo gesto non ne fa un altro finché è premuto, OVUNQUE sia il focus: se quel gesto ha chiuso
+    // la finestra, il focus è tornato a un pulsante del mondo e le ripetizioni cadono lì.
+    if (used.has(e.code)) { e.preventDefault(); return; }
+    // Tenuto premuto dentro la finestra senza aver ancora agito (premuto altrove, focus arrivato dopo).
+    if (e.repeat && box.contains(e.target) && e.target.tagName === 'BUTTON') e.preventDefault();
   }
   function onKeyUp(e) {
-    // Lo Spazio fa clic al rilascio: se ha già agito alla pressione, quel clic non deve partire.
-    if (used.has(e.code) && box.contains(e.target)) e.preventDefault();
+    // Lo Spazio fa clic al rilascio: se ha già agito alla pressione, quel clic non deve partire,
+    // nemmeno sul pulsante del mondo che ha ricevuto il focus nel frattempo.
+    if (used.has(e.code)) e.preventDefault();
     down.delete(e.code);
     used.delete(e.code);
   }
@@ -362,6 +421,8 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
     },
     destroy() {
       if (frame) win.cancelAnimationFrame(frame);
+      if (speakFrame) win.cancelAnimationFrame(speakFrame);
+      liveEl.remove();
       for (const off of offs) off?.();
       doc.removeEventListener('keydown', onKeyDown, true);
       doc.removeEventListener('keyup', onKeyUp, true);

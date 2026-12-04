@@ -17,6 +17,8 @@ node tools/story/check.mjs     # misura; scrive docs/gate2/evidence/storia/CHECK
 - `build` si ferma al primo errore del compilatore e tratta gli avvisi come errori (comprese le
   note `TODO:` di Ink). Le sole eccezioni sono quelle elencate, con il motivo, in
   `tools/story/avvisi_ammessi.json`: oggi l'elenco è vuoto.
+- `build` scrive nel registro, per ogni storia, la radice e i byte del file compilato; nella
+  provenienza (`assets/provenance/story.json`) la `fonte` è la radice del copione.
 - `check` esce con 0 se tutti i controlli passano, 1 se anche uno solo fallisce o il copione non
   compila, 2 se in `story/` non c'è nessun file `.ink`. Opzioni: `--sorgenti DIR`, `--beats FILE`,
   `--rapporto DIR`, `--max-stati N`.
@@ -68,13 +70,59 @@ giocatore la conferma prima della successiva. Ne segue:
   né contate né lette dal Lessico. Se una battuta ha due forme, sono due righe, ognuna con i suoi
   tag, dentro un condizionale.
 - **Testo condizionale dentro una riga o una scelta** (`{patto: così|cosà}`): ammesso. Ogni forma
-  che va a schermo è una voce a sé: tutte sono contate (nella categoria e nel beat dei tag, che
-  sono gli stessi), tutte passano dal Lessico, e beats.json dichiara la somma. Per la categoria
-  (§3) resta **una riga sola**: è inevitabile se ogni percorso ne mostra una forma, evitabile se
-  un percorso le evita tutte. Le forme devono avere gli stessi `beat` e `cat` (`TAG.forma`); se
-  una forma deve stare in un'altra categoria, sono due righe dentro un condizionale. Il checker
-  riconosce le forme della stessa riga dai pezzi scritti che hanno in comune (un testo o un tag);
-  il testo stampato da una funzione non le unisce.
+  che va a schermo è una voce a sé: tutte passano dal Lessico e dai controlli sui tag. Per la
+  categoria (§3) e per il conto delle parole (qui sotto) resta **una riga sola**: è inevitabile se
+  ogni percorso ne mostra una forma, evitabile se un percorso le evita tutte. Le forme devono
+  avere gli stessi `beat` e `cat` (`TAG.forma`); se una forma deve stare in un'altra categoria,
+  sono due righe dentro un condizionale.
+- **Come il checker riconosce le forme della stessa riga.** Due forme sono la stessa riga se hanno
+  in comune almeno un pezzo scritto nel sorgente: un testo, un tag, oppure **la chiamata di una
+  funzione** (`{saluto()}`). Ne segue:
+  - `Lyra ti guarda {patto: con fiducia|in silenzio}. #chi: …` è una riga con due forme (testo e
+    tag in comune); `{patto: Lyra ti abbraccia.|Lyra si volta.} #chi: …` anche (i tag in comune);
+  - una riga scritta tutta dentro una funzione, testo e tag, e chiamata con `- {saluto()}` è una
+    riga sola qualunque ramo la funzione prenda: la chiamata è un pezzo della riga del nodo. Il
+    testo di una funzione vale insieme al punto da cui è chiamata: lo stesso `{nome()}` usato in
+    due righe diverse non le fonde;
+  - una funzione che stampa **più righe** non le unisce fra loro (ognuna si riconosce dai suoi
+    pezzi). La stessa funzione chiamata da due punti dà due righe, una per chiamata, giudicate
+    ognuna per conto suo; la stessa forma stampata da tutte e due è però scritta una volta sola:
+    è una voce, le sue parole si contano una volta, e unisce le due chiamate in una riga;
+  - due righe scritte nel nodo dentro un condizionale a blocco (`{ patto:` … `- else:` … `}`),
+    ognuna con i suoi tag, sono **due righe**: ognuna si giudica da sola.
+- **Quante parole vale una riga con più forme.** Su un percorso se ne legge una sola. Quindi:
+  - **N3 riga 1, riga 2 e i tetti dei tempi** (T1 completo e ripresa, il massimo di T1 minimo e di
+    T2, T3) contano, per ogni riga, la forma **più lunga** fra quelle che un percorso verso quel
+    finale può mostrare (stima prudente);
+  - **le soglie inferiori delle bande** (T1 minimo da 17:00, T2) contano la forma **più corta**:
+    una forma alternativa lunga non può spingere dentro la banda un percorso troppo corto;
+  - **N3 riga 3 e riga 4** (testo scritto) sommano **tutte** le forme;
+  - le battute di battaglia e le varianti (`cat: battaglia`, `cat: variante`) non stanno su un
+    percorso di lettura: valgono sempre per intero, tutte le forme.
+
+  «Che un percorso può mostrare» si misura sul grafo, finale per finale: se la forma lunga compare
+  solo a chi va verso B, verso A conta l'altra. Un finale che il copione non raggiunge (copione
+  parziale) non restringe le forme. Fra percorso minimo e completo verso lo stesso finale non si
+  distingue: vale ogni forma che un percorso verso quel finale può mostrare. Il rapporto mostra,
+  per percorso, le parole dalla stima più corta alla più lunga quando differiscono.
+- **Come si dichiarano in beats.json.** Il campo del beat (`parole_obbligatorie`,
+  `parole_opzionali`, `parole_interfaccia_bloccante`) porta, di ogni riga, la sola forma **più
+  lunga**: è il numero che `tools/gate0/beats.py` usa per i percorsi e i tempi. Le parole delle
+  altre forme sono testo scritto in più, come le varianti, e si dichiarano in `varianti` con una
+  voce per beat il cui id è `F.` seguito dall'id del beat:
+  `{ "id": "F.I.02", "parole": 5, "nota": "Forme alternative delle righe condizionali di I.02." }`.
+  Così la riga 3 di beats.py le comprende. `N3.beat` confronta entrambe a tolleranza zero: il
+  campo del beat con la somma delle forme più lunghe, la voce `F.<beat>` con la somma delle altre
+  (e dice quale voce aggiungere se manca). Una voce `F.` non è una variante che una riga possa
+  portare nel tag `#beat`. `parole_battaglia` e le varianti `V.xx` dichiarano tutte le forme.
+  Un limite noto di questa dichiarazione: la voce `F.<beat>` è una sola per beat e comprende
+  anche le forme alternative del testo d'interfaccia, che beats.py somma così nella riga 3
+  (in eccesso, quindi dal lato prudente) e non nella riga 4. Il checker le conta dove vanno:
+  nella riga 4 quelle d'interfaccia, nella riga 3 le altre.
+
+  Esempio: `Lyra {patto: ti guarda con molta fiducia e sorride|tace}.` ha una forma di 8 parole e
+  una di 2. Il beat dichiara 8, la voce `F.<beat>` 2; sul percorso si contano 8 per i tetti e 2
+  per le soglie inferiori; la riga 3 ne conta 10.
 - **Il caso** (`{~a|b}`, `RANDOM`, `SEED_RANDOM`) non è un errore ma produce un avviso nel
   rapporto: il seme di Ink è fisso (9), ogni partita estrae lo stesso, e il testo delle alternative
   mai estratte non è né mostrato né contato. Non usarlo per il testo.
@@ -118,9 +166,10 @@ prima della scelta finale, che tutti leggono, è un FAIL.
 
 `N3.beat` confronta, per ogni beat e categoria, le parole misurate con quelle dichiarate: uno
 scostamento diverso da zero, un beat che dichiara parole senza testo o testo in un beat che non ne
-dichiara sono tutti FAIL. Per una variante si sommano tutte le forme scritte (è testo scritto in più,
-N3 riga 3); in un copione parziale, una variante che il copione non tocca è riportata come «non
-coperta» e non fallisce.
+dichiara sono tutti FAIL. Di una riga con testo condizionale il beat dichiara la forma più lunga e
+la voce `F.<beat>` le altre (§2). Per una variante si sommano tutte le forme scritte (è testo
+scritto in più, N3 riga 3); in un copione parziale, una variante che il copione non tocca è
+riportata come «non coperta» e non fallisce.
 
 ```ink
 «Lo senti?» #chi: lyra #beat: I.02 #cat: obbligatoria
@@ -145,6 +194,13 @@ Regole:
 - **Un punto di scelta ha sempre un'uscita**: se tutte le scelte aperte sono spente è un vicolo
   cieco (`N1.vicoli`). Un giro di ispezioni (`+` che torna al giro) deve avere un'uscita da cui si
   arriva a un finale, altrimenti è un ciclo senza uscita (`N1.uscita`).
+- **Scelte che tornano senza una battuta nuova.** Se una scelta riporta a un punto di scelta senza
+  testo in mezzo (`+ [Torna alla scelta] -> scelta`), la finestra mostra le nuove scelte **da
+  sole**: la battuta di prima era la domanda della scelta appena presa, è già letta, e non resta
+  sullo schermo sopra scelte che non sono le sue. Se quelle scelte hanno bisogno della loro
+  domanda, il copione la ridice (il divert va al nodo che la stampa, non allo stitch delle sole
+  scelte). Le scelte che arrivano dopo «Avanti» senza una battuta nuova (il caso delle condizioni
+  che interrogano il gioco, qui sotto) sono invece della battuta appena confermata, che resta.
 - `*` (una volta sola) e `+` (ripetibile) valgono come in Ink. Un'ispezione che dà testo una volta
   sola è `*`; l'uscita da una zona è `+`.
 - **Condizioni che interrogano il gioco.** Se la condizione di una scelta chiama una domanda di §5
@@ -194,6 +250,24 @@ Se dopo la battuta c'è un comando con esito o una domanda al gioco, niente è a
 passo si fa quando il giocatore conferma. Un comando di regia che deve partire *dopo* la lettura
 dell'ultima battuta (il buio prima dei titoli) è della scena, che lo fa quando la finestra si
 congeda (`onDismiss`), non del copione.
+
+**Il congedo (`onDismiss`): il contratto fra la finestra di dialogo e la scena.** La finestra
+(`src/ui/dialogue.js`) chiama `onDismiss()` **una volta ogni volta che si chiude dopo un gesto del
+giocatore al suo interno**, quando quel gesto non porta altro da leggere né da scegliere:
+
+- il giocatore conferma una battuta, oppure prende una scelta (arrivata con una battuta **o
+  senza**), e dopo restano solo interazioni nel mondo (`story:choice` con sole ispezioni) oppure
+  la storia è finita (`story:end`);
+- vale anche per l'ultima battuta, che arriva insieme a `story:end`: il congedo parte quando il
+  giocatore la conferma, non quando arriva.
+
+Non è un congedo, e `onDismiss` non parte: quando la finestra si chiude perché la storia aspetta
+un comando del gioco (la scena riceve `story:command { waiting: true }` e sa già che cosa fare);
+quando la finestra non si è mai aperta (la storia arriva a un giro di sole ispezioni senza che il
+giocatore abbia letto o scelto niente, per esempio all'avvio o dopo una battaglia). Ne segue che
+una scena che fa la regia di fine storia su `onDismiss` la esegue su ogni finale raggiunto
+passando dalla finestra; un finale raggiunto senza nessun gesto nella finestra (da un'ispezione
+che porta dritta a `-> END`, senza testo) non ha congedo: lì la scena ascolta `story:end`.
 
 **Domande** — risposta immediata dallo stato del gioco; il checker le prova con tutti i valori del
 dominio.
@@ -315,6 +389,13 @@ valore porta scritto «PARZIALE»), mai un PASS su un grafo visto a metà. `N1.e
 ciò che non converge (il contatore, con il modo in cui il copione lo legge, la variabile o la pila
 delle chiamate che cresce). Per restare sotto:
 
+- **un tunnel deve tornare**: `-> nodo ->` vuole che `nodo` finisca con `->->`. Se finisce con un
+  divert (`-> giro`) Ink lo compila senza avvisi, ma la chiamata resta aperta, e in un giro
+  ripetibile la pila cresce di un livello a ogni passaggio. Il checker non esplora gli stati con
+  più di `max_pila` chiamate aperte (32, in `limiti.json`): si ferma subito, in pochi stati, e
+  `N1.esplorazione` nomina la pila, il nodo in cui le chiamate restano aperte e la strada per
+  arrivarci. Come per il limite di stati, il grafo è visto a metà e ogni controllo che ne dipende
+  è FAIL;
 - **contatori di visita in un giro ripetibile**: leggi il conteggio di un nodo solo come «ci sono
   stato?» (`{campana: …}`, `{not campana: …}`, `* {campana} […]`) o confrontato con un numero
   scritto (`{campana >= 3: …}`): oltre la soglia il checker tratta i valori come uguali, e il giro
@@ -337,13 +418,13 @@ delle chiamate che cresce). Per restare sotto:
 | Controllo | Che cosa misura |
 |---|---|
 | `P.tetti`, `P.intestazione` | i tetti di `limiti.json` compaiono ancora in TARGET.md e NARRATIVA; tag globali validi |
-| `N1.esplorazione` | esplorazione conclusa entro il limite di stati; se è troncata, che cosa non converge, e tutti i controlli sul grafo diventano FAIL |
+| `N1.esplorazione` | esplorazione conclusa entro il limite di stati e di chiamate aperte; se è troncata, che cosa non converge, e tutti i controlli sul grafo diventano FAIL |
 | `N1.nodi` · `N1.vicoli` · `N1.uscita` · `N1.finali` | nodi raggiunti; vicoli ciechi; stati da cui nessun finale è raggiungibile; finali dichiarati raggiunti |
 | `N1.errori` · `N1.turni` · `N1.sequenze` | errori di esecuzione (argomenti, esiti, a-parte); uso dell'indice dei turni; testo che cambia da solo a ogni visita |
 | `TAG.forma` · `TAG.categorie` | tag presenti e validi su ogni forma di ogni riga e scelta, uguali fra le forme della stessa riga; categorie confermate dal grafo riga per riga, e testo dei beat opzionali e dei finali solo sui loro percorsi |
-| `N3.beat` | parole per beat e categoria uguali a beats.json |
-| `N3.riga1`…`riga4` · `N3.battaglia` · `N3.lunghezza` | le quattro righe di N3, il totale e la lunghezza delle battute |
-| `T1.*` · `T2.*` · `T3.lettura` | tempi per percorso e per atto e quota di lettura, con il modello di `tools/gate0/beats.py` e le parole misurate |
+| `N3.beat` | parole per beat e categoria uguali a beats.json: nel campo del beat la forma più lunga di ogni riga, nella voce `F.<beat>` le altre forme |
+| `N3.riga1`…`riga4` · `N3.battaglia` · `N3.lunghezza` | le quattro righe di N3 (1 e 2: una forma per riga, la più lunga che il percorso può mostrare; 3 e 4: tutte le forme), il totale e la lunghezza delle battute |
+| `T1.*` · `T2.*` · `T3.lettura` | tempi per percorso e per atto e quota di lettura, con il modello di `tools/gate0/beats.py` e le parole misurate: i tetti con la forma più lunga di ogni riga, le soglie inferiori delle bande con la più corta |
 | `LES.termini` | Lessico |
 
 I tetti non sono scritti nel checker: `tools/story/limiti.json` contiene, per ognuno, il frammento

@@ -282,9 +282,9 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
   function scuoti(forza) {
     if (impostazioni().reduceMotion) return;
     if (scossaT < DURATA_SCOSSA) return;
-    // Una al secondo, e solo se il bilancio la concede (prima il bilancio: se nega, la scossa non è spesa).
-    if (!prenota(SCARTI.scossa)) return;
-    if (!scosse.consenti(orologio * 1000)) return;
+    // Una al secondo, e solo se il bilancio la concede. Prima il limite delle scosse: se nega,
+    // il bilancio non spende transizioni per una scossa che non parte.
+    if (!scosse.consenti(orologio * 1000) || !prenota(SCARTI.scossa)) return;
     scossaAmpiezza = forza;
     scossaT = 0;
     const ang = casuale(0.9, 2.2) * (caso() < 0.5 ? 1 : -1); // soprattutto in verticale

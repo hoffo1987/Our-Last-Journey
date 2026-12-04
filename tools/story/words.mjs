@@ -63,12 +63,19 @@ export function pick(variants, key) {
   return best;
 }
 
-export function analyzeBeats(data) {
+/**
+ * @param data  beats.json (o lo stesso con le parole misurate)
+ * @param [o.beatsFor]  (finale) => beats: i beat con le parole lette sui percorsi verso quel finale,
+ *        quando dipendono dal finale (le forme di una riga condizionale, tools/story/check.mjs).
+ *        Il testo scritto (riga 3, interfaccia, battaglia) si conta sempre su `data.beats`.
+ */
+export function analyzeBeats(data, { beatsFor = null } = {}) {
   const par = data.parametri;
   const beats = data.beats;
   const variants = data.varianti ?? [];
-  const minimums = ['A', 'B'].map((f) => path(beats, false, f, par));
-  const completes = ['A', 'B', 'C'].map((f) => path(beats, true, f, par));
+  const read = beatsFor ?? (() => beats);
+  const minimums = ['A', 'B'].map((f) => path(read(f), false, f, par));
+  const completes = ['A', 'B', 'C'].map((f) => path(read(f), true, f, par));
   const minimum = pick(minimums, (v) => v.total);
   const complete = pick(completes, (v) => v.total);
   const phases = complete.rows.filter((r) => r.beat.fase_boss !== null);

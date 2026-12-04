@@ -9,6 +9,10 @@
 //  D. Fine della storia e giri di sole ispezioni (test/fixtures/story/finestra/giro.ink, scelta.ink e la
 //     fixture buona): l'ultima battuta si chiude con una sola conferma, e la finestra non si apre
 //     mai vuota né con una battuta già letta.
+//  E. Il tasto tenuto premuto sul gesto che chiude la finestra non agisce sul mondo; dopo «Torna
+//     alla scelta» le scelte compaiono senza la battuta già letta; una scelta arrivata senza
+//     battuta che chiude la finestra è un congedo (senza_riga.ink); la regione aria-live esiste
+//     nell'albero di accessibilità prima che arrivi la prima battuta.
 // Scrive due schermate e e2e-dialogue.json. Non misura la resa con un lettore di schermo vero:
 // controlla gli attributi ARIA e il contenuto della regione aria-live.
 
@@ -32,6 +36,11 @@ if (!compiled.ok) {
 const story = JSON.parse(compiled.json);
 const compiledLoop = compileInk(fileURLToPath(new URL('../test/fixtures/story/finestra/giro.ink', import.meta.url)));
 const compiledChoice = compileInk(fileURLToPath(new URL('../test/fixtures/story/finestra/scelta.ink', import.meta.url)));
+const compiledBare = compileInk(fileURLToPath(new URL('../test/fixtures/story/finestra/senza_riga.ink', import.meta.url)));
+if (!compiledBare.ok) {
+  console.error('La fixture senza_riga.ink non compila:', compiledBare.problems);
+  process.exit(1);
+}
 if (!compiledChoice.ok) {
   console.error('La fixture scelta.ink non compila:', compiledChoice.problems);
   process.exit(1);
@@ -87,7 +96,7 @@ function typingTime(page) {
   check('A: a velocità «normale» il testo non compare tutto subito', s.typing && s.shown.length < LINE1.length, `${s.shown.length}/${LINE1.length} caratteri`);
   const aria = await page.evaluate(() => {
     const box = document.querySelector('.dialogo');
-    const live = box.querySelector('.dialogo-voce');
+    const live = document.querySelector('.dialogo-voce');
     return {
       label: box.getAttribute('aria-label'),
       live: live.getAttribute('aria-live'),
@@ -398,7 +407,7 @@ const panel = (page) => page.evaluate(() => {
     hidden: box.hidden,
     height: Math.round(box.getBoundingClientRect().height),
     text: box.querySelector('.dialogo-testo').textContent,
-    live: box.querySelector('.dialogo-voce').textContent,
+    live: document.querySelector('.dialogo-voce').textContent,
     open: s.open, story: s.story, pending: s.pending?.name ?? null, line: s.text, advances: s.advances, focusIn: s.focusInDialogue, focus: s.focus,
     dismissed: window.__DLG__.events().filter((e) => e.type === 'banco:congedo').length,
     ended: window.__DLG__.events().filter((e) => e.type === 'story:end').length,
@@ -499,6 +508,163 @@ for (const [how, pick] of [
     check(`D5 (${how}, ${target}): nessun errore in console né richiesta fallita`, problems.length === 0, problems.join(' | '));
     await context.close();
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// E. Tasto tenuto alla chiusura, «Torna alla scelta», congedo da una scelta senza battuta, aria-live
+// ---------------------------------------------------------------------------------------------
+/** Conta i clic che arrivano al pulsante del mondo (quello a cui torna il focus). */
+const watchWorld = (page) => page.evaluate(() => {
+  window.__mondoClicks = 0;
+  document.getElementById('mondo').addEventListener('click', () => { window.__mondoClicks += 1; });
+});
+const worldClicks = (page) => page.evaluate(() => window.__mondoClicks);
+/** Tiene premuto un tasto: la pressione e quattro ripetizioni automatiche, poi il rilascio. */
+async function hold(page, key) {
+  await page.keyboard.down(key);
+  for (let i = 0; i < 4; i++) await page.keyboard.down(key);
+  const held = await worldClicks(page);
+  await page.keyboard.up(key);
+  return held;
+}
+// E1. Il gesto che chiude la finestra, fatto con un tasto tenuto premuto: il focus torna al
+// pulsante del mondo, e le ripetizioni del tasto non devono attivarlo.
+for (const key of ['Enter', 'NumpadEnter', 'Space', 'KeyZ']) {
+  // La scelta D5, verso il giro e verso la fine.
+  for (const [target, arrows] of [['un giro di sole ispezioni', 0], ['la fine', 1]]) {
+    const { context, page, problems } = await open({ textSpeed: 'istantanea', reduceMotion: false }, {}, JSON.parse(compiledChoice.json));
+    await watchWorld(page);
+    for (let i = 0; i < arrows; i++) await page.keyboard.press('ArrowDown');
+    const held = await hold(page, key);
+    const p = await panel(page);
+    check(`E (${key} tenuto): la scelta che porta a ${target} chiude la finestra, una volta sola`, closed(p) && p.focus === 'mondo' && p.dismissed === 1, JSON.stringify(p));
+    check(`E (${key} tenuto): le ripetizioni non attivano il pulsante del mondo che ha ricevuto il focus (${target})`, held === 0 && await worldClicks(page) === 0, `${held} clic col tasto premuto, ${await worldClicks(page)} dopo il rilascio`);
+    await page.keyboard.press(key);
+    check(`E (${key}): rilasciato il tasto, una pressione nuova sul mondo vale di nuovo (${target})`, await worldClicks(page) === (key === 'KeyZ' ? 0 : 1), `${await worldClicks(page)} clic`);
+    check(`E (${key} tenuto, ${target}): nessun errore in console né richiesta fallita`, problems.length === 0, problems.join(' | '));
+    await context.close();
+  }
+  // «Avanti» seguito da sole ispezioni, e l'ultima battuta della storia.
+  const { context, page, problems } = await open({ textSpeed: 'istantanea', reduceMotion: false }, {}, JSON.parse(compiledLoop.json));
+  await watchWorld(page);
+  await page.evaluate(() => window.__DLG__.interact('porta'));
+  let held = await hold(page, key);
+  let p = await panel(page);
+  check(`E (${key} tenuto): «Avanti» con sole ispezioni dopo chiude la finestra e non tocca il mondo`, closed(p) && p.focus === 'mondo' && p.dismissed === 1 && held === 0 && await worldClicks(page) === 0, JSON.stringify({ ...p, held, clic: await worldClicks(page) }));
+  await page.evaluate(() => window.__DLG__.interact('uscita'));
+  await page.keyboard.press(key); // penultima → ultima
+  held = await hold(page, key);
+  p = await panel(page);
+  check(`E (${key} tenuto): l'ultima battuta si chiude e le ripetizioni non toccano il mondo`, closed(p) && p.story === 'done' && p.focus === 'mondo' && p.dismissed === 2 && held === 0 && await worldClicks(page) === 0, JSON.stringify({ ...p, held, clic: await worldClicks(page) }));
+  check(`E (${key} tenuto, giro): nessun errore in console né richiesta fallita`, problems.length === 0, problems.join(' | '));
+  await context.close();
+}
+{
+  // E2. «Torna alla scelta» (fixture buona, altare): le scelte tornano senza una battuta nuova.
+  const { context, page, problems, st } = await open({ textSpeed: 'istantanea', reduceMotion: false });
+  await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+  await page.evaluate(() => window.__DLG__.resolve('vittoria'));
+  await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+  await page.evaluate(() => window.__DLG__.resolve('kept'));
+  await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+  await page.evaluate(() => { window.__DLG__.interact('uscita'); window.__DLG__.resolve('fatto'); });
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.evaluate(() => window.__DLG__.resolve('vittoria'));
+  await page.keyboard.press('Enter');
+  await page.evaluate(() => window.__DLG__.resolve('vittoria'));
+  await page.keyboard.press('Enter');
+  let s = await st();
+  check('E: all\'altare la domanda arriva con le sue scelte', s.text === 'Adesso bisogna scegliere.' && s.choices?.length === 3, JSON.stringify({ text: s.text, choices: s.choices?.map((c) => c.text) }));
+  await page.keyboard.press('Enter'); // Accendere → avviso
+  s = await st();
+  check('E: «Accendere» porta all\'avviso con le sue due scelte', s.text === 'Questa scelta cancella i testi di prova.' && s.choices?.map((c) => c.text).join('|') === 'Continua|Torna alla scelta', JSON.stringify({ text: s.text, choices: s.choices?.map((c) => c.text) }));
+  await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); // Torna alla scelta
+  s = await st();
+  const p = await panel(page);
+  check('E: dopo «Torna alla scelta» tornano le tre scelte dell\'altare', s.open && s.choices?.map((c) => c.text).join('|') === 'Accendere|Spezzare|Raccontare: manca qualcosa' && s.focus === 'Accendere', JSON.stringify({ choices: s.choices?.map((c) => c.text), focus: s.focus }));
+  check('E: e l\'avviso già letto non è più sullo schermo sopra di loro, né nella regione aria-live', s.text === null && p.text === '' && p.live === '' && !p.hidden
+    && await page.evaluate(() => document.querySelector('.dialogo-nome').hidden && document.querySelector('.dialogo').dataset.cat === ''), JSON.stringify(p));
+  await page.screenshot({ path: `${outDir}/dialogo-torna-alla-scelta.png` });
+  numbers.schermata_torna = `${outDir}/dialogo-torna-alla-scelta.png`;
+  await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); // Spezzare → finale B
+  s = await st();
+  check('E: e da lì la scelta funziona (finale B, ultima battuta)', s.text === 'Resta il buio e resta la memoria.' && s.ending === 'B', JSON.stringify({ text: s.text, ending: s.ending }));
+  check('E (torna alla scelta): nessun errore in console né richiesta fallita', problems.length === 0, problems.join(' | '));
+  await context.close();
+}
+// E3. Scelte arrivate senza battuta: prenderne una che porta alla fine o a sole ispezioni chiude
+// la finestra, ed è un congedo (onDismiss) come dopo una battuta.
+for (const [target, arrows, story] of [['un giro di sole ispezioni', 0, 'choice'], ['la fine della storia', 1, 'done']]) {
+  const { context, page, problems, st } = await open({ textSpeed: 'istantanea', reduceMotion: false }, {}, JSON.parse(compiledBare.json));
+  const s = await st();
+  let p = await panel(page);
+  check(`E: scelte senza battuta: la finestra si apre con le sole scelte (${target})`, s.open && s.text === null && s.choices?.length === 2 && p.text === '' && p.dismissed === 0, JSON.stringify({ ...p, choices: s.choices }));
+  for (let i = 0; i < arrows; i++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  p = await panel(page);
+  check(`E: presa la scelta che porta a ${target}, la finestra si chiude e la scena riceve il congedo, una volta`, closed(p) && p.story === story && p.dismissed === 1 && p.focus === 'mondo' && p.ended === (story === 'done' ? 1 : 0), JSON.stringify(p));
+  check(`E (senza battuta, ${target}): nessun errore in console né richiesta fallita`, problems.length === 0, problems.join(' | '));
+  await context.close();
+}
+{
+  // E5. Il caso opposto a «Torna alla scelta»: le scelte arrivano dopo «Avanti», senza una battuta
+  // nuova, perché la loro condizione interroga il gioco. Sono le scelte di quella battuta, che resta.
+  const asked = compileInk(fileURLToPath(new URL('../test/fixtures/story/finestra/domanda.ink', import.meta.url)));
+  if (!asked.ok) { console.error('La fixture domanda.ink non compila:', asked.problems); process.exit(1); }
+  const { context, page, problems, st } = await open({ textSpeed: 'istantanea', reduceMotion: false }, {}, JSON.parse(asked.json));
+  let s = await st();
+  check('E: la battuta arriva da sola: le scelte aspettano la risposta del gioco', s.text === 'Che cosa fai adesso?' && s.choices === null && s.story === 'ready', JSON.stringify({ text: s.text, choices: s.choices, story: s.story }));
+  await page.keyboard.press('Enter');
+  s = await st();
+  const p = await panel(page);
+  check('E: dopo «Avanti» arrivano le sue scelte, e la battuta resta sullo schermo sopra di loro', s.open && s.text === 'Che cosa fai adesso?' && p.text === 'Che cosa fai adesso?' && s.choices?.map((c) => c.text).join('|') === 'Resto qui|Vado via' && s.focus === 'Resto qui', JSON.stringify({ text: p.text, choices: s.choices?.map((c) => c.text), focus: s.focus }));
+  await page.keyboard.press('Enter');
+  const end = await panel(page);
+  check('E: presa la scelta, la storia finisce e la finestra si congeda', closed(end) && end.story === 'done' && end.dismissed === 1, JSON.stringify(end));
+  check('E (scelte dopo «Avanti»): nessun errore in console né richiesta fallita', problems.length === 0, problems.join(' | '));
+  await context.close();
+}
+{
+  // E4. La regione aria-live c'è, vuota, prima della prima battuta: quando la battuta arriva è un
+  // aggiornamento di una regione che il lettore di schermo conosce già, non una regione che
+  // compare piena. Si guarda l'albero di accessibilità di Chromium (CDP), non solo il DOM.
+  const { context, page, problems } = await open({ textSpeed: 'istantanea', reduceMotion: false }, {}, JSON.parse(compiledLoop.json));
+  const client = await context.newCDPSession(page);
+  await client.send('Accessibility.enable');
+  const liveRegions = async () => {
+    const { nodes } = await client.send('Accessibility.getFullAXTree');
+    const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+    const textOf = (n) => (n.childIds ?? []).map((id) => byId.get(id)).filter(Boolean).map((c) => (c.role?.value === 'StaticText' ? c.name?.value ?? '' : textOf(c))).join('');
+    return nodes.filter((n) => !n.ignored && (n.properties ?? []).some((q) => q.name === 'live' && q.value.value === 'polite') && n.role?.value === 'status')
+      .map((n) => ({ role: n.role.value, text: textOf(n) }));
+  };
+  await page.evaluate(() => {
+    const live = document.querySelector('.dialogo-voce');
+    window.__voce = [];
+    new MutationObserver(() => {
+      if (live.textContent) window.__voce.push({ text: live.textContent, inPannello: !!live.closest('.dialogo'), nascosta: !!live.closest('[hidden]'), pannelloChiuso: document.querySelector('.dialogo').hidden });
+    }).observe(live, { childList: true, characterData: true, subtree: true });
+  });
+  let p = await panel(page);
+  const before = await liveRegions();
+  check('E: a finestra chiusa la regione aria-live della finestra è già nell\'albero di accessibilità, vuota', closed(p) && before.length === 1 && before[0].text === '', JSON.stringify(before));
+  await page.evaluate(() => window.__DLG__.interact('porta'));
+  const after = await liveRegions();
+  p = await panel(page);
+  check('E: la prima battuta è scritta in quella stessa regione (un aggiornamento, non una regione nuova)', p.open && after.length === 1 && after[0].text === 'Lyra: La porta è chiusa.', JSON.stringify(after));
+  const writes = await page.evaluate(() => window.__voce);
+  check('E: la regione non sta nel pannello e non è mai dentro un elemento nascosto', writes.length === 1 && !writes[0].inPannello && !writes[0].nascosta, JSON.stringify(writes));
+  await page.keyboard.press('Enter');
+  const shut = await liveRegions();
+  check('E: chiusa la finestra la regione resta nell\'albero, di nuovo vuota', shut.length === 1 && shut[0].text === '', JSON.stringify(shut));
+  // La stessa battuta due volte di fila: la regione si vuota e si riscrive, così è annunciata di nuovo.
+  await page.evaluate(() => window.__DLG__.interact('porta'));
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  check('E: riaperta sulla stessa battuta, la regione la riceve di nuovo', (await liveRegions())[0]?.text === 'Lyra: La porta è chiusa.' && (await page.evaluate(() => window.__voce.length)) === 2, JSON.stringify(await page.evaluate(() => window.__voce)));
+  check('E (aria-live): nessun errore in console né richiesta fallita', problems.length === 0, problems.join(' | '));
+  await context.close();
 }
 
 await browser.close();

@@ -34,7 +34,7 @@
     {
       "name": "A: «normale» scrive a circa 48 caratteri al secondo",
       "ok": true,
-      "detail": "632 ms misurati, 667 attesi per 32 caratteri"
+      "detail": "617 ms misurati, 667 attesi per 32 caratteri"
     },
     {
       "name": "A: a testo completo, Invio va alla battuta successiva",
@@ -84,7 +84,7 @@
     {
       "name": "A: «lenta» scrive a circa 24 caratteri al secondo",
       "ok": true,
-      "detail": "1741 ms misurati, 1750 attesi per 42 caratteri"
+      "detail": "1742 ms misurati, 1750 attesi per 42 caratteri"
     },
     {
       "name": "A: Z tenuto premuto avanza una volta sola (la storia aspetta il Frammento)",
@@ -500,15 +500,346 @@
       "name": "D5 (mouse, la fine della storia): nessun errore in console né richiesta fallita",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "E (Enter tenuto): la scelta che porta a un giro di sole ispezioni chiude la finestra, una volta sola",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "E (Enter tenuto): le ripetizioni non attivano il pulsante del mondo che ha ricevuto il focus (un giro di sole ispezioni)",
+      "ok": true,
+      "detail": "0 clic col tasto premuto, 0 dopo il rilascio"
+    },
+    {
+      "name": "E (Enter): rilasciato il tasto, una pressione nuova sul mondo vale di nuovo (un giro di sole ispezioni)",
+      "ok": true,
+      "detail": "1 clic"
+    },
+    {
+      "name": "E (Enter tenuto, un giro di sole ispezioni): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E (Enter tenuto): la scelta che porta a la fine chiude la finestra, una volta sola",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":1}"
+    },
+    {
+      "name": "E (Enter tenuto): le ripetizioni non attivano il pulsante del mondo che ha ricevuto il focus (la fine)",
+      "ok": true,
+      "detail": "0 clic col tasto premuto, 0 dopo il rilascio"
+    },
+    {
+      "name": "E (Enter): rilasciato il tasto, una pressione nuova sul mondo vale di nuovo (la fine)",
+      "ok": true,
+      "detail": "1 clic"
+    },
+    {
+      "name": "E (Enter tenuto, la fine): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E (Enter tenuto): «Avanti» con sole ispezioni dopo chiude la finestra e non tocca il mondo",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":1,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0,\"held\":0,\"clic\":0}"
+    },
+    {
+      "name": "E (Enter tenuto): l'ultima battuta si chiude e le ripetizioni non toccano il mondo",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":2,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":2,\"ended\":1,\"held\":0,\"clic\":0}"
+    },
+    {
+      "name": "E (Enter tenuto, giro): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E (NumpadEnter tenuto): la scelta che porta a un giro di sole ispezioni chiude la finestra, una volta sola",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "E (NumpadEnter tenuto): le ripetizioni non attivano il pulsante del mondo che ha ricevuto il focus (un giro di sole ispezioni)",
+      "ok": true,
+      "detail": "0 clic col tasto premuto, 0 dopo il rilascio"
+    },
+    {
+      "name": "E (NumpadEnter): rilasciato il tasto, una pressione nuova sul mondo vale di nuovo (un giro di sole ispezioni)",
+      "ok": true,
+      "detail": "1 clic"
+    },
+    {
+      "name": "E (NumpadEnter tenuto, un giro di sole ispezioni): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E (NumpadEnter tenuto): la scelta che porta a la fine chiude la finestra, una volta sola",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":1}"
+    },
+    {
+      "name": "E (NumpadEnter tenuto): le ripetizioni non attivano il pulsante del mondo che ha ricevuto il focus (la fine)",
+      "ok": true,
+      "detail": "0 clic col tasto premuto, 0 dopo il rilascio"
+    },
+    {
+      "name": "E (NumpadEnter): rilasciato il tasto, una pressione nuova sul mondo vale di nuovo (la fine)",
+      "ok": true,
+      "detail": "1 clic"
+    },
+    {
+      "name": "E (NumpadEnter tenuto, la fine): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E (NumpadEnter tenuto): «Avanti» con sole ispezioni dopo chiude la finestra e non tocca il mondo",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":1,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0,\"held\":0,\"clic\":0}"
+    },
+    {
+      "name": "E (NumpadEnter tenuto): l'ultima battuta si chiude e le ripetizioni non toccano il mondo",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":2,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":2,\"ended\":1,\"held\":0,\"clic\":0}"
+    },
+    {
+      "name": "E (NumpadEnter tenuto, giro): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E (Space tenuto): la scelta che porta a un giro di sole ispezioni chiude la finestra, una volta sola",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "E (Space tenuto): le ripetizioni non attivano il pulsante del mondo che ha ricevuto il focus (un giro di sole ispezioni)",
+      "ok": true,
+      "detail": "0 clic col tasto premuto, 0 dopo il rilascio"
+    },
+    {
+      "name": "E (Space): rilasciato il tasto, una pressione nuova sul mondo vale di nuovo (un giro di sole ispezioni)",
+      "ok": true,
+      "detail": "1 clic"
+    },
+    {
+      "name": "E (Space tenuto, un giro di sole ispezioni): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E (Space tenuto): la scelta che porta a la fine chiude la finestra, una volta sola",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":1}"
+    },
+    {
+      "name": "E (Space tenuto): le ripetizioni non attivano il pulsante del mondo che ha ricevuto il focus (la fine)",
+      "ok": true,
+      "detail": "0 clic col tasto premuto, 0 dopo il rilascio"
+    },
+    {
+      "name": "E (Space): rilasciato il tasto, una pressione nuova sul mondo vale di nuovo (la fine)",
+      "ok": true,
+      "detail": "1 clic"
+    },
+    {
+      "name": "E (Space tenuto, la fine): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E (Space tenuto): «Avanti» con sole ispezioni dopo chiude la finestra e non tocca il mondo",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":1,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0,\"held\":0,\"clic\":0}"
+    },
+    {
+      "name": "E (Space tenuto): l'ultima battuta si chiude e le ripetizioni non toccano il mondo",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":2,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":2,\"ended\":1,\"held\":0,\"clic\":0}"
+    },
+    {
+      "name": "E (Space tenuto, giro): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E (KeyZ tenuto): la scelta che porta a un giro di sole ispezioni chiude la finestra, una volta sola",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "E (KeyZ tenuto): le ripetizioni non attivano il pulsante del mondo che ha ricevuto il focus (un giro di sole ispezioni)",
+      "ok": true,
+      "detail": "0 clic col tasto premuto, 0 dopo il rilascio"
+    },
+    {
+      "name": "E (KeyZ): rilasciato il tasto, una pressione nuova sul mondo vale di nuovo (un giro di sole ispezioni)",
+      "ok": true,
+      "detail": "0 clic"
+    },
+    {
+      "name": "E (KeyZ tenuto, un giro di sole ispezioni): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E (KeyZ tenuto): la scelta che porta a la fine chiude la finestra, una volta sola",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":1}"
+    },
+    {
+      "name": "E (KeyZ tenuto): le ripetizioni non attivano il pulsante del mondo che ha ricevuto il focus (la fine)",
+      "ok": true,
+      "detail": "0 clic col tasto premuto, 0 dopo il rilascio"
+    },
+    {
+      "name": "E (KeyZ): rilasciato il tasto, una pressione nuova sul mondo vale di nuovo (la fine)",
+      "ok": true,
+      "detail": "0 clic"
+    },
+    {
+      "name": "E (KeyZ tenuto, la fine): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E (KeyZ tenuto): «Avanti» con sole ispezioni dopo chiude la finestra e non tocca il mondo",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":1,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0,\"held\":0,\"clic\":0}"
+    },
+    {
+      "name": "E (KeyZ tenuto): l'ultima battuta si chiude e le ripetizioni non toccano il mondo",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":2,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":2,\"ended\":1,\"held\":0,\"clic\":0}"
+    },
+    {
+      "name": "E (KeyZ tenuto, giro): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E: all'altare la domanda arriva con le sue scelte",
+      "ok": true,
+      "detail": "{\"text\":\"Adesso bisogna scegliere.\",\"choices\":[\"Accendere\",\"Spezzare\",\"Raccontare: manca qualcosa\"]}"
+    },
+    {
+      "name": "E: «Accendere» porta all'avviso con le sue due scelte",
+      "ok": true,
+      "detail": "{\"text\":\"Questa scelta cancella i testi di prova.\",\"choices\":[\"Continua\",\"Torna alla scelta\"]}"
+    },
+    {
+      "name": "E: dopo «Torna alla scelta» tornano le tre scelte dell'altare",
+      "ok": true,
+      "detail": "{\"choices\":[\"Accendere\",\"Spezzare\",\"Raccontare: manca qualcosa\"],\"focus\":\"Accendere\"}"
+    },
+    {
+      "name": "E: e l'avviso già letto non è più sullo schermo sopra di loro, né nella regione aria-live",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"height\":259,\"text\":\"\",\"live\":\"\",\"open\":true,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":9,\"focusIn\":true,\"focus\":\"Accendere\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "E: e da lì la scelta funziona (finale B, ultima battuta)",
+      "ok": true,
+      "detail": "{\"text\":\"Resta il buio e resta la memoria.\",\"ending\":\"B\"}"
+    },
+    {
+      "name": "E (torna alla scelta): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E: scelte senza battuta: la finestra si apre con le sole scelte (un giro di sole ispezioni)",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"height\":219,\"text\":\"\",\"live\":\"\",\"open\":true,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":true,\"focus\":\"Guardiamo\",\"dismissed\":0,\"ended\":0,\"choices\":[{\"index\":0,\"text\":\"Guardiamo\",\"disabled\":false},{\"index\":1,\"text\":\"Basta così\",\"disabled\":false}]}"
+    },
+    {
+      "name": "E: presa la scelta che porta a un giro di sole ispezioni, la finestra si chiude e la scena riceve il congedo, una volta",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "E (senza battuta, un giro di sole ispezioni): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E: scelte senza battuta: la finestra si apre con le sole scelte (la fine della storia)",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"height\":219,\"text\":\"\",\"live\":\"\",\"open\":true,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":true,\"focus\":\"Guardiamo\",\"dismissed\":0,\"ended\":0,\"choices\":[{\"index\":0,\"text\":\"Guardiamo\",\"disabled\":false},{\"index\":1,\"text\":\"Basta così\",\"disabled\":false}]}"
+    },
+    {
+      "name": "E: presa la scelta che porta a la fine della storia, la finestra si chiude e la scena riceve il congedo, una volta",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":1}"
+    },
+    {
+      "name": "E (senza battuta, la fine della storia): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E: la battuta arriva da sola: le scelte aspettano la risposta del gioco",
+      "ok": true,
+      "detail": "{\"text\":\"Che cosa fai adesso?\",\"choices\":null,\"story\":\"ready\"}"
+    },
+    {
+      "name": "E: dopo «Avanti» arrivano le sue scelte, e la battuta resta sullo schermo sopra di loro",
+      "ok": true,
+      "detail": "{\"text\":\"Che cosa fai adesso?\",\"choices\":[\"Resto qui\",\"Vado via\"],\"focus\":\"Resto qui\"}"
+    },
+    {
+      "name": "E: presa la scelta, la storia finisce e la finestra si congeda",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":1,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":1}"
+    },
+    {
+      "name": "E (scelte dopo «Avanti»): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E: a finestra chiusa la regione aria-live della finestra è già nell'albero di accessibilità, vuota",
+      "ok": true,
+      "detail": "[{\"role\":\"status\",\"text\":\"\"}]"
+    },
+    {
+      "name": "E: la prima battuta è scritta in quella stessa regione (un aggiornamento, non una regione nuova)",
+      "ok": true,
+      "detail": "[{\"role\":\"status\",\"text\":\"Lyra: La porta è chiusa.\"}]"
+    },
+    {
+      "name": "E: la regione non sta nel pannello e non è mai dentro un elemento nascosto",
+      "ok": true,
+      "detail": "[{\"text\":\"Lyra: La porta è chiusa.\",\"inPannello\":false,\"nascosta\":false,\"pannelloChiuso\":false}]"
+    },
+    {
+      "name": "E: chiusa la finestra la regione resta nell'albero, di nuovo vuota",
+      "ok": true,
+      "detail": "[{\"role\":\"status\",\"text\":\"\"}]"
+    },
+    {
+      "name": "E: riaperta sulla stessa battuta, la regione la riceve di nuovo",
+      "ok": true,
+      "detail": "[{\"text\":\"Lyra: La porta è chiusa.\",\"inPannello\":false,\"nascosta\":false,\"pannelloChiuso\":false},{\"text\":\"Lyra: La porta è chiusa.\",\"inPannello\":false,\"nascosta\":false,\"pannelloChiuso\":false}]"
+    },
+    {
+      "name": "E (aria-live): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
     }
   ],
   "numeri": {
-    "normale_ms": 632,
+    "normale_ms": 617,
     "normale_attesi_ms": 667,
-    "lenta_ms": 1741,
+    "lenta_ms": 1742,
     "lenta_attesi_ms": 1750,
     "schermata_tastiera": "docs/gate2/evidence/storia/dialogo-tastiera.png",
     "schermata_mouse": "docs/gate2/evidence/storia/dialogo-mouse.png",
-    "schermata_giro": "docs/gate2/evidence/storia/dialogo-giro.png"
+    "schermata_giro": "docs/gate2/evidence/storia/dialogo-giro.png",
+    "schermata_torna": "docs/gate2/evidence/storia/dialogo-torna-alla-scelta.png"
   }
 }

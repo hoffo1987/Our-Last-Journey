@@ -2,7 +2,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -94,6 +94,13 @@ test('build: scrive il compilato, il frammento di manifesto e la provenienza, po
   const entry = manifest.assets.find((a) => a.id === 'storia-prova');
   assert.equal(entry.sha256, sha(join(root, 'assets', 'story', 'prova.json')));
   assert.equal(entry.bytes, Buffer.byteLength(built));
+  // La fonte della provenienza è la radice del copione, non il primo sorgente in ordine alfabetico.
+  assert.equal(prov.voci[0].fonte, 'story/prova.ink');
+  // Il registro nomina la radice e dice i byte veri del file: il compilato ha lettere accentate,
+  // quindi i byte (UTF-8) sono più delle unità della stringa.
+  assert.ok(Buffer.byteLength(built) > built.length, 'la fixture deve avere caratteri non ASCII, altrimenti la prova non distingue');
+  const row = lines.find((l) => l.includes('→ assets/story/prova.json'));
+  assert.equal(row, `story/prova.ink → assets/story/prova.json (${statSync(join(root, 'assets', 'story', 'prova.json')).size} byte, gruppo prova, 5 sorgenti)`);
 });
 
 test('build: due esecuzioni danno file identici byte per byte', () => {

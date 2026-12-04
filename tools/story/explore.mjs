@@ -22,7 +22,12 @@
 //     converge, e il rapporto lo nomina con il motivo (`growth`).
 //
 // Una riga con testo condizionale ha più forme. Ogni forma è una voce (`lines`, `choices`), e le
-// forme della stessa riga hanno lo stesso `row`: l'evitabilità si chiede per la riga intera.
+// forme della stessa riga hanno lo stesso `row`: l'evitabilità si chiede per la riga intera, e
+// `showableToward` dice quali forme un percorso verso un finale può mostrare.
+//
+// La pila delle chiamate non entra fra le normalizzazioni: uno stato con più di `maxStack` chiamate
+// aperte non si esplora (un tunnel che non torna in un giro ripetibile), l'esplorazione si dichiara
+// troncata e `growth` nomina la pila, il nodo e la strada.
 
 import { createHash } from 'node:crypto';
 import { Story } from '../../vendor/inkjs/dist/ink.mjs';
@@ -81,7 +86,6 @@ export function scanCompiled(json) {
 const EVAL_END = 2;
 const READ_COUNT = 13;
 const VISIT_INDEX = 16;
-const FUNCTION_CALL = 1; // PushPopType.Function
 const COMPARISONS = new Set(['>', '>=', '<', '<=', '==', '!=']);
 
 /** Knot o stitch a cui appartiene un percorso del grafo compilato («inizio.campana.0.s1» → «inizio.campana»). */
@@ -103,12 +107,10 @@ export function nodeOfPath(path) {
  *     → { exact: motivo }: il valore resta com'è;
  *   - mai letto da nessuno → nessuna regola: il valore non conta e si toglie dalla chiave.
  * `sequences` elenca le sequenze trovate (vietate da STORIA_CONVENZIONI §2), con il nodo che le ospita.
- * `functions` sono i knot chiamati come funzioni: il loro testo entra in più righe.
  */
 export function scanCounts(ink) {
   const need = new Map(); // percorso → { clamp, mod, exact }
   const sequences = [];
-  const functions = new Set();
   const asValue = new Set(); // contenitori usati come valore «-> nodo»
   let readsUnknown = false;
   const rule = (path) => {
@@ -142,9 +144,6 @@ export function scanCounts(ink) {
     items.forEach((o, i) => {
       const value = targetValue(o);
       if (value !== null) asValue.add(value);
-      if (o.pushesToStack === true && o.stackPushType === FUNCTION_CALL && !o.isExternal && typeof o.targetPathString === 'string') {
-        functions.add(nodeOfPath(containerPath(o.targetPath) ?? o.targetPathString).split('.')[0]);
-      }
       if (o.pathOnChoice !== undefined && o.onceOnly === true) {
         const target = o.choiceTarget?.path?.toString?.();
         if (typeof target === 'string') { const r = rule(target); r.clamp = Math.max(r.clamp, 1); }
@@ -177,7 +176,7 @@ export function scanCounts(ink) {
     if (r.exact || (r.clamp && r.mod)) rules.set(path, { exact: r.exact ?? 'letto in più modi' });
     else rules.set(path, r.mod ? { mod: r.mod } : { clamp: r.clamp });
   }
-  return { rules, sequences, functions };
+  return { rules, sequences };
 }
 
 /** Knot, stitch e funzioni del copione: i nodi che N1 vuole raggiunti. */
@@ -191,7 +190,10 @@ export function listNodes(ink) {
   return nodes;
 }
 
-export function exploreStory({ json, maxStates }) {
+/** Profondità della pila delle chiamate oltre la quale uno stato non si esplora (limiti.json, `max_pila`). */
+export const DEFAULT_MAX_STACK = 32;
+
+export function exploreStory({ json, maxStates, maxStack = DEFAULT_MAX_STACK }) {
   const scan = scanCompiled(json);
   // Una voce per ogni forma che va a schermo: stessa posizione nel sorgente, testo o tag diversi
   // (una scelta o una riga con testo condizionale) sono voci diverse, tutte contate e tutte lette dal Lessico.
@@ -239,15 +241,18 @@ export function exploreStory({ json, maxStates }) {
         const id = lines.size;
         lines.set(key, { id, row: id, source: step.line.key, text: step.line.text, tags: step.line.tags, meta: step.line.meta, node: step.line.node, aside: step.aside ?? null, label: step.label });
         rowParent.push(id);
-        // Due forme sono la stessa riga se hanno in comune un pezzo scritto nel sorgente (un testo
-        // o un tag). Il testo di una funzione non conta: lo stampano righe diverse.
-        for (const part of step.line.parts ?? []) {
-          if (counts.functions.has(part.split('.')[0])) continue;
-          if (partRow.has(part)) rowParent[rowFind(id)] = rowFind(partRow.get(part));
-          else partRow.set(part, id);
-        }
       }
-      stepLines.push(lines.get(key).id);
+      // Due forme sono la stessa riga se hanno in comune un pezzo scritto nel sorgente: un
+      // testo, un tag o la chiamata di una funzione (src/story/runtime.js, lineOrigin). Il testo
+      // di una funzione vale insieme al punto da cui è chiamata: da due chiamate, due righe.
+      // Si guarda a ogni passaggio, non solo al primo: la stessa forma stampata da un'altra
+      // chiamata porta pezzi nuovi.
+      const id = lines.get(key).id;
+      for (const part of step.line.parts ?? []) {
+        if (partRow.has(part)) rowParent[rowFind(id)] = rowFind(partRow.get(part));
+        else partRow.set(part, id);
+      }
+      stepLines.push(id);
     },
   });
   const nodes = listNodes(rt.ink);
@@ -300,8 +305,15 @@ export function exploreStory({ json, maxStates }) {
       ink.visitCounts[path] = r.mod ? (n > 0 ? ((n - 1) % r.mod) + 1 : 0) : Math.min(n, r.clamp);
     }
     for (const [name, value] of Object.entries(ink.variablesState ?? {})) noteValue(`variabile ${name}`, JSON.stringify(value));
-    for (const [name, flow] of Object.entries(ink.flows ?? {})) {
-      for (const t of flow.callstack?.threads ?? []) noteValue(`pila delle chiamate (${name}: tunnel o funzioni che non tornano)`, t.callstack?.length ?? 0);
+    // La pila delle chiamate: un tunnel che non torna (`-> nodo ->` senza `->->`) dentro un giro
+    // ripetibile la allunga di un livello a ogni passaggio. Ogni stato si porta dietro la pila
+    // intera, quindi lasciarla crescere fino al limite degli stati costa il quadrato degli stati:
+    // si ferma qui, alla profondità che nessun copione sano raggiunge.
+    deepest = null;
+    for (const flow of Object.values(ink.flows ?? {})) {
+      for (const t of flow.callstack?.threads ?? []) {
+        if ((t.callstack?.length ?? 0) > maxStack && (deepest === null || t.callstack.length > deepest.length)) deepest = t.callstack;
+      }
     }
     const frag = FRAGMENT_IDS.map((id) => (scan.queried.has(id) ? s.fragments[id] : (s.fragments[id] === 'missing' ? 'missing' : 'found')));
     return createHash('sha1').update(JSON.stringify([ink, s.log, s.waiting, s.labels, frag, s.ended])).digest('base64');
@@ -338,6 +350,8 @@ export function exploreStory({ json, maxStates }) {
   const endings = new Map(); // finale → numero di stati terminali
   const stack = [];
   let truncated = false;
+  let overflow = null; // la prima pila delle chiamate oltre `maxStack`: { depth, node, trace }
+  let deepest = null; // la pila più profonda dell'ultimo stato letto da keyOf, se supera `maxStack`
   let edgeCount = 0;
 
   function trace(i, last) {
@@ -350,6 +364,18 @@ export function exploreStory({ json, maxStates }) {
     const key = keyOf(snap);
     let i = index.get(key);
     if (i === undefined) {
+      if (deepest !== null) {
+        // Lo stato non si esplora: il grafo oltre questo punto non è visto, e il rapporto dice perché.
+        truncated = true;
+        if (overflow === null) {
+          // Dove restano aperte le chiamate: i nodi in cui i livelli della pila sono fermi.
+          const open = new Map();
+          for (const f of deepest.slice(0, -1)) { const node = nodeOfPath(f.cPath ?? '') || '(inizio)'; open.set(node, (open.get(node) ?? 0) + 1); }
+          const worst = [...open].sort((x, y) => y[1] - x[1])[0];
+          overflow = { depth: deepest.length, node: worst?.[0] ?? '(inizio)', trace: trace(from, how) };
+        }
+        return -1;
+      }
       if (index.size >= maxStates) { truncated = true; return -1; }
       i = index.size;
       index.set(key, i);
@@ -469,6 +495,34 @@ export function exploreStory({ json, maxStates }) {
     return false;
   }
 
+  /**
+   * Le forme (id di `lines` o di `choices`) che un cammino dall'inizio a uno stato di `targets`
+   * può mostrare: quelle su una transizione da cui `targets` è ancora raggiungibile.
+   */
+  function showableToward(targets, kind = 'lines') {
+    const back = new Uint8Array(n);
+    const todo = [...targets];
+    for (const s of todo) back[s] = 1;
+    while (todo.length) {
+      const s = todo.pop();
+      for (const p of pred[s]) if (!back[p]) { back[p] = 1; todo.push(p); }
+    }
+    const shown = new Set();
+    for (let i = 0; i < n; i++) for (const e of succ[i]) if (back[e.to]) for (const id of e[kind]) shown.add(id);
+    return shown;
+  }
+
+  /** Una strada con i passi ripetuti di seguito detti una volta sola: «ispezione «campana» (×32)». */
+  const runs = (steps) => {
+    const out = [];
+    for (const step of steps) {
+      const last = out[out.length - 1];
+      if (last && last.step === step) last.n += 1;
+      else out.push({ step, n: 1 });
+    }
+    return out.map((r) => (r.n > 1 ? `${r.step} (×${r.n})` : r.step));
+  };
+
   const endingStates = new Map();
   for (const t of terminals) {
     if (!t.ok) continue;
@@ -487,7 +541,12 @@ export function exploreStory({ json, maxStates }) {
     truncated,
     sequences: counts.sequences,
     // Contatori e variabili con più di GROWTH_CAP valori distinti: ciò che impedisce agli stati di convergere.
-    growth: [...seenValues].filter(([, set]) => set.size > GROWTH_CAP).map(([name]) => name),
+    growth: [
+      ...(overflow ? [`pila delle chiamate (oltre ${maxStack} livelli aperti, fermi in ${overflow.node}: un tunnel che non torna con «->->», o funzioni che non tornano; ci si arriva con: ${runs(overflow.trace).slice(-6).join(' › ') || 'l\'inizio'})`] : []),
+      ...[...seenValues].filter(([, set]) => set.size > GROWTH_CAP).map(([name]) => name),
+    ],
+    stackOverflow: overflow,
+    maxStack,
     stateCount: n,
     edgeCount,
     maxStates,
@@ -496,5 +555,6 @@ export function exploreStory({ json, maxStates }) {
     stuck: stuck.map((i) => trace(i)),
     stuckCount: stuck.length,
     avoidable,
+    showableToward,
   };
 }

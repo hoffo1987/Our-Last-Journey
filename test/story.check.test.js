@@ -284,10 +284,18 @@ function inkOf(body, finali = 'A') {
   writeFileSync(join(dir, 'f.ink'), HEAD.replace('FINALI', finali) + body);
   return compileDir(dir, 'f.ink');
 }
-/** beats.json minimo: [id, percorso, obbligatorie, opzionali, interfaccia]. */
-function beatsOf(rows) {
+/**
+ * beats.json minimo: [id, percorso, obbligatorie, opzionali, interfaccia, secondi di combattimento].
+ * `forme` = { beat: parole }: le voci «F.<beat>» di «varianti», cioè le forme alternative delle
+ * righe con testo condizionale di quel beat (il campo del beat porta la più lunga di ogni riga).
+ */
+function beatsOf(rows, forme = {}) {
   const model = goodBeats();
-  return { ...model, varianti: [], beats: rows.map(([id, percorso, o = 0, z = 0, i = 0]) => ({ ...model.beats[0], id, atto: 1, percorso, parole_obbligatorie: o, parole_opzionali: z, parole_interfaccia_bloccante: i, parole_battaglia: 0, combattimento_s: 0, puzzle_s: 0, attraversamento_s: 0, decisioni_frammento: 0, scelta_finale: false, fase_boss: null })) };
+  return {
+    ...model,
+    varianti: Object.entries(forme).map(([id, parole]) => ({ id: `F.${id}`, parole, nota: `Forme alternative delle righe condizionali di ${id}.` })),
+    beats: rows.map(([id, percorso, o = 0, z = 0, i = 0, s = 0]) => ({ ...model.beats[0], id, atto: 1, percorso, parole_obbligatorie: o, parole_opzionali: z, parole_interfaccia_bloccante: i, parole_battaglia: 0, combattimento_s: s, puzzle_s: 0, attraversamento_s: 0, decisioni_frammento: 0, scelta_finale: false, fase_boss: null })),
+  };
 }
 const check = (report, id) => report.checks.find((c) => c.id === id);
 
@@ -306,14 +314,24 @@ Apertura. #chi: narratore #beat: X.01 #cat: obbligatoria
 `);
   const ex = exploreStory({ json, maxStates: 1000 });
   assert.deepEqual(ex.choices.map((c) => c.text).sort(), ['No', 'Resta', 'Sì', 'Vai con la Timeline del Zorgon']);
-  // Dichiarando solo la forma corta (3 parole) il conto non torna: le parole scritte sono 9.
-  const short = run(json, beatsOf([['X.01', 'obbligatorio', 1, 0, 3]]));
+  // Il beat dichiara la forma più lunga di ogni scelta (1 + 1 + 6), la voce «F.X.01» l'altra forma (1).
+  // Dichiarando la forma corta (3 parole) il conto non torna.
+  const short = run(json, beatsOf([['X.01', 'obbligatorio', 1, 0, 3]], { 'X.01': 1 }));
   assert.equal(check(short, 'N3.beat').ok, false);
-  assert.match(details(short, 'N3.beat'), /X\.01: 9 parole «interfaccia» nel copione, 3 in beats\.json/);
-  const report = run(json, beatsOf([['X.01', 'obbligatorio', 1, 0, 9]]));
+  assert.match(details(short, 'N3.beat'), /X\.01: 8 parole «interfaccia» nel copione, 3 in beats\.json/);
+  // Né dichiarando la somma di tutte le forme nel campo del beat: sul percorso se ne legge una.
+  const summed = run(json, beatsOf([['X.01', 'obbligatorio', 1, 0, 9]]));
+  assert.equal(check(summed, 'N3.beat').ok, false);
+  assert.match(details(summed, 'N3.beat'), /X\.01: 8 parole «interfaccia» nel copione, 9 in beats\.json/);
+  assert.match(details(summed, 'N3.beat'), /aggiungi a «varianti» la voce «F\.X\.01» con 1 parole/);
+  const report = run(json, beatsOf([['X.01', 'obbligatorio', 1, 0, 8]], { 'X.01': 1 }));
   assert.equal(check(report, 'N3.beat').ok, true);
-  assert.equal(report.beat.find((b) => b.cat === 'interfaccia').measured, 9);
-  assert.equal(check(report, 'N3.riga1').value, '10 parole');
+  assert.equal(report.beat.find((b) => b.cat === 'interfaccia').measured, 8);
+  assert.deepEqual(report.varianti, [{ id: 'F.X.01', measured: 1, declared: 1, delta: 0 }]);
+  // Sul minimo si leggono «Apertura.», le due etichette della prima scelta e una forma della seconda: al più 9.
+  assert.equal(check(report, 'N3.riga1').value, '9 parole');
+  // Tutta l'interfaccia scritta: le quattro etichette.
+  assert.equal(check(report, 'N3.riga4').value, '9 parole');
   assert.equal(check(report, 'LES.termini').ok, false);
   assert.match(details(report, 'LES.termini'), /scelta «Vai con la Timeline del Zorgon»: «Timeline» è vietato/);
   assert.match(details(report, 'LES.termini'), /«Zorgon» ha la maiuscola/);
@@ -474,15 +492,16 @@ test('una riga con testo condizionale è una riga sola: obbligatoria se nessun p
     '{x: Con fiducia|In silenzio} Lyra ti guarda.', // le due forme cominciano con testi diversi
     '{x: Con fiducia Lyra|In silenzio Lyra} ti {x:guarda|osserva}.',
   ]) {
-    const ok = run(inkOf(COND(riga, '#beat: X.01 #cat: obbligatoria')), beatsOf([['X.01', 'obbligatorio', 11, 0, 2]]));
+    // Le due forme hanno cinque parole: il beat ne dichiara una (1 + 5), «F.X.01» l'altra.
+    const ok = run(inkOf(COND(riga, '#beat: X.01 #cat: obbligatoria')), beatsOf([['X.01', 'obbligatorio', 6, 0, 2]], { 'X.01': 5 }));
     assert.deepEqual(failedText(ok), [], riga);
     // La stessa riga marcata «opzionale»: si legge sul minimo e non si conterebbe.
-    const bad = run(inkOf(COND(riga, '#beat: X.01 #cat: opzionale')), beatsOf([['X.01', 'obbligatorio', 1, 10, 2]]));
+    const bad = run(inkOf(COND(riga, '#beat: X.01 #cat: opzionale')), beatsOf([['X.01', 'obbligatorio', 1, 5, 2]], { 'X.01': 5 }));
     assert.deepEqual(failedText(bad), ['TAG.categorie'], riga);
     assert.match(details(bad, 'TAG.categorie'), /\(riga con 2 forme\): marcata «opzionale», ma non c'è modo di arrivare al finale A senza leggerla/);
     assert.equal(check(bad, 'TAG.categorie').details.length, 1);
     // E in un beat opzionale: lo stesso.
-    const scope = run(inkOf(COND(riga, '#beat: X.02 #cat: interfaccia')), beatsOf([['X.01', 'obbligatorio', 1, 0, 2], ['X.02', 'opzionale', 0, 0, 10]]));
+    const scope = run(inkOf(COND(riga, '#beat: X.02 #cat: interfaccia')), beatsOf([['X.01', 'obbligatorio', 1, 0, 2], ['X.02', 'opzionale', 0, 0, 5]], { 'X.02': 5 }));
     assert.deepEqual(failedText(scope), ['TAG.categorie'], riga);
     assert.match(details(scope, 'TAG.categorie'), /\(riga con 2 forme\): sta nel beat opzionale X\.02, ma non c'è modo di arrivare al finale A senza leggerla/);
   }
@@ -519,6 +538,23 @@ Lyra
   assert.deepEqual(failedText(r), ['TAG.categorie']);
   assert.match(details(r, 'TAG.categorie'), /«Lyra tace\.»: marcata «obbligatoria» nel beat X\.01, ma il finale A si raggiunge senza leggerla/);
   assert.equal(check(r, 'TAG.categorie').details.length, 1);
+  // Due righe di seguito, senza niente in mezzo: arrivato alla fine della prima, Ink guarda avanti
+  // e chiama già la funzione dalla seconda, poi torna indietro. Quella chiamata non è della prima riga.
+  const close = inkOf(`=== function nome() ===
+Lyra
+=== inizio ===
+{nome()} parla. #chi: narratore #beat: X.01 #cat: obbligatoria
+{nome()} tace e ascolta. #chi: narratore #beat: X.01 #cat: obbligatoria
+~ ending("A")
+-> END
+`);
+  const cx = exploreStory({ json: close, maxStates: 1000 });
+  assert.deepEqual(cx.lines.map((l) => l.text), ['Lyra parla.', 'Lyra tace e ascolta.']);
+  assert.notEqual(cx.lines[0].row, cx.lines[1].row);
+  // Due righe, 2 + 4 parole: fuse in una, sul percorso se ne conterebbero 4.
+  const cr = run(close, beatsOf([['X.01', 'obbligatorio', 6]]));
+  assert.deepEqual(failedText(cr), []);
+  assert.equal(check(cr, 'N3.riga1').value, '6 parole');
 });
 
 test('le forme di una riga hanno gli stessi beat e cat; una scelta con testo condizionale è una scelta sola', () => {
@@ -545,10 +581,10 @@ Apertura. #chi: narratore #beat: X.01 #cat: obbligatoria
   // Chiesta forma per forma, ognuna sembra evitabile; la scelta intera no.
   for (const f of forms) assert.equal(ex.avoidable(f.id, ex.endingStates.get('A'), 'choices'), true);
   assert.equal(ex.avoidable(forms.map((f) => f.id), ex.endingStates.get('A'), 'choices'), false);
-  const bad = run(choice('X.02'), beatsOf([['X.01', 'obbligatorio', 4, 0, 3], ['X.02', 'opzionale', 0, 0, 2]]));
+  const bad = run(choice('X.02'), beatsOf([['X.01', 'obbligatorio', 4, 0, 3], ['X.02', 'opzionale', 0, 0, 1]], { 'X.02': 1 }));
   assert.deepEqual(failedText(bad), ['TAG.categorie']);
   assert.match(details(bad, 'TAG.categorie'), /scelta «(Resta|Rimani)» \(riga con 2 forme\): sta nel beat opzionale X\.02/);
-  assert.deepEqual(failedText(run(choice('X.01'), beatsOf([['X.01', 'obbligatorio', 4, 0, 5]]))), []);
+  assert.deepEqual(failedText(run(choice('X.01'), beatsOf([['X.01', 'obbligatorio', 4, 0, 4]], { 'X.01': 1 }))), []);
 });
 
 // ------------------------------------------------------------------ divert a variabile, READ_COUNT
@@ -635,4 +671,321 @@ test('riga di comando: rapporto e codice d\'uscita', () => {
   assert.equal(main(['--sorgenti', empty, '--rapporto', out4], (l) => said.push(l)), 2);
   assert.match(said.join('\n'), /non c'è un copione da misurare/);
   assert.equal(existsSync(out4), false);
+});
+
+// ------------------------------------------------------------------ riga scritta dentro una funzione
+
+/** La riga intera, testo e tag, sta nel corpo di una funzione: nel nodo c'è solo la chiamata. */
+const IN_FUNCTION = (riga) => `=== function saluto() ===
+${riga}
+=== inizio ===
+Apertura. #chi: narratore #beat: X.01 #cat: obbligatoria
+* [Prometti #beat: X.01 #cat: interfaccia]
+  ~ x = true
+* [Taci #beat: X.01 #cat: interfaccia]
+- {saluto()}
+~ ending("A")
+-> END
+`;
+
+test('una riga scritta tutta dentro una funzione, con testo condizionale, è una riga sola', () => {
+  // Le due forme non hanno un testo in comune: le unisce la chiamata, che è un pezzo della riga.
+  const forme = '{x: Lyra ti guarda con fiducia.|Lyra ti guarda in silenzio.} #chi: narratore';
+  const ex = exploreStory({ json: inkOf(IN_FUNCTION(`${forme} #beat: X.01 #cat: obbligatoria`)), maxStates: 1000 });
+  const [a, b] = ex.lines.filter((l) => l.text.startsWith('Lyra'));
+  assert.ok(a && b && a.text !== b.text);
+  assert.equal(a.row, b.row);
+  assert.notEqual(a.row, ex.lines.find((l) => l.text === 'Apertura.').row);
+  // (a) Obbligatoria: ogni percorso ne legge una forma, nessun FAIL falso. Sul minimo si leggono 1 + 5 + 2 parole.
+  const ok = run(inkOf(IN_FUNCTION(`${forme} #beat: X.01 #cat: obbligatoria`)), beatsOf([['X.01', 'obbligatorio', 6, 0, 2]], { 'X.01': 5 }));
+  assert.deepEqual(failedText(ok), []);
+  assert.equal(check(ok, 'N3.riga1').value, '8 parole');
+  // (b) Opzionale: nessun PASS falso, tutti la leggono.
+  const bad = run(inkOf(IN_FUNCTION(`${forme} #beat: X.01 #cat: opzionale`)), beatsOf([['X.01', 'obbligatorio', 1, 5, 2]], { 'X.01': 5 }));
+  assert.deepEqual(failedText(bad), ['TAG.categorie']);
+  assert.match(details(bad, 'TAG.categorie'), /«Lyra ti guarda (con fiducia|in silenzio)\.» \(riga con 2 forme\): marcata «opzionale», ma non c'è modo di arrivare al finale A senza leggerla/);
+  assert.equal(check(bad, 'TAG.categorie').details.length, 1);
+  // (c) Un avviso inevitabile in un beat opzionale non sfugge: le forme hanno in comune «Avviso» e i tag, tutti nella funzione.
+  const avviso = 'Avviso {x: per chi ha promesso|per chi ha taciuto}: il Ponte cede. #chi: narratore #beat: X.02 #cat: interfaccia';
+  const scope = run(inkOf(IN_FUNCTION(avviso)), beatsOf([['X.01', 'obbligatorio', 1, 0, 2], ['X.02', 'opzionale', 0, 0, 8]], { 'X.02': 8 }));
+  assert.deepEqual(failedText(scope), ['TAG.categorie']);
+  assert.match(details(scope, 'TAG.categorie'), /\(riga con 2 forme\): sta nel beat opzionale X\.02, ma non c'è modo di arrivare al finale A senza leggerla/);
+  // Le due forme scritte per esteso nella funzione, ognuna con i suoi tag: non hanno nessun pezzo
+  // scritto in comune, ma escono dalla stessa chiamata, nella stessa riga del nodo.
+  const block = (cat) => inkOf(IN_FUNCTION(`{ x:
+    Lyra ti guarda con fiducia. #chi: narratore #beat: X.01 #cat: ${cat}
+- else:
+    Lyra ti guarda in silenzio. #chi: narratore #beat: X.01 #cat: ${cat}
+}`));
+  const blockRows = exploreStory({ json: block('obbligatoria'), maxStates: 1000 }).lines.filter((l) => l.text.startsWith('Lyra')).map((l) => l.row);
+  assert.equal(blockRows.length, 2);
+  assert.equal(blockRows[0], blockRows[1]);
+  assert.deepEqual(failedText(run(block('obbligatoria'), beatsOf([['X.01', 'obbligatorio', 6, 0, 2]], { 'X.01': 5 }))), []);
+  assert.deepEqual(failedText(run(block('opzionale'), beatsOf([['X.01', 'obbligatorio', 1, 5, 2]], { 'X.01': 5 }))), ['TAG.categorie']);
+  // I tag al punto di chiamata, il testo nella funzione: lo stesso giudizio.
+  const atCall = inkOf(IN_FUNCTION('{x: Lyra ti guarda con fiducia.|Lyra ti guarda in silenzio.}').replace('- {saluto()}', '- {saluto()} #chi: narratore #beat: X.01 #cat: opzionale'));
+  assert.deepEqual(failedText(run(atCall, beatsOf([['X.01', 'obbligatorio', 1, 5, 2]], { 'X.01': 5 }))), ['TAG.categorie']);
+});
+
+test('una funzione che stampa una riga intera: due chiamate sono due righe, e più righe della stessa chiamata restano distinte', () => {
+  // «saluto» è chiamata due volte: la prima la leggono tutti (nessuno ha ancora promesso), la
+  // seconda solo chi promette, ed è marcata obbligatoria per errore.
+  const twice = inkOf(`=== function saluto() ===
+{x: Lyra ti guarda con fiducia.|Lyra ti guarda in silenzio.} #chi: narratore #beat: X.01 #cat: obbligatoria
+=== function due() ===
+Prima riga della funzione. #chi: narratore #beat: X.01 #cat: obbligatoria
+Seconda riga, più lunga della prima. #chi: narratore #beat: X.01 #cat: obbligatoria
+=== inizio ===
+~ due()
+{saluto()}
+* [Prometti #beat: X.01 #cat: interfaccia]
+  ~ x = true
+  {saluto()}
+* [Taci #beat: X.01 #cat: interfaccia]
+- 
+~ ending("A")
+-> END
+`);
+  const ex = exploreStory({ json: twice, maxStates: 1000 });
+  const row = (text) => ex.lines.find((l) => l.text === text).row;
+  // Due righe stampate dalla stessa chiamata non sono due forme di una riga.
+  assert.notEqual(row('Prima riga della funzione.'), row('Seconda riga, più lunga della prima.'));
+  // Lo stesso corpo da due chiamate: due righe, non due forme della stessa.
+  assert.notEqual(row('Lyra ti guarda con fiducia.'), row('Lyra ti guarda in silenzio.'));
+  assert.equal(new Set(ex.lines.map((l) => l.row)).size, 4);
+  // 4 + 6 + 5 + 5 obbligatorie: quattro righe di una forma sola, nessuna forma alternativa.
+  const r = run(twice, beatsOf([['X.01', 'obbligatorio', 20, 0, 2]]));
+  assert.deepEqual(failedText(r), ['TAG.categorie']);
+  assert.match(details(r, 'TAG.categorie'), /«Lyra ti guarda con fiducia\.»: marcata «obbligatoria» nel beat X\.01, ma il finale A si raggiunge senza leggerla/);
+  assert.equal(check(r, 'TAG.categorie').details.length, 1);
+
+  // La stessa forma stampata da due chiamate è scritta una volta sola: una voce, contata una volta,
+  // e con le altre forme di ognuna delle due chiamate fa una riga sola. Qui chi promette legge
+  // «con fiducia» dalla prima chiamata e di nuovo dalla seconda, dove chi tace legge «in silenzio».
+  const shared = inkOf(`=== function saluto() ===
+{x: Lyra ti guarda con fiducia.|Lyra ti guarda in silenzio.} #chi: narratore #beat: X.01 #cat: obbligatoria
+=== inizio ===
+* [Prometti #beat: X.01 #cat: interfaccia]
+  ~ x = true
+  {saluto()}
+* [Taci #beat: X.01 #cat: interfaccia]
+- {saluto()}
+~ ending("A")
+-> END
+`);
+  const sx = exploreStory({ json: shared, maxStates: 1000 });
+  assert.deepEqual(sx.lines.map((l) => l.text).sort(), ['Lyra ti guarda con fiducia.', 'Lyra ti guarda in silenzio.']);
+  assert.equal(sx.lines[0].row, sx.lines[1].row);
+  // Una forma (5 parole) nel beat, l'altra in «F.X.01»; tutti ne leggono almeno una.
+  assert.deepEqual(failedText(run(shared, beatsOf([['X.01', 'obbligatorio', 5, 0, 2]], { 'X.01': 5 }))), []);
+});
+
+test('una riga tutta condizionale: le forme si riconoscono dai tag che hanno in comune', () => {
+  // Nessun testo in comune fra le due forme: restano i tag, scritti una volta sola.
+  const riga = '{x: Lyra ti abbraccia.|Lyra si volta.} #chi: narratore';
+  const json = inkOf(COND('', '').replace('-  #chi: narratore \n', `- ${riga} #beat: X.01 #cat: obbligatoria\n`));
+  const ex = exploreStory({ json, maxStates: 1000 });
+  const forms = ex.lines.filter((l) => l.text.startsWith('Lyra'));
+  assert.equal(forms.length, 2);
+  assert.equal(forms[0].row, forms[1].row);
+  assert.deepEqual(failedText(run(json, beatsOf([['X.01', 'obbligatorio', 4, 0, 2]], { 'X.01': 3 }))), []);
+  const bad = run(inkOf(COND('', '').replace('-  #chi: narratore \n', `- ${riga} #beat: X.01 #cat: opzionale\n`)), beatsOf([['X.01', 'obbligatorio', 1, 3, 2]], { 'X.01': 3 }));
+  assert.deepEqual(failedText(bad), ['TAG.categorie']);
+  assert.match(details(bad, 'TAG.categorie'), /\(riga con 2 forme\): marcata «opzionale»/);
+});
+
+// ------------------------------------------------------------------ pila delle chiamate
+
+test('un tunnel che non torna dentro un giro ripetibile: l\'esplorazione si ferma subito e il rapporto nomina la pila', () => {
+  // «campana» è chiamata come tunnel (-> campana -> giro) ma finisce con «-> giro» invece di «->->»:
+  // ogni giro lascia una chiamata aperta. Ink lo compila senza avvisi.
+  const stuck = inkOf(LOOP('La campana tace. #chi: narratore #beat: X.02 #cat: opzionale').replace('-> campana\n', '-> campana -> giro\n'));
+  // Con un limite di stati piccolo la pila è riconosciuta prima del limite, non al limite.
+  const small = exploreStory({ json: stuck, maxStates: 600 });
+  assert.equal(small.truncated, true);
+  assert.ok(small.stateCount < 100, `${small.stateCount} stati: la pila che cresce va riconosciuta presto`);
+  assert.ok(small.stackOverflow && small.stackOverflow.depth > small.maxStack);
+  assert.equal(small.stackOverflow.node, 'inizio.giro');
+  assert.match(small.growth.join('\n'), /^pila delle chiamate \(oltre 32 livelli aperti, fermi in inizio\.giro/);
+  // Con i limiti predefiniti (400.000 stati) il rapporto arriva in pochi secondi, con la diagnosi di §11.
+  const t0 = Date.now();
+  const report = run(stuck, LOOP_BEATS(3));
+  const elapsed = Date.now() - t0;
+  assert.ok(elapsed < 5000, `${elapsed} ms`);
+  assert.equal(report.esplorazione.limite, limits.tool.max_stati);
+  assert.equal(report.esplorazione.troncata, true);
+  assert.equal(check(report, 'N1.esplorazione').ok, false);
+  assert.match(details(report, 'N1.esplorazione'), /Non convergono: pila delle chiamate/);
+  assert.match(details(report, 'N1.esplorazione'), /lasciato fuori gli stati con più di 32 chiamate aperte/);
+  assert.match(details(report, 'N1.esplorazione'), /ci si arriva con: ispezione «campana» \(×32\)\)/);
+  assert.match(details(report, 'N1.esplorazione'), /un tunnel deve tornare/);
+  // Grafo visto a metà: nessun numero misurato è un PASS.
+  for (const id of ['N1.nodi', 'N1.finali', 'TAG.categorie', 'N3.beat', 'N3.riga1']) assert.match(check(report, id).value, /PARZIALE/, id);
+  // Il limite è un parametro dello strumento, scritto in limiti.json.
+  assert.equal(limits.tool.max_pila, 32);
+  assert.equal(exploreStory({ json: stuck, maxStates: 600, maxStack: 5 }).stackOverflow.depth, 6);
+
+  // Lo stesso tunnel che torna («->->») converge, e così tunnel dentro tunnel: la pila non cresce.
+  const sound = inkOf(LOOP('La campana tace. #chi: narratore #beat: X.02 #cat: opzionale').replace('-> campana\n', '-> campana -> giro\n').replace('-> giro\n= fuori', '-> eco ->\n->->\n= eco\nUn\'eco risponde. #chi: narratore #beat: X.02 #cat: opzionale\n->->\n= fuori'));
+  const ex = exploreStory({ json: sound, maxStates: 2000 });
+  assert.equal(ex.truncated, false);
+  assert.equal(ex.stackOverflow, null);
+  assert.deepEqual(ex.growth, []);
+  assert.ok(ex.stateCount < 40, `${ex.stateCount} stati`);
+  assert.deepEqual(failedText(run(sound, LOOP_BEATS(5))), []); // 3 + 2 parole opzionali
+});
+
+// ------------------------------------------------------------------ scelte che si prendono una volta sola
+
+test('scelte «*» in un giro: lo stato ricorda quali sono già prese, fino all\'uscita che si apre quando sono finite', () => {
+  // Le due scelte portano alla stessa riga e tornano al giro: a distinguere gli stati è solo «già presa?».
+  const json = inkOf(`=== inizio ===
+Apertura. #chi: narratore #beat: X.01 #cat: obbligatoria
+-> giro
+= giro
+* [Uno #beat: X.01 #cat: interfaccia] -> passo
+* [Due #beat: X.01 #cat: interfaccia] -> passo
+* -> fine
+= passo
+Riga di passaggio. #chi: narratore #beat: X.01 #cat: obbligatoria
+-> giro
+= fine
+Finite le scelte. #chi: narratore #beat: X.01 #cat: obbligatoria
+~ ending("A")
+-> END
+`);
+  const ex = exploreStory({ json, maxStates: 1000 });
+  assert.equal(ex.truncated, false);
+  assert.deepEqual(ex.growth, []);
+  // inizio; presa Uno; presa Due; al giro con una sola scelta (due stati); prese tutte e due
+  // (in un ordine o nell'altro, lo stesso stato); il giro vuoto che va alla fine; la fine.
+  assert.equal(ex.stateCount, 8);
+  assert.ok(ex.lines.some((l) => l.text === 'Finite le scelte.'));
+  assert.ok(ex.visited.has('inizio.fine'));
+  assert.deepEqual([...ex.endings.keys()], ['A']);
+  const report = run(json, beatsOf([['X.01', 'obbligatorio', 7, 0, 2]]));
+  assert.deepEqual(failedText(report), []);
+  // La riga di passaggio e quella finale sono inevitabili: il finale non si raggiunge senza averle lette.
+  for (const text of ['Riga di passaggio.', 'Finite le scelte.']) {
+    assert.equal(ex.avoidable(ex.lines.find((l) => l.text === text).id, ex.endingStates.get('A')), false, text);
+  }
+});
+
+// ------------------------------------------------------------------ quante parole vale una riga condizionale
+
+/**
+ * Tre righe con forme di lunghezza diversa. Conti fatti a mano (una parola = una sequenza senza spazi):
+ *   «Lyra …»         obbligatoria X.01: 8 parole con la promessa, 2 senza; tutte e due verso ogni finale;
+ *   «La campana …»   opzionale X.02: 6 e 3;
+ *   «Il Cristallo …» obbligatoria X.01: 8 per chi spezza (solo verso B), 3 per chi accende (solo verso A).
+ * Il resto: «Apertura.» 1; etichette 1 + 1 + 3 + 1 + 1 + 1 = 8; un finale di 2 parole per A e per B.
+ */
+const FORMS = `VAR y = false
+=== inizio ===
+Apertura. #chi: narratore #beat: X.01 #cat: obbligatoria
+* [Prometti #beat: X.01 #cat: interfaccia]
+  ~ x = true
+* [Taci #beat: X.01 #cat: interfaccia]
+- Lyra {x: ti guarda con molta fiducia e sorride|tace}. #chi: narratore #beat: X.01 #cat: obbligatoria
+* [Guarda la campana #beat: X.01 #cat: interfaccia] -> campana
+* [Prosegui #beat: X.01 #cat: interfaccia] -> bivio
+= campana
+La campana {x: suona piano per te|tace}. #chi: narratore #beat: X.02 #cat: opzionale
+-> bivio
+= bivio
+* [Accendi #beat: X.01 #cat: interfaccia] -> esito
+* [Spezza #beat: X.01 #cat: interfaccia]
+  ~ y = true
+  -> esito
+= esito
+Il Cristallo {y: si spezza con un grido lungo|resta}. #chi: narratore #beat: X.01 #cat: obbligatoria
+{ y: -> fb }
+-> fa
+=== fa ===
+Finale acceso. #chi: narratore #beat: X.A #cat: obbligatoria
+~ ending("A")
+-> END
+=== fb ===
+Finale spezzato. #chi: narratore #beat: X.B #cat: obbligatoria
+~ ending("B")
+-> END
+`;
+/** beats.json della fixture: nei campi la forma più lunga di ogni riga, in «F.<beat>» le altre. */
+const FORMS_BEATS = (secondi = 0) => beatsOf([
+  ['X.01', 'obbligatorio', 1 + 8 + 8, 0, 8, secondi],
+  ['X.02', 'opzionale', 0, 6],
+  ['X.A', 'finale:A', 2],
+  ['X.B', 'finale:B', 2],
+], { 'X.01': 2 + 3, 'X.02': 3 });
+
+test('riga condizionale: sul percorso si conta una forma (la più lunga per i tetti), nel testo scritto tutte', () => {
+  const json = inkOf(FORMS, 'A, B');
+  const report = run(json, FORMS_BEATS());
+  assert.deepEqual(failedText(report), []);
+  // Il confronto con beats.json, a tolleranza zero: la più lunga nel campo del beat, le altre in «F.<beat>».
+  const row = (beat, cat) => report.beat.find((b) => b.beat === beat && b.cat === cat).measured;
+  assert.equal(row('X.01', 'obbligatoria'), 17);
+  assert.equal(row('X.01', 'interfaccia'), 8);
+  assert.equal(row('X.02', 'opzionale'), 6);
+  assert.deepEqual(report.varianti, [{ id: 'F.X.01', measured: 5, declared: 5, delta: 0 }, { id: 'F.X.02', measured: 3, declared: 3, delta: 0 }]);
+  // Riga 1, letto sul minimo. Verso A: 1 + 8 + 3 («resta»: l'altra forma è solo di chi spezza) + 8 + 2 = 22.
+  // Verso B: 1 + 8 + 8 + 8 + 2 = 27. Vale il caso peggiore.
+  assert.equal(check(report, 'N3.riga1').value, '27 parole');
+  assert.match(check(report, 'N3.riga1').name, /finale B/);
+  // Riga 2, letto sul completo: in più la campana, nella forma più lunga (6). A 28, B 33.
+  assert.equal(check(report, 'N3.riga2').value, '33 parole');
+  // Riga 3, tutto il testo scritto senza l'interfaccia: 1 + (8 + 2) + (8 + 3) + (6 + 3) + 2 + 2 = 35.
+  assert.equal(check(report, 'N3.riga3').value, '35 parole');
+  assert.equal(check(report, 'N3.riga4').value, '8 parole');
+  // Per finale: la forma più lunga e la più corta fra quelle che il percorso può mostrare.
+  // Il finale C non è raggiunto: non restringe le forme (17 + 8 + 6 al più, 1 + 2 + 3 + 8 + 3 almeno).
+  assert.deepEqual(report.percorsi.map((p) => [p.percorso, p.finale, p.parole_minime, p.parole]), [
+    ['minimo', 'A', 16, 22], ['minimo', 'B', 21, 27],
+    ['completo', 'A', 19, 28], ['completo', 'B', 24, 33], ['completo', 'C', 17, 31],
+  ]);
+
+  // Dichiarare nel campo del beat la somma di tutte le forme è un FAIL: gonfierebbe il letto sul percorso.
+  const summed = run(json, beatsOf([['X.01', 'obbligatorio', 22, 0, 8], ['X.02', 'opzionale', 0, 9], ['X.A', 'finale:A', 2], ['X.B', 'finale:B', 2]]));
+  assert.deepEqual(failedText(summed), ['N3.beat']);
+  assert.match(details(summed, 'N3.beat'), /X\.01: 17 parole «obbligatoria» nel copione, 22 in beats\.json/);
+  assert.match(details(summed, 'N3.beat'), /aggiungi a «varianti» la voce «F\.X\.02» con 3 parole/);
+  // E la voce «F.<beat>» si confronta anch'essa a tolleranza zero, e deve nominare un beat che esiste.
+  const off = FORMS_BEATS();
+  off.varianti[0].parole = 4;
+  off.varianti.push({ id: 'F.X.99', parole: 1, nota: '' });
+  const wrong = run(json, off);
+  assert.match(details(wrong, 'N3.beat'), /F\.X\.01: 5 parole nelle forme alternative delle righe di X\.01, 4 in beats\.json \(scostamento \+1\)/);
+  assert.match(details(wrong, 'N3.beat'), /F\.X\.99: la voce dichiara le forme alternative di un beat che non esiste/);
+  // Una voce «F.» non è una variante che una riga possa portare nei tag.
+  const tagged = run(inkOf(FORMS.replace('Finale acceso. #chi: narratore #beat: X.A #cat: obbligatoria', 'Finale acceso. #chi: narratore #beat: F.X.01 #cat: variante'), 'A, B'), FORMS_BEATS());
+  assert.match(details(tagged, 'TAG.forma'), /«F\.X\.01» non è una variante di beats\.json/);
+});
+
+test('riga condizionale e tempi: la soglia inferiore di una banda con le forme più corte, il tetto con le più lunghe', () => {
+  const json = inkOf(FORMS, 'A, B');
+  const t1 = (secondi) => check(run(json, FORMS_BEATS(secondi)), 'T1.minimo');
+  // T1 minimo, 17:00–21:00 (1.020–1.260 s). A 180 parole al minuto una parola vale un terzo di secondo.
+  // Verso A si leggono da 16 a 22 parole (5,33–7,33 s), verso B da 21 a 27 (7–9 s).
+  // 1.013 s di gioco: con le forme lunghe A farebbe 1.020,33 (17:00, dentro); con le corte 1.018,33: fuori.
+  assert.equal(t1(1013).ok, false);
+  assert.equal(t1(1013).value, 'A 16:58–17:00 · B 17:00–17:02');
+  // 1.015 s: anche con le forme corte A arriva a 1.020,33.
+  assert.equal(t1(1015).ok, true);
+  assert.equal(t1(1015).value, 'A 17:00–17:02 · B 17:02–17:04');
+  // Il tetto: 1.252 s. Con le forme lunghe B fa 1.261: fuori, anche se con le corte farebbe 1.259.
+  assert.equal(t1(1252).ok, false);
+  assert.equal(t1(1252).value, 'A 20:57–20:59 · B 20:59–21:01');
+  assert.equal(t1(1251).ok, true);
+  // T2, Atto I sul completo, 4:30–6:00 (270–360 s). Si leggono almeno 19 parole verso A (6,33 s),
+  // 24 verso B (8 s), 17 verso C (5,67 s); al più 28, 33 e 31.
+  const t2 = (secondi) => check(run(json, FORMS_BEATS(secondi)), 'T2.atto1');
+  // 263 s: con le forme corte A fa 269,33 e C 268,67: sotto i 4:30. Con le lunghe sarebbero tutti dentro.
+  assert.equal(t2(263).ok, false);
+  assert.equal(t2(263).value, '4:29–4:32 · 4:31–4:34 · 4:29–4:33');
+  assert.equal(t2(265).ok, true);
+  // Il tetto di T2: 350 s. Con le forme lunghe B fa 361: fuori; con le corte farebbe 358.
+  assert.equal(t2(350).ok, false);
+  assert.equal(t2(349).ok, true);
+  // I tetti che sono solo massimi (T1 completo) usano le forme più lunghe: B, 33 parole, 11 s.
+  assert.equal(check(run(json, FORMS_BEATS(1000)), 'T1.completo').value, '16:51');
 });

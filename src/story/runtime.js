@@ -35,6 +35,59 @@ const ASIDE_FLOW = 'a-parte';
 const BEGIN_TAG = 24;
 const END_TAG = 25;
 
+const FUNCTION_FRAME = 1; // PushPopType.Function
+
+// Per gli strumenti: da quale punto di chiamata è stato stampato ogni pezzo scritto dentro una
+// funzione. Ink non lo ricorda (nel flusso d'uscita resta solo il pezzo), quindi lo si annota nel
+// momento in cui il pezzo esce. L'annotazione sta sullo stato di Ink in cui il pezzo è uscito e
+// passa alle sue copie: quando Ink, arrivato alla fine di una riga, guarda avanti e poi torna
+// indietro (StateSnapshot / RestoreStateSnapshot), ciò che ha stampato guardando avanti sparisce
+// insieme allo stato scartato, e non finisce fra i pezzi della riga.
+// Il gioco non passa di qui: l'aggancio agisce solo sulle storie create con `onStep`.
+const TRACE_HOOK = Symbol('storia: traccia dei punti di chiamata');
+const traced = new WeakSet(); // le Story da tracciare
+const traces = new WeakMap(); // stato di Ink → Map(pezzo → Set(punto di chiamata))
+
+function traceCallSites(story) {
+  traced.add(story);
+  const proto = Object.getPrototypeOf(story.state);
+  if (!proto[TRACE_HOOK]) {
+    const push = proto.PushToOutputStream;
+    proto.PushToOutputStream = function pushTraced(obj) {
+      if (traced.has(this.story)) {
+        // La funzione più esterna in corso: chi l'ha chiamata è fermo sul punto di chiamata.
+        const frames = this.callStack.elements;
+        const k = frames.findIndex((f) => f.type === FUNCTION_FRAME);
+        if (k > 0) {
+          let site = '';
+          try { site = frames[k - 1].currentPointer.path?.toString?.() ?? ''; } catch { site = ''; }
+          if (site) {
+            let seen = traces.get(this);
+            if (!seen) traces.set(this, (seen = new Map()));
+            if (!seen.has(obj)) seen.set(obj, new Set());
+            seen.get(obj).add(site);
+          }
+        }
+      }
+      return push.call(this, obj);
+    };
+    const copy = proto.CopyAndStartPatching;
+    proto.CopyAndStartPatching = function copyTraced(...args) {
+      const next = copy.apply(this, args);
+      const seen = traces.get(this);
+      if (seen) traces.set(next, new Map([...seen].map(([obj, sites]) => [obj, new Set(sites)])));
+      return next;
+    };
+    proto[TRACE_HOOK] = true;
+  }
+  return {
+    /** Da dove è stato stampato il pezzo, nel passo in corso (undefined: scritto nel nodo). */
+    of: (obj) => traces.get(story.state)?.get(obj),
+    /** Comincia un passo: Ink azzera il flusso d'uscita, e con lui le annotazioni. */
+    reset: () => { traces.delete(story.state); },
+  };
+}
+
 export class StoryError extends Error {
   constructor(message) {
     super(message);
@@ -54,6 +107,7 @@ export function createStoryRuntime({ Story, json, emit = () => {}, queries = {},
   const story = new Story(typeof json === 'string' ? json : JSON.stringify(json));
   const info = parseGlobalTags(story.globalTags ?? []);
   const globalTags = (story.globalTags ?? []).slice();
+  const callSites = onStep ? traceCallSites(story) : null;
 
   let started = false;
   let log = []; // risposte del passo in corso: [{ name, value }], esiti e domande nell'ordine di chiamata
@@ -154,28 +208,43 @@ export function createStoryRuntime({ Story, json, emit = () => {}, queries = {},
   /**
    * Da dove viene la riga appena prodotta (per gli strumenti). `key` è la posizione nel grafo
    * compilato del suo primo testo: si saltano i tag e gli spazi, così la stessa riga del sorgente
-   * ha la stessa chiave da qualunque strada ci si arrivi. `parts` sono le posizioni di tutti i
-   * pezzi scritti nel sorgente che la compongono (testi e tag): due forme della stessa riga
-   * (testo condizionale) ne hanno almeno uno in comune, due righe diverse nessuno.
+   * ha la stessa chiave da qualunque strada ci si arrivi. `parts` sono i pezzi scritti nel
+   * sorgente che la compongono: due forme della stessa riga (testo condizionale) ne hanno almeno
+   * uno in comune, due righe diverse nessuno. Un pezzo è:
+   *   - la posizione di un testo o di un tag scritti nel nodo;
+   *   - per un testo o un tag scritti dentro una funzione, la posizione più il punto di chiamata
+   *     (`pezzo@chiamata`): lo stesso testo stampato da due chiamate sta in due righe diverse;
+   *   - il punto di chiamata stesso (`@chiamata`), quando la funzione comincia e finisce dentro
+   *     questa riga: la chiamata è un pezzo della riga come un testo, e tutto ciò che stampa da lì,
+   *     qualunque ramo prenda, è la stessa riga. Una funzione che stampa più righe non le unisce:
+   *     lì valgono solo i suoi pezzi.
    */
-  function lineOrigin() {
+  function lineOrigin(spansFunction) {
     let inTag = false;
     let first = null;
     const parts = [];
+    const calls = new Set();
     const pathOf = (o) => { try { return o.path?.toString?.() ?? ''; } catch { return ''; } };
+    const piece = (o) => {
+      const p = pathOf(o);
+      if (!p) return ''; // testo calcolato (una variabile, il ritorno di una funzione): non ha un posto nel grafo
+      const sites = callSites?.of(o);
+      if (!sites) parts.push(p);
+      else for (const site of sites) { parts.push(`${p}@${site}`); calls.add(site); }
+      return p;
+    };
     for (const o of story.state.outputStream) {
-      if (o.commandType === BEGIN_TAG) { inTag = true; const p = pathOf(o); if (p) parts.push(p); }
+      if (o.commandType === BEGIN_TAG) { inTag = true; piece(o); }
       else if (o.commandType === END_TAG) inTag = false;
       else if (!inTag && typeof o.value === 'string' && o.value.trim()) {
-        const p = pathOf(o);
-        if (!p) continue; // testo calcolato (una variabile, il ritorno di una funzione): non ha un posto nel grafo
-        parts.push(p);
-        if (first === null) {
+        const p = piece(o);
+        if (p && first === null) {
           const c = p.split('.');
           first = { key: p, node: /^\d+$/.test(c[0]) ? '' : (c.length > 1 && !/^\d+$/.test(c[1]) ? `${c[0]}.${c[1]}` : c[0]) };
         }
       }
     }
+    if (!spansFunction) for (const site of calls) parts.push(`@${site}`);
     return { ...(first ?? { key: '', node: '' }), parts };
   }
 
@@ -185,6 +254,9 @@ export function createStoryRuntime({ Story, json, emit = () => {}, queries = {},
     missing = null;
     stepCommands = [];
     stepProblems = [];
+    callSites?.reset();
+    const inFunction = () => story.state.callStack.elements.some((f) => f.type === FUNCTION_FRAME);
+    const startedInFunction = callSites !== null && inFunction();
     const raw = story.Continue();
     let tags = (story.currentTags ?? []).slice();
     // I tag globali stanno in testa al file: Ink li attacca anche alla prima riga. Qui si tolgono.
@@ -195,7 +267,7 @@ export function createStoryRuntime({ Story, json, emit = () => {}, queries = {},
       const meta = parseTags(tags);
       const speakerId = typeof meta.chi === 'string' ? meta.chi : null;
       line = { speaker: speakerId !== null ? (info.parlanti[speakerId] ?? speakerId) : '', text, tags, meta };
-      if (onStep) Object.assign(line, lineOrigin());
+      if (onStep) Object.assign(line, lineOrigin(startedInFunction || inFunction()));
     }
     return { line, commands: stepCommands, missing, problems: stepProblems };
   }

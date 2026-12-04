@@ -43,7 +43,8 @@ export function compileAll(root) {
     for (const p of info.problems) problems.push(`story/${file}: ${p}`);
     if (info.storia !== null && info.storia !== name) problems.push(`story/${file}: il tag «storia: ${info.storia}» non corrisponde al nome del file`);
     if (!/^[a-z][a-z0-9_-]*$/.test(name)) problems.push(`story/${file}: il nome del file deve essere minuscolo, senza spazi`);
-    stories.push({ name, json: res.json, group: info.gruppo, files: res.files.map((f) => `story/${f}`), allowed: res.allowed });
+    // `root` è la radice del copione; `files` tutti i sorgenti letti (radice e INCLUDE), in ordine alfabetico.
+    stories.push({ name, json: res.json, group: info.gruppo, root: `story/${file}`, files: res.files.map((f) => `story/${f}`), allowed: res.allowed });
   }
   return { stories, problems };
 }
@@ -85,12 +86,13 @@ export function buildStories({ root = REPO, runManifest = true, log = console.lo
       opera: `Copione «${s.name}» (testo e struttura della storia)`,
       autori: 'Solaris Fracta',
       licenza: 'PROPRIO',
-      fonte: s.files[0],
+      fonte: s.root,
       note: 'Compilato da tools/story/build.mjs con il compilatore di inkjs (vendor/inkjs). Nessun materiale esterno.',
       files: [{ path: url, sha256: sha256(data), derivato_da: s.files }],
     });
-    for (const a of s.allowed) log(`${s.files[0]}: avviso ammesso (${a.motivo}): ${a.message}`);
-    log(`${s.files[0]} → ${url} (${data.length} byte, gruppo ${s.group}, ${s.files.length} sorgenti)`);
+    for (const a of s.allowed) log(`${s.root}: avviso ammesso (${a.motivo}): ${a.message}`);
+    // I byte del file scritto (UTF-8), non le unità UTF-16 della stringa: con le lettere accentate non coincidono.
+    log(`${s.root} → ${url} (${Buffer.byteLength(data)} byte, gruppo ${s.group}, ${s.files.length} sorgenti)`);
   }
   writeFileSync(join(root, 'assets', 'manifest.d', 'story.json'), `${JSON.stringify({ assets }, null, 2)}\n`);
   writeFileSync(join(root, 'assets', 'provenance', 'story.json'), `${JSON.stringify({ voci }, null, 1)}\n`);

@@ -17,8 +17,9 @@
     "T3.lettura": { "file": "docs/gate0/TARGET.md", "riga": "| T3 |", "testo": "≤ 40 % del percorso completo", "tipo": "quota_max" }
   },
   "strumento": {
-    "descrizione": "Parametri del checker, non target del gioco. max_stati: oltre questo numero di stati l'esplorazione si dichiara troncata e N1 fallisce. tolleranza_beat_parole: scostamento ammesso fra le parole misurate di un beat e quelle dichiarate in beats.json; zero perché beats.json è la fonte di verità dei tempi (D-32) e va aggiornato insieme al testo.",
+    "descrizione": "Parametri del checker, non target del gioco. max_stati: oltre questo numero di stati l'esplorazione si dichiara troncata e N1 fallisce. max_pila: uno stato con più chiamate aperte di così (tunnel dentro tunnel) non si esplora, e N1 fallisce nominando la pila: un tunnel che non torna in un giro ripetibile la allunga a ogni passaggio, e senza questo limite l'esplorazione costerebbe il quadrato degli stati. tolleranza_beat_parole: scostamento ammesso fra le parole misurate di un beat e quelle dichiarate in beats.json; zero perché beats.json è la fonte di verità dei tempi (D-32) e va aggiornato insieme al testo.",
     "max_stati": 400000,
+    "max_pila": 32,
     "tolleranza_beat_parole": 0
   }
 }

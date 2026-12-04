@@ -2,7 +2,8 @@
 // Checker del copione (TARGET N1, N3, T1–T3; Lessico D-27). Misura sulla storia compilata, con il
 // runtime che il gioco usa, e non sulle dichiarazioni:
 //   N1      esplorazione esaustiva (tools/story/explore.mjs): nodi raggiunti, vicoli ciechi, cicli
-//           senza uscita, finali; se l'esplorazione supera il limite di stati lo dice, nomina ciò
+//           senza uscita, finali; se l'esplorazione supera il limite di stati, o la pila delle
+//           chiamate cresce oltre il suo limite (un tunnel che non torna), lo dice, nomina ciò
 //           che non converge e fa fallire OGNI controllo che dipende dal grafo (numeri parziali);
 //   Tag     ogni forma di ogni riga e di ogni scelta con i tag di docs/gate2/STORIA_CONVENZIONI.md;
 //           le categorie verificate sul grafo, riga per riga (una riga con testo condizionale è
@@ -11,8 +12,12 @@
 //           passa di lì;
 //   N3      parole per categoria, beat, atto e percorso con le regole di BRIEF_REVISIONE §2
 //           (tools/story/words.mjs, la stessa aritmetica di tools/gate0/beats.py), confrontate con
-//           le parole dichiarate in beats.json e con i tetti di TARGET (tools/story/limiti.json);
-//   T1–T3   tempi e quota di lettura ricalcolati con le parole misurate;
+//           le parole dichiarate in beats.json e con i tetti di TARGET (tools/story/limiti.json).
+//           Di una riga con testo condizionale un percorso legge una forma sola: righe 1 e 2 con
+//           la più lunga che il percorso può mostrare, righe 3 e 4 con tutte; beats.json dichiara
+//           la più lunga nel campo del beat e le altre nella voce «F.<beat>» di «varianti»;
+//   T1–T3   tempi e quota di lettura ricalcolati con le parole misurate: i tetti con la forma più
+//           lunga di ogni riga, le soglie inferiori delle bande con la più corta;
 //   Lessico termini a schermo contro tools/story/lessico.json.
 //
 // Uso: node tools/story/check.mjs [--sorgenti DIR] [--beats FILE] [--rapporto DIR] [--max-stati N]
@@ -128,6 +133,9 @@ function lexiconProblems(text, lex) {
 
 // ------------------------------------------------------------------ controllo di una storia
 
+/** Prefisso delle voci di «varianti» che dichiarano le forme alternative delle righe di un beat. */
+export const FORMS_PREFIX = 'F.';
+
 /** Controlli che non dipendono dall'esplorazione: restano validi anche se è troncata. */
 const GRAPH_FREE = new Set(['P.tetti', 'P.intestazione', 'N1.esplorazione', 'N1.turni', 'N1.sequenze']);
 
@@ -137,9 +145,10 @@ const GRAPH_FREE = new Set(['P.tetti', 'P.intestazione', 'N1.esplorazione', 'N1.
  * @param {object} o.beats   contenuto di beats.json
  * @param {object} o.limits  risultato di loadLimits()
  * @param {object} o.lexicon risultato di loadLexicon()
- * @param {number} [o.maxStates]
+ * @param {number} [o.maxStates]  limite di stati (limiti.json, max_stati)
+ * @param {number} [o.maxStack]   limite di chiamate aperte in uno stato (limiti.json, max_pila)
  */
-export function checkStory({ json, beats, limits, lexicon, maxStates = limits.tool.max_stati }) {
+export function checkStory({ json, beats, limits, lexicon, maxStates = limits.tool.max_stati, maxStack = limits.tool.max_pila }) {
   const checks = [];
   const warnings = [];
   const add = (id, name, ok, value, bound, details = []) => checks.push({ id, name, ok: Boolean(ok), value: String(value), bound, details });
@@ -148,18 +157,21 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
   add('P.tetti', 'I tetti di limiti.json compaiono nei documenti che citano', limits.problems.length === 0,
     limits.problems.length ? `${limits.problems.length} disallineati` : `${Object.keys(L).length} tetti`, 'tutti', limits.problems);
 
-  const ex = exploreStory({ json, maxStates });
+  const ex = exploreStory({ json, maxStates, ...(maxStack ? { maxStack } : {}) });
   const info = ex.info;
   add('P.intestazione', 'Tag globali del copione', info.problems.length === 0, info.problems.length ? `${info.problems.length} problemi` : `storia «${info.storia}», atti ${info.atti.join(', ')}, finali ${info.finali.join(', ')}`, 'validi', info.problems);
   const acts = new Set(info.atti);
   const allActs = [1, 2, 3].every((a) => acts.has(a));
   const beatById = new Map(beats.beats.map((b) => [b.id, b]));
-  const variantById = new Map((beats.varianti ?? []).map((v) => [v.id, v]));
+  // Le voci «F.<beat>» di «varianti» dichiarano le forme alternative delle righe condizionali di
+  // quel beat (STORIA_CONVENZIONI §2): non sono varianti che una riga possa portare nel tag «beat».
+  const formsById = new Map((beats.varianti ?? []).filter((v) => String(v.id).startsWith(FORMS_PREFIX)).map((v) => [v.id, v]));
+  const variantById = new Map((beats.varianti ?? []).filter((v) => !formsById.has(v.id)).map((v) => [v.id, v]));
 
   // ---------------- N1
-  add('N1.esplorazione', 'Esplorazione esaustiva conclusa', !ex.truncated, `${num(ex.stateCount)} stati, ${num(ex.edgeCount)} transizioni`, `≤ ${num(ex.maxStates)} stati`,
+  add('N1.esplorazione', 'Esplorazione esaustiva conclusa', !ex.truncated, `${num(ex.stateCount)} stati, ${num(ex.edgeCount)} transizioni`, `≤ ${num(ex.maxStates)} stati, pila delle chiamate ≤ ${ex.maxStack}`,
     ex.truncated ? [
-      `L'esplorazione si è fermata al limite di ${num(ex.maxStates)} stati: il grafo NON è stato visto tutto. Ogni controllo che dipende dal grafo è FAIL e i suoi numeri sono parziali.`,
+      `${ex.stateCount >= ex.maxStates ? `L'esplorazione si è fermata al limite di ${num(ex.maxStates)} stati` : `L'esplorazione ha lasciato fuori gli stati con più di ${ex.maxStack} chiamate aperte (max_pila)`}: il grafo NON è stato visto tutto. Ogni controllo che dipende dal grafo è FAIL e i suoi numeri sono parziali.`,
       ...(ex.growth.length
         ? [`Non convergono: ${ex.growth.slice(0, 12).join(' · ')}. Un valore che cresce a ogni passaggio in un giro ripetibile rende ogni stato diverso dal precedente (STORIA_CONVENZIONI §11): un contatore di visite va letto solo come «ci sono stato?» o confrontato con un numero scritto (fra parentesi il modo in cui il copione lo legge adesso), una variabile non deve contare i giri, un tunnel deve tornare.`]
         : ['Fra i valori che il checker sorveglia (contatori di visite che il copione legge, variabili, pila delle chiamate) nessuno cresce senza limite: con ogni probabilità gli stati sono davvero troppi per il limite (troppe variabili indipendenti, STORIA_CONVENZIONI §11).']),
@@ -191,11 +203,7 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
   // ---------------- Tag
   const tagProblems = [];
   const where = (l) => `${l.node || '(inizio)'}: «${snippet(l.text)}»`;
-  const measured = { beats: {}, variants: {} };
-  const addWords = (beatId, cat, n) => {
-    if (cat === 'variante') measured.variants[beatId] = (measured.variants[beatId] ?? 0) + n;
-    else { measured.beats[beatId] ??= {}; measured.beats[beatId][cat] = (measured.beats[beatId][cat] ?? 0) + n; }
-  };
+  // Le parole si contano riga per riga, dopo aver raccolto le forme di ogni riga (più sotto).
   /** Controlli comuni a righe e scelte sui tag beat e cat. Restituisce true se il testo si può contare. */
   const checkBeatCat = (meta, at) => {
     let ok = true;
@@ -245,9 +253,9 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
     const words = countWords(l.text);
     l.words = words;
     l.kind = 'riga';
-    const fresh = once(l);
-    if (checkBeatCat(m, at) && fresh) addWords(m.beat, m.cat, words);
-    if (!fresh) continue;
+    l.fresh = once(l);
+    l.countable = checkBeatCat(m, at);
+    if (!l.fresh) continue;
     if (m.cat === 'battaglia') {
       battleLines++;
       if (words > L['N3.battuta_battaglia']) lengthProblems.push(`${at}: ${words} parole in una battuta di battaglia`);
@@ -265,8 +273,8 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
     if (typeof c.meta.cat === 'string' && c.meta.cat !== 'interfaccia' && c.meta.cat !== 'variante') tagProblems.push(`${at}: l'etichetta di una scelta è testo d'interfaccia (cat: interfaccia, oppure variante)`);
     c.words = countWords(c.text);
     c.kind = 'scelta';
-    const fresh = once(c);
-    if (checkBeatCat(c.meta, at) && fresh) addWords(c.meta.beat, c.meta.cat, c.words);
+    c.fresh = once(c);
+    c.countable = checkBeatCat(c.meta, at);
   }
   // Una riga con testo condizionale ha più forme e un solo posto nei conti: stessi beat e cat (§2).
   const groupRows = (items) => {
@@ -281,6 +289,49 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
     for (const forms of rows) {
       const kinds = new Set(forms.map((f) => `${f.meta.beat} / ${f.meta.cat}`));
       if (kinds.size > 1) tagProblems.push(`${at(forms[0])}: le forme della stessa riga hanno «beat» o «cat» diversi (${[...kinds].join(' · ')}): una riga sta in un solo beat e in una sola categoria`);
+    }
+  }
+  // Se le forme hanno tag diversi (già un FAIL, qui sopra), ogni gruppo di tag fa riga a sé.
+  const byTags = (forms) => {
+    const groups = new Map();
+    for (const f of forms) { const k = `${f.meta.beat}::${f.meta.cat}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); }
+    return [...groups.values()];
+  };
+
+  // ---------------- parole misurate (STORIA_CONVENZIONI §2, «Quante parole vale una riga»)
+  // Di una riga con testo condizionale un percorso legge una forma sola. Quindi:
+  //   - `top`   la forma più lunga di ogni riga: è ciò che beats.json dichiara nel campo del beat;
+  //   - `extra` le parole delle altre forme, per beat: beats.json le dichiara nella voce «F.<beat>»;
+  //   - `all`   tutte le forme: il testo scritto (N3 righe 3 e 4, battute di battaglia);
+  //   - `hi[X]` e `lo[X]`: per ogni finale X, la forma più lunga e la più corta fra quelle che un
+  //     percorso verso X può mostrare: i tetti si giudicano con `hi`, le soglie inferiori con `lo`.
+  // Battute di battaglia e varianti non stanno su un percorso di lettura: valgono per intero.
+  const ENDINGS = ['A', 'B', 'C'];
+  const blank = () => ({ beats: {}, variants: {} });
+  const measured = { top: blank(), all: blank(), extra: {}, hi: Object.fromEntries(ENDINGS.map((e) => [e, blank()])), lo: Object.fromEntries(ENDINGS.map((e) => [e, blank()])) };
+  const addWords = (m, beatId, cat, n) => {
+    if (cat === 'variante') m.variants[beatId] = (m.variants[beatId] ?? 0) + n;
+    else { m.beats[beatId] ??= {}; m.beats[beatId][cat] = (m.beats[beatId][cat] ?? 0) + n; }
+  };
+  for (const [rows, kind] of [[lineRows, 'lines'], [choiceRows, 'choices']]) {
+    // Un finale che il copione non raggiunge (copione parziale) non restringe le forme.
+    const toward = Object.fromEntries(ENDINGS.map((e) => [e, ex.endingStates.has(e) ? ex.showableToward(ex.endingStates.get(e), kind) : null]));
+    for (const forms of rows.flatMap(byTags)) {
+      const usable = forms.filter((f) => f.countable);
+      if (!usable.length) continue;
+      const { beat, cat } = usable[0].meta;
+      const sum = usable.filter((f) => f.fresh).reduce((t, f) => t + f.words, 0);
+      const whole = cat === 'variante' || cat === 'battaglia';
+      const longest = Math.max(...usable.map((f) => f.words));
+      addWords(measured.all, beat, cat, sum);
+      addWords(measured.top, beat, cat, whole ? sum : longest);
+      if (!whole && sum > longest) measured.extra[beat] = (measured.extra[beat] ?? 0) + sum - longest;
+      for (const e of ENDINGS) {
+        const seen = toward[e] ? usable.filter((f) => toward[e].has(f.id)) : [];
+        const words = (seen.length ? seen : usable).map((f) => f.words);
+        addWords(measured.hi[e], beat, cat, whole ? sum : Math.max(...words));
+        addWords(measured.lo[e], beat, cat, whole ? sum : Math.min(...words));
+      }
     }
   }
   for (const p of byCode('scelte_miste')) tagProblems.push(fmt(p));
@@ -314,11 +365,6 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
     // Si giudica la riga, non la forma: una riga con testo condizionale si evita solo se si
     // evitano tutte le sue forme. Se le forme hanno tag diversi (già un FAIL di TAG.forma), ogni
     // gruppo di tag si giudica con le sue forme.
-    const byTags = (forms) => {
-      const groups = new Map();
-      for (const f of forms) { const k = `${f.meta.beat}::${f.meta.cat}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); }
-      return [...groups.values()];
-    };
     const named = (forms, at) => `${at(forms[0])}${forms.length > 1 ? ` (riga con ${forms.length} forme)` : ''}`;
     for (const forms of lineRows.flatMap(byTags)) {
       const l = forms[0];
@@ -353,7 +399,7 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
     if (!acts.has(b.atto)) continue;
     for (const cat of Object.keys(CATEGORY_FIELD)) {
       const declared = b[CATEGORY_FIELD[cat]];
-      const got = measured.beats[b.id]?.[cat] ?? 0;
+      const got = measured.top.beats[b.id]?.[cat] ?? 0;
       if (!declared && !got) continue;
       beatRows.push({ beat: b.id, atto: b.atto, cat, measured: got, declared, delta: got - declared });
       if (declared > 0 && got === 0) beatProblems.push(`${b.id}: beats.json dichiara ${declared} parole «${cat}», il copione non ne ha`);
@@ -362,8 +408,25 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
     }
   }
   const variantRows = [];
-  for (const v of beats.varianti ?? []) {
-    const got = measured.variants[v.id];
+  // Forme alternative delle righe condizionali: la voce «F.<beat>» di «varianti», a tolleranza zero.
+  const formRows = [];
+  for (const b of beats.beats) {
+    const id = `${FORMS_PREFIX}${b.id}`;
+    const entry = formsById.get(id);
+    if (!acts.has(b.atto)) { if (entry) formRows.push({ id, measured: null, declared: entry.parole, delta: null }); continue; }
+    const got = measured.extra[b.id] ?? 0;
+    if (!entry && !got) continue;
+    const declared = entry?.parole ?? 0;
+    formRows.push({ id, measured: got, declared, delta: got - declared });
+    if (!entry) beatProblems.push(`${b.id}: le righe con testo condizionale hanno ${got} parole nelle forme alternative (oltre la più lunga di ogni riga, che sta nel campo del beat) e beats.json non le dichiara: aggiungi a «varianti» la voce «${id}» con ${got} parole (STORIA_CONVENZIONI §2)`);
+    else if (got !== declared && Math.abs(got - declared) > tol) beatProblems.push(`${id}: ${got} parole nelle forme alternative delle righe di ${b.id}, ${declared} in beats.json (scostamento ${got - declared > 0 ? '+' : ''}${got - declared})`);
+    else if (declared > 0 && got === 0) beatProblems.push(`${id}: beats.json dichiara ${declared} parole di forme alternative, le righe di ${b.id} non ne hanno`);
+  }
+  for (const id of formsById.keys()) {
+    if (!beatById.has(id.slice(FORMS_PREFIX.length))) beatProblems.push(`${id}: la voce dichiara le forme alternative di un beat che non esiste in beats.json`);
+  }
+  for (const v of variantById.values()) {
+    const got = measured.top.variants[v.id];
     if (got === undefined && !allActs) { variantRows.push({ id: v.id, measured: null, declared: v.parole, delta: null }); continue; }
     const g = got ?? 0;
     variantRows.push({ id: v.id, measured: g, declared: v.parole, delta: g - v.parole });
@@ -371,31 +434,41 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
     else if (Math.abs(g - v.parole) > tol) beatProblems.push(`${v.id}: ${g} parole di variante nel copione, ${v.parole} in beats.json (scostamento ${g - v.parole > 0 ? '+' : ''}${g - v.parole})`);
   }
   add('N3.beat', 'Parole misurate uguali a quelle dichiarate in beats.json, beat per beat', beatProblems.length === 0,
-    beatProblems.length ? `${beatProblems.length} scostamenti` : `${beatRows.length} voci`, tol ? `scostamento ≤ ${tol}` : 'scostamento 0', beatProblems);
+    beatProblems.length ? `${beatProblems.length} scostamenti` : `${beatRows.length + formRows.length} voci`, tol ? `scostamento ≤ ${tol}` : 'scostamento 0', beatProblems);
 
   // ---------------- N3 e tempi: stessi conti di beats.py, con le parole misurate
-  const hybrid = withMeasuredWords(beats, measured, info.atti);
-  const a = analyzeBeats(hybrid);
+  // Dove i beat portano tutte le forme, le voci «F.<beat>» valgono zero: sono già nel conto.
+  const noForms = Object.fromEntries(beats.beats.filter((x) => acts.has(x.atto)).map((x) => [`${FORMS_PREFIX}${x.id}`, 0]));
+  const withWords = (m) => withMeasuredWords(beats, { beats: m.beats, variants: { ...m.variants, ...noForms } }, info.atti);
+  const hybrid = withMeasuredWords(beats, { beats: measured.top.beats, variants: { ...measured.top.variants, ...Object.fromEntries(Object.keys(noForms).map((id) => [id, measured.extra[id.slice(FORMS_PREFIX.length)] ?? 0])) } }, info.atti);
+  const written = withWords(measured.all);
+  const beatsOfEnding = (side) => { const per = Object.fromEntries(ENDINGS.map((e) => [e, withWords(measured[side][e]).beats])); return (e) => per[e]; };
+  // `a`: stima prudente per i tetti (la forma più lunga); `low`: per le soglie inferiori (la più corta).
+  const a = analyzeBeats(written, { beatsFor: beatsOfEnding('hi') });
+  const low = analyzeBeats(written, { beatsFor: beatsOfEnding('lo') });
   const declaredA = analyzeBeats(beats);
   const scope = allActs ? 'tutto misurato sul copione' : `atti ${info.atti.join(', ')} misurati sul copione, il resto dichiarato in beats.json`;
   add('N3.riga1', `N3 riga 1: obbligatorio sul minimo (finale ${a.n3[1].ending})`, a.n3[1].words <= L['N3.riga1'], `${num(a.n3[1].words)} parole`, `≤ ${num(L['N3.riga1'])}`, [scope]);
   add('N3.riga2', `N3 riga 2: letto sul completo (finale ${a.n3[2].ending})`, a.n3[2].words <= L['N3.riga2'], `${num(a.n3[2].words)} parole`, `≤ ${num(L['N3.riga2'])}`, [scope]);
-  add('N3.riga3', 'N3 riga 3: totale scritto con tutte le varianti', a.n3[3].words <= L['N3.riga3'], `${num(a.n3[3].words)} parole`, `≤ ${num(L['N3.riga3'])}`, [scope, `di cui varianti ${num(a.variantWords)}, battute di battaglia ${num(a.battle)}`]);
+  add('N3.riga3', 'N3 riga 3: totale scritto con tutte le varianti e tutte le forme', a.n3[3].words <= L['N3.riga3'], `${num(a.n3[3].words)} parole`, `≤ ${num(L['N3.riga3'])}`, [scope, `di cui varianti ${num(a.variantWords)}, battute di battaglia ${num(a.battle)}`]);
   add('N3.riga4', 'N3 riga 4: interfaccia bloccante nel copione', a.interface <= L['N3.riga4'], `${num(a.interface)} parole`, `≤ ${num(L['N3.riga4'])}`,
     [scope, 'Il tetto vale per tutta l\'interfaccia: menu e battaglia non stanno nel copione e si misurano al Gate 3.']);
   add('N3.battaglia', 'Battute di battaglia, totale', a.battle <= L['N3.battaglia'], `${num(a.battle)} parole in ${battleLines} battute misurate`, `≤ ${num(L['N3.battaglia'])}`, [scope]);
   add('N3.lunghezza', 'Lunghezza delle battute', lengthProblems.length === 0, lengthProblems.length ? `${lengthProblems.length} troppo lunghe` : 'tutte nei limiti',
     `≤ ${L['N3.battuta']} parole, in battaglia ≤ ${L['N3.battuta_battaglia']}`, lengthProblems.slice(0, 40));
 
+  /** Un tempo che dipende dalla forma letta: «17:02», oppure «17:02–17:05» dalla più corta alla più lunga. */
+  const span = (lo, hi) => (mmss(lo) === mmss(hi) ? mmss(hi) : `${mmss(lo)}–${mmss(hi)}`);
+  /** Dentro la banda: la soglia inferiore con le forme più corte, il tetto con le più lunghe. */
+  const within = (lo, hi, [min, max]) => min <= roundSeconds(lo) && roundSeconds(hi) <= max;
   add('T1.completo', `Percorso completo senza sconfitte (finale ${a.complete.ending})`, roundSeconds(a.complete.total) <= L['T1.completo'], mmss(a.complete.total), `≤ ${mmss(L['T1.completo'])}`, [scope]);
   add('T1.ripresa', 'Percorso completo con un tentativo in più sulla fase più lunga del boss', a.longPhase !== null && roundSeconds(a.retry) <= L['T1.ripresa'], mmss(a.retry), `≤ ${mmss(L['T1.ripresa'])}`, [scope]);
-  add('T1.minimo', 'Percorso minimo (finali A e B)', a.minimums.every((v) => L['T1.minimo'][0] <= roundSeconds(v.total) && roundSeconds(v.total) <= L['T1.minimo'][1]),
-    a.minimums.map((v) => `${v.ending} ${mmss(v.total)}`).join(' · '), `${mmss(L['T1.minimo'][0])}–${mmss(L['T1.minimo'][1])}`, [scope]);
+  add('T1.minimo', 'Percorso minimo (finali A e B)', a.minimums.every((v, i) => within(low.minimums[i].total, v.total, L['T1.minimo'])),
+    a.minimums.map((v, i) => `${v.ending} ${span(low.minimums[i].total, v.total)}`).join(' · '), `${mmss(L['T1.minimo'][0])}–${mmss(L['T1.minimo'][1])}`, [scope]);
   for (const act of [1, 2, 3]) {
-    const [lo, hi] = L[`T2.atto${act}`];
     add(`T2.atto${act}`, `Atto ${['I', 'II', 'III'][act - 1]} sul percorso completo${acts.has(act) ? '' : ' (non coperto dal copione: valori dichiarati)'}`,
-      a.completes.every((v) => lo <= roundSeconds(v.acts[act]) && roundSeconds(v.acts[act]) <= hi),
-      [...new Set(a.completes.map((v) => mmss(v.acts[act])))].join(' · '), `${mmss(lo)}–${mmss(hi)}`);
+      a.completes.every((v, i) => within(low.completes[i].acts[act], v.acts[act], L[`T2.atto${act}`])),
+      [...new Set(a.completes.map((v, i) => span(low.completes[i].acts[act], v.acts[act])))].join(' · '), `${mmss(L[`T2.atto${act}`][0])}–${mmss(L[`T2.atto${act}`][1])}`);
   }
   add('T3.lettura', `Lettura sul percorso completo (caso peggiore: finale ${a.readingWorst.ending})`, a.readingWorst.total > 0 && a.readingShare(a.readingWorst) <= L['T3.lettura'],
     `${perc(a.readingShare(a.readingWorst))} (${mmss(a.readingWorst.reading)} su ${mmss(a.readingWorst.total)})`, `≤ ${perc(L['T3.lettura'])}`, [scope]);
@@ -432,7 +505,7 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
       if (GRAPH_FREE.has(c.id)) continue;
       c.ok = false;
       c.value = `${c.value} — PARZIALE: esplorazione troncata`;
-      c.details = [`Misurato su un grafo visto a metà (${num(ex.stateCount)} stati su un limite di ${num(ex.maxStates)}): il numero è un minimo, non una misura. Vedi N1.esplorazione.`, ...c.details.filter((d) => d !== scope)];
+      c.details = [`Misurato su un grafo visto a metà (${num(ex.stateCount)} stati${ex.stateCount >= ex.maxStates ? ` su un limite di ${num(ex.maxStates)}` : `, senza quelli oltre le ${ex.maxStack} chiamate aperte`}): il numero è un minimo, non una misura. Vedi N1.esplorazione.`, ...c.details.filter((d) => d !== scope)];
     }
   }
 
@@ -441,8 +514,9 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
     const sum = (field) => hybrid.beats.filter((b) => b.atto === act).reduce((s, b) => s + b[field], 0);
     return { atto: act, misurato: acts.has(act), obbligatoria: sum('parole_obbligatorie'), opzionale: sum('parole_opzionali'), interfaccia: sum('parole_interfaccia_bloccante'), battaglia: sum('parole_battaglia') };
   });
-  const paths = [...a.minimums.map((v) => ({ percorso: 'minimo', finale: v.ending, parole: a.perEnding.minimum[v.ending], dichiarate: declaredA.perEnding.minimum[v.ending], tempo: mmss(v.total), lettura: perc(a.readingShare(v)) })),
-    ...a.completes.map((v) => ({ percorso: 'completo', finale: v.ending, parole: a.perEnding.complete[v.ending], dichiarate: declaredA.perEnding.complete[v.ending], tempo: mmss(v.total), lettura: perc(a.readingShare(v)) }))];
+  // `parole` e `tempo` con la forma più lunga di ogni riga condizionale, `parole_minime` con la più corta.
+  const paths = [...a.minimums.map((v, i) => ({ percorso: 'minimo', finale: v.ending, parole: a.perEnding.minimum[v.ending], parole_minime: low.perEnding.minimum[v.ending], dichiarate: declaredA.perEnding.minimum[v.ending], tempo: span(low.minimums[i].total, v.total), lettura: perc(a.readingShare(v)) })),
+    ...a.completes.map((v, i) => ({ percorso: 'completo', finale: v.ending, parole: a.perEnding.complete[v.ending], parole_minime: low.perEnding.complete[v.ending], dichiarate: declaredA.perEnding.complete[v.ending], tempo: span(low.completes[i].total, v.total), lettura: perc(a.readingShare(v)) }))];
 
   return {
     ok: checks.every((c) => c.ok),
@@ -454,7 +528,7 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
     checks,
     warnings,
     beat: beatRows,
-    varianti: variantRows,
+    varianti: [...variantRows, ...formRows],
     atti_parole: perAct,
     percorsi: paths,
     lessico: lexRows,
@@ -496,11 +570,11 @@ export function renderReport(results, { sources, beatsFile }) {
     }
     out.push('### Parole per beat: misurate e dichiarate', '', '| Beat | Categoria | Misurate | Dichiarate | Scostamento |', '|---|---|---:|---:|---:|');
     for (const b of r.beat) out.push(`| ${b.beat} | ${b.cat} | ${b.measured} | ${b.declared} | ${b.delta === 0 ? '0' : (b.delta > 0 ? `+${b.delta}` : b.delta)} |`);
-    for (const v of r.varianti) out.push(`| ${v.id} | variante | ${v.measured ?? '—'} | ${v.declared} | ${v.delta === null ? 'non coperta' : (v.delta > 0 ? `+${v.delta}` : v.delta)} |`);
+    for (const v of r.varianti) out.push(`| ${v.id} | ${v.id.startsWith(FORMS_PREFIX) ? 'forme alternative' : 'variante'} | ${v.measured ?? '—'} | ${v.declared} | ${v.delta === null ? 'non coperta' : (v.delta > 0 ? `+${v.delta}` : v.delta)} |`);
     out.push('', '### Parole per atto', '', '| Atto | Fonte | Obbligatorie | Opzionali | Interfaccia bloccante | Battaglia |', '|---|---|---:|---:|---:|---:|');
     for (const p of r.atti_parole) out.push(`| ${['I', 'II', 'III'][p.atto - 1]} | ${p.misurato ? 'copione' : 'beats.json'} | ${p.obbligatoria} | ${p.opzionale} | ${p.interfaccia} | ${p.battaglia} |`);
     out.push('', '### Parole lette e tempi per percorso e finale', '', '| Percorso | Finale | Parole lette | Dichiarate in beats.json | Tempo | Quota di lettura |', '|---|---|---:|---:|---:|---:|');
-    for (const p of r.percorsi) out.push(`| ${p.percorso} | ${p.finale} | ${num(p.parole)} | ${num(p.dichiarate)} | ${p.tempo} | ${p.lettura} |`);
+    for (const p of r.percorsi) out.push(`| ${p.percorso} | ${p.finale} | ${p.parole_minime === p.parole ? num(p.parole) : `${num(p.parole_minime)}–${num(p.parole)}`} | ${num(p.dichiarate)} | ${p.tempo} | ${p.lettura} |`);
     out.push('', '### Lessico: prima comparsa dei termini', '', '| Termine | Si impara in | Prima comparsa nel copione |', '|---|---|---|');
     for (const t of r.lessico) out.push(`| ${t.termine} | ${t.si_impara.join(', ')} | ${t.prima_comparsa ?? '—'}${t.early ? ' (prima del previsto)' : ''} |`);
     out.push('');
