@@ -3,7 +3,7 @@
   "avvisiDelDriverIgnorati": 4,
   "motivo": "GPU stall due to ReadPixels: Chromium headless copia il canvas WebGL al compositore software; non dipende dal gioco",
   "node": "v22.23.5",
-  "quando": "2026-12-04T07:06:54.791Z"
+  "quando": "2026-12-04T08:27:29.900Z"
  },
  "prove": [
   {
@@ -14,7 +14,7 @@
   {
    "nome": "il canvas non è vuoto",
    "ok": true,
-   "dettaglio": "430 colori distinti, luminanza media 0.079"
+   "dettaglio": "434 colori distinti, luminanza media 0.079"
   },
   {
    "nome": "il DOM del titolo è intatto sopra il diorama",
@@ -114,17 +114,17 @@
   {
    "nome": "fx «infranto» parte e finisce",
    "ok": true,
-   "dettaglio": "1100 ms, 41 particelle al massimo"
+   "dettaglio": "1100 ms, 36 particelle al massimo"
   },
   {
    "nome": "fx «cadenza» parte e finisce",
    "ok": true,
-   "dettaglio": "2333 ms, 70 particelle al massimo"
+   "dettaglio": "2333 ms, 67 particelle al massimo"
   },
   {
    "nome": "fx «sfiato» parte e finisce",
    "ok": true,
-   "dettaglio": "1533 ms, 40 particelle al massimo"
+   "dettaglio": "1533 ms, 39 particelle al massimo"
   },
   {
    "nome": "fx «eclissi:1» parte e finisce",
@@ -154,12 +154,12 @@
   {
    "nome": "«infranto» fa volare le schegge e accende il lampo",
    "ok": true,
-   "dettaglio": "41 particelle, lampo 0.40"
+   "dettaglio": "36 particelle, lampo 0.40"
   },
   {
    "nome": "«eclissi:3» toglie il colore e lascia le sagome; «eclissi:0» lo restituisce",
    "ok": true,
-   "dettaglio": "pixel caldi 48 % → 0 % → 48 %; colori distinti 500 → 57 → 488"
+   "dettaglio": "pixel caldi 48 % → 0 % → 48 %; colori distinti 494 → 57 → 490"
   },
   {
    "nome": "luminanza media: in ogni effetto al massimo 3 salti di almeno 0,10 al secondo; la Cadenza ha un solo lampo vero",
@@ -174,32 +174,32 @@
   {
    "nome": "«Meno lampi», luminanza media: al massimo 3 salti al secondo anche con soglia 0,05",
    "ok": true,
-   "dettaglio": "colpo 0 (salto max 0.1 %), infranto 0 (salto max 0.3 %), cadenza 0 (salto max 0.4 %), sfiato 0 (salto max 0.2 %), eclissi:3 0 (salto max 0.1 %), eclissi:0 0 (salto max 0.1 %)"
+   "dettaglio": "colpo 0 (salto max 0.1 %), infranto 0 (salto max 0.2 %), cadenza 0 (salto max 0.3 %), sfiato 0 (salto max 0.2 %), eclissi:3 0 (salto max 0.1 %), eclissi:0 0 (salto max 0.1 %)"
   },
   {
    "nome": "«Meno lampi» cambia davvero i pixel: il salto di luminanza di «infranto» si riduce",
    "ok": true,
-   "dettaglio": "29.7 % → 0.3 %"
+   "dettaglio": "29.7 % → 0.2 %"
   },
   {
    "nome": "«Meno lampi»: gli effetti restano (meno schegge, luce più bassa) e finiscono lo stesso",
    "ok": true,
-   "dettaglio": "schegge e brilli 41 → 22; luce 54 → 18; buio della Cadenza 1.00 → 0.60"
+   "dettaglio": "schegge e brilli 36 → 21; luce 54 → 18; buio della Cadenza 1.00 → 0.60"
   },
   {
    "nome": "«Meno movimento»: la telecamera non trema",
    "ok": true,
-   "dettaglio": "scossa 0.160 m → 0"
+   "dettaglio": "scossa 0.080 m → 0"
   },
   {
    "nome": "nessun oggetto allocato per frame nel codice del renderer: residuo sotto 512 byte/frame (profilo di V8 su 240 frame)",
    "ok": true,
-   "dettaglio": "260.9 byte/frame in src/render, 24141.6 byte/frame nelle funzioni chiamate (three.js, motore)"
+   "dettaglio": "259.8 byte/frame in src/render, 24281.1 byte/frame nelle funzioni chiamate (three.js, motore)"
   },
   {
    "nome": "P2, parte nostra: la logica di frame del renderer sta sotto 6 ms al p95 con CPU 4×",
    "ok": true,
-   "dettaglio": "logica p50 0.10 ms, p95 0.90 ms su 510 frame"
+   "dettaglio": "logica p50 0.10 ms, p95 1.00 ms su 498 frame"
   },
   {
    "nome": "rientrando nel titolo il ponte è vuoto e l’inquadratura è quella del titolo",
@@ -219,15 +219,15 @@
  ],
  "titolo": {
   "campione": {
-   "lum": 0.07901989435650536,
-   "sat": 0.5670496656730184,
-   "caldi": 0.3103298611111111,
-   "colori": 430
+   "lum": 0.07895110952348519,
+   "sat": 0.5670512461751421,
+   "caldi": 0.3094618055555556,
+   "colori": 434
   },
   "deriva": {
-   "imb": 1.620974921434632,
-   "x": 0.21768774454118578,
-   "perSecondo": 0.3856224954745979
+   "imb": 1.620685980487206,
+   "x": 0.21754869426246337,
+   "perSecondo": 0.38555103556410275
   }
  },
  "esplorazione": {
@@ -365,13 +365,13 @@
      "buio": 0,
      "luce": 0
     },
-    "sat": 0.5481831161757804,
+    "sat": 0.5481913320352007,
     "lampiConcessi": 0,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.06074538373817952,
-    "lumMax": 0.07901989435650536,
-    "saltoMassimo": 0.014106740360697284,
+    "lumMin": 0.0608172228379711,
+    "lumMax": 0.07895110952348519,
+    "saltoMassimo": 0.014059728176367595,
     "brusche10": 0,
     "brusche05": 0,
     "spostamento": 0
@@ -384,19 +384,19 @@
     "frame": 33,
     "max": {
      "lampo": 0.3959447831683908,
-     "scossa": 0.16,
-     "particelle": 41,
+     "scossa": 0.08,
+     "particelle": 36,
      "attivi": 1,
      "buio": 0,
      "luce": 53.92951388829653
     },
-    "sat": 0.5447648412141338,
+    "sat": 0.5446048513498303,
     "lampiConcessi": 1,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.06057788643266667,
-    "lumMax": 0.3579996051074468,
-    "saltoMassimo": 0.2974217186747802,
+    "lumMin": 0.06054991516775892,
+    "lumMax": 0.35725046497534757,
+    "saltoMassimo": 0.29670054980758864,
     "brusche10": 1,
     "brusche05": 2,
     "spostamento": 0
@@ -409,19 +409,19 @@
     "frame": 70,
     "max": {
      "lampo": 0.4093653765389909,
-     "scossa": 0.14,
-     "particelle": 70,
+     "scossa": 0.08,
+     "particelle": 67,
      "attivi": 1,
      "buio": 1,
      "luce": 64.1887893918036
     },
-    "sat": 0.5483471741326365,
+    "sat": 0.5480297571671633,
     "lampiConcessi": 1,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.017300488716846665,
-    "lumMax": 0.3149528586411219,
-    "saltoMassimo": 0.29765236992427524,
+    "lumMin": 0.017277222926759445,
+    "lumMax": 0.31479109958439117,
+    "saltoMassimo": 0.29751387665763174,
     "brusche10": 1,
     "brusche05": 1,
     "spostamento": 0
@@ -435,18 +435,18 @@
     "max": {
      "lampo": 0,
      "scossa": 0,
-     "particelle": 40,
+     "particelle": 39,
      "attivi": 1,
      "buio": 0,
      "luce": 43.75655352703284
     },
-    "sat": 0.535151337136678,
+    "sat": 0.5372706527706309,
     "lampiConcessi": 0,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.06166878499749203,
-    "lumMax": 0.09012599916145152,
-    "saltoMassimo": 0.028457214163959486,
+    "lumMin": 0.06169690012541662,
+    "lumMax": 0.09013965698677844,
+    "saltoMassimo": 0.028442756861361815,
     "brusche10": 0,
     "brusche05": 0,
     "spostamento": 0
@@ -465,13 +465,13 @@
      "buio": 0,
      "luce": 0.7251631583033066
     },
-    "sat": 0.3389523458066853,
+    "sat": 0.3388660711552699,
     "lampiConcessi": 0,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.052493423751839664,
-    "lumMax": 0.06207949032170698,
-    "saltoMassimo": 0.0008849262461124024,
+    "lumMin": 0.05249219915775109,
+    "lumMax": 0.06201507859596395,
+    "saltoMassimo": 0.0009006110971317843,
     "brusche10": 0,
     "brusche05": 0,
     "spostamento": 0
@@ -490,13 +490,13 @@
      "buio": 0,
      "luce": 0.2667726174347387
     },
-    "sat": 0.27160949597185685,
+    "sat": 0.2715383667844588,
     "lampiConcessi": 0,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.045959603789814465,
-    "lumMax": 0.05252985799660081,
-    "saltoMassimo": 0.0008845136996301767,
+    "lumMin": 0.04597436601921198,
+    "lumMax": 0.05259239794846298,
+    "saltoMassimo": 0.0008998240000441804,
     "brusche10": 0,
     "brusche05": 0,
     "spostamento": 0
@@ -515,13 +515,13 @@
      "buio": 0,
      "luce": 0.1539144110436786
     },
-    "sat": 0.4195811579837472,
+    "sat": 0.41969553901636186,
     "lampiConcessi": 0,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.038550023160525054,
-    "lumMax": 0.045959603789814465,
-    "saltoMassimo": 0.0006736480566741088,
+    "lumMin": 0.03851692161823826,
+    "lumMax": 0.04597436601921198,
+    "saltoMassimo": 0.0006829573972003053,
     "brusche10": 0,
     "brusche05": 0,
     "spostamento": 0
@@ -540,13 +540,13 @@
      "buio": 0,
      "luce": 0
     },
-    "sat": 0.5495450717078912,
+    "sat": 0.5495110048760181,
     "lampiConcessi": 0,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.038550023160525054,
-    "lumMax": 0.06165383718889587,
-    "saltoMassimo": 0.000996510209691201,
+    "lumMin": 0.03851692161823826,
+    "lumMax": 0.06173922038993324,
+    "saltoMassimo": 0.0009799144846882116,
     "brusche10": 0,
     "brusche05": 0,
     "spostamento": 0
@@ -562,18 +562,18 @@
     "max": {
      "lampo": 0,
      "scossa": 0,
-     "particelle": 11,
+     "particelle": 10,
      "attivi": 1,
      "buio": 0,
      "luce": 0
     },
-    "sat": 0.5491658401950552,
+    "sat": 0.5492180543186683,
     "lampiConcessi": 0,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.061395505720846066,
-    "lumMax": 0.06263330190829505,
-    "saltoMassimo": 0.0010509174745213234,
+    "lumMin": 0.061364313898637675,
+    "lumMax": 0.06262662158131617,
+    "saltoMassimo": 0.0010004197412403493,
     "brusche10": 0,
     "brusche05": 0,
     "spostamento": 0
@@ -587,18 +587,18 @@
     "max": {
      "lampo": 0,
      "scossa": 0,
-     "particelle": 22,
+     "particelle": 21,
      "attivi": 1,
      "buio": 0,
      "luce": 18
     },
-    "sat": 0.5433274987860726,
+    "sat": 0.5431210900370794,
     "lampiConcessi": 0,
     "lampiNegati": 1,
     "attiviAllaFine": 0,
-    "lumMin": 0.061842089283969025,
-    "lumMax": 0.07553282135604428,
-    "saltoMassimo": 0.003248452260822869,
+    "lumMin": 0.061897642278600506,
+    "lumMax": 0.07489854616332647,
+    "saltoMassimo": 0.001934885486892371,
     "brusche10": 0,
     "brusche05": 0,
     "spostamento": 0
@@ -612,18 +612,18 @@
     "max": {
      "lampo": 0,
      "scossa": 0,
-     "particelle": 50,
+     "particelle": 47,
      "attivi": 1,
      "buio": 0.6,
      "luce": 21
     },
-    "sat": 0.5485630792353219,
+    "sat": 0.5487473155119992,
     "lampiConcessi": 0,
     "lampiNegati": 1,
     "attiviAllaFine": 0,
-    "lumMin": 0.0328750823018134,
-    "lumMax": 0.0713242875044521,
-    "saltoMassimo": 0.003545036484102565,
+    "lumMin": 0.03288149277402316,
+    "lumMax": 0.07138735996047726,
+    "saltoMassimo": 0.003419594868666477,
     "brusche10": 0,
     "brusche05": 0,
     "spostamento": 0
@@ -642,13 +642,13 @@
      "buio": 0,
      "luce": 14
     },
-    "sat": 0.5351645382682922,
+    "sat": 0.5355374768106629,
     "lampiConcessi": 0,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.06257189449528565,
-    "lumMax": 0.07427350094118433,
-    "saltoMassimo": 0.00221878145760894,
+    "lumMin": 0.06252914627552436,
+    "lumMax": 0.07370351402701569,
+    "saltoMassimo": 0.0021880781260379123,
     "brusche10": 0,
     "brusche05": 0,
     "spostamento": 0
@@ -667,13 +667,13 @@
      "buio": 0,
      "luce": 1.5205275235494082
     },
-    "sat": 0.4270701582139651,
+    "sat": 0.4271972988003923,
     "lampiConcessi": 0,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.03772493186744116,
-    "lumMax": 0.06209722790581952,
-    "saltoMassimo": 0.0006827727262706668,
+    "lumMin": 0.037711578863558665,
+    "lumMax": 0.06216309472832912,
+    "saltoMassimo": 0.0007452299540401247,
     "brusche10": 0,
     "brusche05": 0,
     "spostamento": 0
@@ -692,13 +692,13 @@
      "buio": 0,
      "luce": 0.20373346767782521
     },
-    "sat": 0.5508380907256168,
+    "sat": 0.5506521506881566,
     "lampiConcessi": 0,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.03772493186744116,
-    "lumMax": 0.06116275291093482,
-    "saltoMassimo": 0.0007826872798202406,
+    "lumMin": 0.037711578863558665,
+    "lumMax": 0.06116779228919463,
+    "saltoMassimo": 0.0007892543903764843,
     "brusche10": 0,
     "brusche05": 0,
     "spostamento": 0
@@ -714,18 +714,18 @@
     "max": {
      "lampo": 0.3959447831683908,
      "scossa": 0,
-     "particelle": 41,
+     "particelle": 35,
      "attivi": 1,
      "buio": 0,
      "luce": 53.92951388829653
     },
-    "sat": 0.5476995224548362,
+    "sat": 0.5476898376609332,
     "lampiConcessi": 1,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.0611372531477437,
-    "lumMax": 0.36024163245200463,
-    "saltoMassimo": 0.2991043793042609,
+    "lumMin": 0.06112419599959129,
+    "lumMax": 0.35826511835419506,
+    "saltoMassimo": 0.29714092235460376,
     "brusche10": 1,
     "brusche05": 2,
     "spostamento": 0
@@ -739,18 +739,18 @@
     "max": {
      "lampo": 0.4093653765389909,
      "scossa": 0,
-     "particelle": 71,
+     "particelle": 68,
      "attivi": 1,
      "buio": 1,
      "luce": 64.1887893918036
     },
-    "sat": 0.5495001719232693,
+    "sat": 0.5494207688224013,
     "lampiConcessi": 1,
     "lampiNegati": 0,
     "attiviAllaFine": 0,
-    "lumMin": 0.01717208677875958,
-    "lumMax": 0.31607499848483966,
-    "saltoMassimo": 0.2989029117060801,
+    "lumMin": 0.017162279031195205,
+    "lumMax": 0.31604573470599456,
+    "saltoMassimo": 0.29888345567479935,
     "brusche10": 1,
     "brusche05": 1,
     "spostamento": 0
@@ -760,56 +760,56 @@
  "allocazioni": {
   "frame": 240,
   "intervalloCampioni": 256,
-  "nostreBytePerFrame": 260.9,
-  "sottoDiNoiBytePerFrame": 24141.6,
+  "nostreBytePerFrame": 259.8,
+  "sottoDiNoiBytePerFrame": 24281.1,
   "elenco": [
    {
     "dove": "vendor/three:setValueV3f",
-    "bytePerFrame": 10169.6
+    "bytePerFrame": 10358.5
    },
    {
     "dove": "vendor/three:setValueM4",
-    "bytePerFrame": 3979.4
+    "bytePerFrame": 3948.2
    },
    {
     "dove": "(motore JS):sort",
-    "bytePerFrame": 1777.5
+    "bytePerFrame": 1748.5
    },
    {
     "dove": "vendor/three:WebGLRenderer.render",
-    "bytePerFrame": 1745.8
+    "bytePerFrame": 1726.3
    },
    {
     "dove": "vendor/three:setProgram",
-    "bytePerFrame": 1577.8
+    "bytePerFrame": 1605
    },
    {
     "dove": "(motore JS):push",
-    "bytePerFrame": 1379.2
+    "bytePerFrame": 1416.5
    },
    {
     "dove": "vendor/three:setValueM3",
-    "bytePerFrame": 1044.9
+    "bytePerFrame": 1052.5
    },
    {
     "dove": "vendor/three:WebGLRenderer.renderBufferDirect",
-    "bytePerFrame": 770.9
+    "bytePerFrame": 727.2
    },
    {
     "dove": "vendor/three:determinantAffine",
-    "bytePerFrame": 358.1
-   },
-   {
-    "dove": "vendor/three:reversePainterSortStable",
-    "bytePerFrame": 268.5
+    "bytePerFrame": 345.1
    },
    {
     "dove": "vendor/three:projectObject",
-    "bytePerFrame": 241.6
+    "bytePerFrame": 247.9
    },
    {
     "dove": "vendor/three:refreshUniformsCommon",
-    "bytePerFrame": 223.8
+    "bytePerFrame": 240.2
+   },
+   {
+    "dove": "vendor/three:reversePainterSortStable",
+    "bytePerFrame": 239.1
    }
   ]
  },
@@ -820,52 +820,52 @@
    160,
    90
   ],
-  "chiamateDiDisegno": 61,
+  "chiamateDiDisegno": 62,
   "attori": 7,
-  "frame": 510,
-  "frameAlSecondoQui": 52.4,
+  "frame": 498,
+  "frameAlSecondoQui": 54.5,
   "caricoMacchina": [
-   5.9,
-   4.9,
-   3.9
+   2.7,
+   2.6,
+   3
   ],
   "logicaMs": {
    "p50": 0.1,
-   "p95": 0.9,
-   "max": 3.9
+   "p95": 1,
+   "max": 4.5
   },
   "disegnoMs": {
-   "p50": 3.2,
-   "p95": 8.9,
-   "max": 53.1
+   "p50": 3.8,
+   "p95": 7.5,
+   "max": 67
   },
   "totaleMs": {
-   "p50": 3.4,
-   "p95": 9.1,
-   "max": 53.7
+   "p50": 4,
+   "p95": 8,
+   "max": 67
   },
   "cicloMs": {
-   "count": 510,
-   "p50": 3.400000000372529,
-   "p95": 9.200000001117587,
-   "max": 53.69999999925494
+   "count": 498,
+   "p50": 4.099999999627471,
+   "p95": 8.100000001490116,
+   "max": 67
   },
   "profiloDelThreadPrincipale": {
    "mediaMsPerFrame": {
-    "browser, fuori dal JS": 13.22,
+    "browser, fuori dal JS": 13.02,
     "JS del resto del gioco": 0.11,
-    "JS di three.js": 2.79,
-    "chiamate WebGL e DOM (native)": 1.19,
+    "chiamate WebGL e DOM (native)": 1.17,
+    "JS di three.js": 3.07,
     "JS del renderer (src/render)": 0.26,
-    "inattivo": 1.42,
-    "raccolta della memoria": 0.04
+    "raccolta della memoria": 0.05,
+    "inattivo": 0.69
    },
-   "jsMedioMs": 3.21,
-   "jsPiuChiamateNativeMedioMs": 4.4
+   "jsMedioMs": 3.48,
+   "jsPiuChiamateNativeMedioMs": 4.65
   },
   "p2": {
    "bersaglio": "p95 ≤ 6 ms di JS del thread principale per frame con CPU 4× (TARGET P2, Gate 4, da misurare con Chrome trace)",
-   "p95TotaleDelRendererMs": 9.1,
+   "p95TotaleDelRendererMs": 8,
    "rispettatoDalSoloRenderer": false
   }
  }
