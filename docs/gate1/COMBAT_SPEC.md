@@ -210,10 +210,14 @@ colpo subito +12, azione di supporto +6. A 100 la Cadenza compare fra le mosse.
 ### 5.6 Controcanto (D-07)
 
 Richiede il **patto del falò** (`flags.pact`), i tre eroi in piedi e **50 di Cadenza ciascuno**.
-Rango pesante. Tre colpi sullo stesso bersaglio: Kaelen Fisico 1,6 (incrina di 2, passa in Frattura),
-Lyra Luce 1,4, NOVE Fulmine 1,4 a calore 100. Regge il calore di NOVE.
+**Al più due volte per scontro** (`RULES.controcanto.perBattle`; la vista espone
+`controcanto.usesLeft`). Rango pesante. Tre colpi **leggeri** sullo stesso bersaglio: Kaelen Fisico
+0,8 (incrina di 2, passa in Frattura), Lyra Luce 0,7, NOVE Fulmine 0,7 a calore 100. Regge il calore di NOVE.
 In Fase 2 **dissolve lo stadio d'Eclissi in corso**, richiama i cancellati e concede due turni di
 Malakor a cielo limpido prima che la Penombra ritorni.
+
+Il Controcanto vale per ciò che *tiene* («quello che uno perde, lo tengono gli altri due»), non per
+il danno: la somma delle tre potenze (2,2) è sotto la Cadenza di Kaelen (2,8). Vedi §12.6.
 
 ## 6. Frammenti
 
@@ -370,12 +374,27 @@ il nome del colpo in `telegraph`). Il nascondimento resta in un solo posto: `obs
 3. **Accanimento** (Corale, Aurora): i colpi pesanti andati a segno crescono; l'Infranto li annulla.
 4. **«Chiama»**: azione di supporto comune a tutti, perché ogni eroe possa richiamare un cancellato e reggere il calore.
 5. **Sordine deboli a Ghiaccio e Fuoco** (non solo a un elemento): entrambi i maghi hanno un modo di incrinarle.
+6. **Controcanto leggero e contato** (§5.6): colpi 0,8/0,7/0,7 (erano 1,6/1,4/1,4) e al più due
+   usi per scontro (prima senza tetto). Motivo, misurato: con la politica «ignora Timeline e Break»
+   resa onesta (usa Controcanto, debolezze note e Registro), ripetere il Controcanto in Fase 1
+   batteva il boss nel 53,5 % dei casi (target C4: deve perdere ≥ 70 %). Con la sola riduzione dei
+   colpi C4 passava ma non con la Vampata d'emergenza (62,9 % di sconfitte); il tetto a due usi chiude
+   anche quella lettura. La politica esperta non usa mai più di due Controcanti, quindi il tetto non
+   la tocca; i colpi leggeri la portano dal 94,7 % (sul tetto del 95 % di C3) a circa il 92 %.
 
 ## 13. Simulatore e bot
 
-- Politiche (`sim/policies.js`): **casuale**; **«ignora Timeline e Break»** (colpo più forte, cura
-  sotto soglia; niente postura, Timeline, supporto, Vampata); **esperta** (punteggio euristico);
-  **esperta imperfetta** (ε = 0,2 di mosse casuali, mai un'incastonatura per errore).
+- Politiche (`sim/policies.js`): **casuale**; **«ignora Timeline e Break»** (TARGET C4, «solo
+  attacco/cura»); **esperta** (punteggio euristico); **esperta imperfetta** (ε = 0,2 di mosse
+  casuali, mai un'incastonatura per errore).
+- **Handicap di «ignora Timeline e Break», tutti e soli:** non cambia postura per scelta, non usa
+  Indugio né Sprone, non usa supporto né difese (Barriera, Saldo, Dietro di me, Chiama), non
+  pianifica l'Infranto; nello scenario primario non usa la Vampata (la riga C4+V la ammette, con la
+  regola d'emergenza dell'esperta). Tutto il resto lo fa in buona fede: colpo col danno atteso più
+  alto contando debolezze e resistenze **già scoperte**, **Controcanto** quando è il colpo migliore,
+  cura sotto il 35 %, e **legge il Registro** (non ripete la mossa segnata se ha un altro attacco o
+  un'altra cura). `test/bots.honesty.test.js` verifica sia gli handicap dichiarati sia l'assenza di
+  handicap in più.
 - **Regola d'onestà**: una politica riceve solo `observe(state)` e un contesto con PRNG proprio,
   taccuino e anteprima mascherata. Il file importa soltanto abilità degli eroi, oggetti e costanti
   pubbliche; non importa né legge stato, dati dei nemici, PRNG di battaglia. I danni futuri sono
@@ -384,12 +403,19 @@ il nome del colpo in `telegraph`). Il nascondimento resta in un solo posto: `obs
   diversi ⇒ stessa vista e stessa decisione).
 - Scenari dichiarati in `sim/scenarios.js`; rapporto in `docs/gate1/BILANCIAMENTO.md` e
   `bilanciamento.json`, generati da `npm run sim` (seme 20261204, 2.000 battaglie per scenario del
-  boss, 1.000 catene E1→E4 per politica).
+  boss, 1.000 catene E1→E4 per politica, 4 blocchi di replica).
+- **Esito di un target** (`judge` in `sim/stats.js`): PASS/FAIL sul valore misurato, ma **netto**
+  solo se l'intervallo al 95 % sta tutto dalla stessa parte delle soglie e l'esito è lo stesso in
+  tutti i blocchi di semi; altrimenti «(al limite)». I target a soglia del boss sono ricalcolati su
+  blocchi di semi disgiunti (`REPLICATED`, `--replicas`), e il rapporto mostra blocco per blocco i
+  valori e la stima d'insieme. `--out cartella` scrive il rapporto altrove (per provare altri semi
+  senza toccare quello versionato). `test/balance.robust.test.js` rilancia C3 e C4 su semi diversi
+  da quello del rapporto.
 
 ## 14. Riprodurre
 
 ```
 npm install
 npm test
-npm run sim -- --battles 2000 --chain 1000 --seed 20261204
+npm run sim -- --battles 2000 --chain 1000 --seed 20261204 --replicas 4
 ```
