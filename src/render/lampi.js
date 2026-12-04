@@ -6,9 +6,9 @@
 //     secondo ce ne sarebbero troppe, la variazione non parte (restano le particelle);
 //   - creaLimitatore: tetto a eventi per secondo (gli effetti a raffica si diradano);
 //   - ondaScossa: la scossa della telecamera come un solo andare e tornare;
-//   - creaLampiDiSprite: UN limitatore per i lampi di tutte le figure (lo sbiancarsi di chi prende
-//     un colpo): più figure colpite insieme fanno un lampo solo, e in un secondo ne partono al più
-//     `max`, chiunque sia il bersaglio (gli aloni di figure vicine si fondono in una zona ampia);
+//   - creaLampiDiColpo: il lampo di un colpo (figura che sbianca, posa del colpo, anello) prenota le
+//     sue transizioni nello STESSO bilancio delle variazioni ampie: più figure colpite insieme fanno
+//     un lampo solo, e colpi e Infranti in raffica non si sommano oltre il tetto del bilancio;
 //   - rampa: con «Meno lampi» i cambi di luminosità della regia diventano rampe.
 // La misura vera, pixel per pixel, è in tools/lampi/analisi.mjs.
 
@@ -119,27 +119,33 @@ export function creaLimitatore({ max = 3, finestraMs = 1000 } = {}) {
 export const LAMPO_SPRITE_LIEVE = Object.freeze({ picco: 0.025, salitaAlSecondo: 0.125, caloAlSecondo: 0.0625 });
 
 /**
- * Limitatore condiviso dei lampi delle figure. `chiedi(tMs)` risponde:
- *   1  parte un lampo nuovo (ne sono partiti meno di `max` nell'ultima `finestraMs`);
- *   2  la richiesta cade entro `fusioneMs` dall'inizio dell'ultimo lampo concesso: è lo stesso lampo
- *      (un colpo ad area), e può accendere solo le figure che non stanno già sbiancando;
- *   0  negato: la figura non sbianca (restano la posa del colpo e le particelle).
+ * I lampi dei colpi nel bilancio comune. Un colpo andato a segno fa variare la luminanza della zona del
+ * bersaglio in tre modi insieme: la figura sbianca, prende la posa del colpo (il cui primo fotogramma è
+ * schiarito) e parte l'anello. Per un pixel sono UN lampo, e quel lampo si somma a quelli della regia
+ * (l'impulso dell'Infranto, la scossa): per questo non ha un limitatore suo, ma prenota le sue
+ * transizioni nello stesso `bilancio` (creaBilancio) delle variazioni ampie. Con limitatori separati
+ * (2 lampi di figura al secondo più 2 impulsi) quattro nemici colpiti a 5/s con due Infranti in mezzo
+ * misuravano il 42 % di copertura in e2e/p5.mjs, sopra il limite del 25 %.
+ * `chiedi(tMs, scarti)` risponde:
+ *   1  parte un lampo nuovo: il bilancio ha concesso le sue transizioni (tMs + scarti[k]);
+ *   2  la richiesta cade entro `fusioneMs` dall'inizio dell'ultimo lampo concesso (di un colpo, o un
+ *      impulso della regia segnato con `impulso`): è lo stesso lampo, non costa transizioni, e può
+ *      accendere solo le figure che non stanno già sbiancando;
+ *   0  negato: niente sbiancarsi, niente posa del colpo, niente anello (restano le scintille).
+ * `impulso(tMs)` segna l'inizio di un lampo che la regia ha già prenotato per conto suo.
  * I tempi devono essere non decrescenti. Vale per tutte le figure insieme, non per bersaglio.
- * Il tetto è 2 al secondo, come per la luce del colpo in fx.js (stessi pixel): con 3 lo scenario I
- * di e2e/p5.mjs (quattro nemici, 5 colpi al secondo, posa del colpo compresa) misura 25,76 % di
- * copertura, sopra il limite del 25 %.
  */
-export function creaLampiDiSprite({ max = 2, finestraMs = 1000, fusioneMs = 100 } = {}) {
-  const limite = creaLimitatore({ max, finestraMs });
+export function creaLampiDiColpo({ bilancio, fusioneMs = 100 }) {
   let inizio = -Infinity;
   return {
-    chiedi(tMs) {
+    chiedi(tMs, scarti) {
       if (tMs - inizio <= fusioneMs) return 2;
-      if (!limite.consenti(tMs)) return 0;
+      if (!bilancio.prenota(tMs, scarti)) return 0;
       inizio = tMs;
       return 1;
     },
-    azzera() { limite.azzera(); inizio = -Infinity; },
+    impulso(tMs) { inizio = tMs; },
+    azzera() { inizio = -Infinity; },
   };
 }
 

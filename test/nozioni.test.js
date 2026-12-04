@@ -288,3 +288,84 @@ test('sfumature (C1 d): nessuna tocca la velocità; per OGNI configurazione la v
   }
   assert.equal(RULES.ancoreMax, 7);
 });
+
+test('1b-15: con il cursore su «Custodisci» l’anteprima mostra che cosa la Nozione rende visibile; ed è ciò che poi si vede', () => {
+  const eroe = (s) => unit(s, s.current).side === 'hero';
+  let conNovita = 0;
+  for (let i = 0; i < 40; i++) {
+    // E1 fino alla caduta di F1, con politiche diverse (la cieca scopre meno debolezze dell'esperta).
+    let s = createBattle('E1', {}, 5150 + i);
+    const pol = i % 2 ? POLICIES.expert() : POLICIES.greedy();
+    const ctx = { rng: makeRng(i), memory: {}, preview: null };
+    while (!isOver(s) && !s.decisione) s = eroe(s) ? applyAction(s, pol.decide(observe(s), ctx)).state : runEnemyTurn(s).state;
+    assert.ok(s.decisione, `seed ${5150 + i}: F1 è caduto`);
+    const v = observe(s);
+    const [incastona, custodisci] = v.legalActions;
+    assert.deepEqual([incastona.id, custodisci.id], ['incastona', 'custodisci']);
+    const pi = observePreview(s, incastona);
+    const pc = observePreview(s, custodisci);
+    assert.deepEqual(Object.keys(pc).sort(), ['after', 'rivela']);
+    assert.equal(pi.rivela, null, '«Incastona» spegne la Nozione: non rivela niente');
+    assert.deepEqual(pi.after, pc.after.map((c) => ({ ...c })), 'le due scelte lasciano lo stesso Ordito');
+    // Ciò che l'anteprima promette è ciò che la vista mostra dopo aver custodito, campo per campo.
+    const dopo = observe(applyAction(s, custodisci).state);
+    assert.equal(pc.rivela.fragment, 'F1');
+    assert.equal(pc.rivela.notion, FRAGMENTS.F1.notion);
+    assert.equal(pc.rivela.notionText, 'Vedrai le debolezze di ogni nemico.');
+    for (const e of v.enemies) {
+      const promesso = pc.rivela.enemies.find((x) => x.id === e.id);
+      const vero = dopo.enemies.find((x) => x.id === e.id);
+      if (JSON.stringify(vero.known) === JSON.stringify(e.known)) { assert.equal(promesso, undefined, 'un nemico di cui non cambia niente non compare'); continue; }
+      assert.deepEqual(promesso, { id: e.id, known: vero.known }, `seed ${5150 + i}: solo il campo che la Nozione dichiara`);
+      // Il Campanaro è debole a fulmine e ghiaccio: il ghiaccio in E1 non si scopre colpendo (nessuno lo ha).
+      assert.ok(promesso.known.weak.includes('ice') && !e.known.weak.includes('ice'));
+      conNovita++;
+    }
+    // L'anteprima non tocca lo stato, e dopo «Incastona» la vista resta quella di prima.
+    assert.deepEqual(observe(s), v);
+    assert.deepEqual(observe(applyAction(s, incastona).state).enemies.map((e) => e.known), v.enemies.map((e) => e.known));
+  }
+  assert.ok(conNovita >= 30, `anteprime con una debolezza nuova: ${conNovita}`);
+  // Ogni altra azione non rivela niente.
+  let s = createBattle('E2', { fragments: KEPT }, 3);
+  while (unit(s, s.current).side !== 'hero') s = runEnemyTurn(s).state;
+  for (const a of getLegalActions(s, s.current)) assert.equal(observePreview(s, a).rivela, null, a.type);
+});
+
+test('1b-15: l’anteprima di «Custodisci» mostra, per ogni Nozione, solo ciò che quella Nozione dichiara (F1, F2, F3, F7; niente per F4–F6)', () => {
+  const ATTESI = { F1: ['known'], F2: ['telegraphTargets'], F3: ['hp', 'maxHp'], F4: [], F5: [], F6: [], F7: ['prossimoColpo'] };
+  for (const f of FRAGMENT_IDS) {
+    // Il boss in Fase 2 (Eclissi) con un colpo annunciato: una decisione aperta su `f`, costruita a mano.
+    const { state } = phase2({ fragments: {} });
+    const s = JSON.parse(JSON.stringify(state));
+    boss(s).charging = 'm_aurora';
+    s.decisione = { fragment: f, heroId: s.current, rank: 'standard' };
+    const azione = getLegalActions(s, s.current).find((a) => a.id === 'custodisci');
+    const r = observePreview(s, azione).rivela;
+    assert.deepEqual({ fragment: r.fragment, notion: r.notion, notionText: r.notionText }, { fragment: f, notion: FRAGMENTS[f].notion, notionText: FRAGMENTS[f].notionText });
+    const campi = [...new Set(r.enemies.flatMap((e) => Object.keys(e).filter((k) => k !== 'id')))].sort();
+    assert.deepEqual(campi, [...ATTESI[f]].sort(), `${f}: campi rivelati`);
+    if (!ATTESI[f].length) assert.deepEqual(r.enemies, [], `${f}: un nemico di cui non cambia niente non compare`);
+    else assert.deepEqual(r.enemies.map((e) => e.id), [boss(s).id]);
+    const dopo = observe(applyAction(s, azione).state);
+    const prima = observe(s);
+    for (const e of r.enemies) for (const k of ATTESI[f]) {
+      assert.notDeepEqual(e[k], prima.enemies.find((x) => x.id === e.id)[k]);
+      if (k !== 'prossimoColpo' && k !== 'telegraphTargets') assert.deepEqual(e[k], dopo.enemies.find((x) => x.id === e.id)[k], `${f}: ${k} è ciò che poi si vede`);
+    }
+  }
+});
+
+test('1b-20, NARRATIVA §6.5: il lucchetto dell’Indugio si disegna anche sopra una sagoma, sulla prossima casella del nemico', () => {
+  const { state } = phase2({ fragments: {} }); // zero Àncore: nell'Eclissi tutte le caselle sono sagome
+  const s = JSON.parse(JSON.stringify(state));
+  assert.ok(observe(s).ordito.every((c) => c.masked && c.lucchetto === false));
+  boss(s).lucchetto = true;
+  const v = observe(s);
+  const con = v.ordito.filter((c) => c.lucchetto);
+  assert.equal(con.length, 1, 'una casella sola: la sua prossima');
+  assert.equal(con[0].masked, true);
+  assert.deepEqual({ unitId: con[0].unitId, side: con[0].side, telegraph: con[0].telegraph }, { unitId: null, side: 'enemy', telegraph: null }, 'resta una sagoma: dice che è di un nemico, non di chi');
+  assert.equal(con[0].slot, v.ordito.findIndex((c) => c.side === 'enemy'), 'è la PRIMA casella nemica');
+  assert.equal(v.enemies[0].lucchetto, true);
+});

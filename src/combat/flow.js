@@ -3,10 +3,12 @@
 import { ENCOUNTERS } from '../data/combat/encounters.js';
 import { ENEMIES } from '../data/combat/enemies.js';
 import { ABILITIES } from '../data/combat/abilities.js';
+import { HEROES } from '../data/combat/heroes.js';
 import { RULES } from '../data/combat/rules.js';
 import { EV, emit } from './events.js';
-import { makeEnemy, unitById, aliveHeroes, aliveEnemies, phaseDef } from './state.js';
+import { makeEnemy, unitById, aliveHeroes, aliveEnemies, phaseDef, currentWave, leciteNelTempo } from './state.js';
 import { tick, prendiTurno, schedule, bringToFront } from './ordito.js';
+import { intacco, relationOf } from './damage.js';
 
 /** Fa entrare l'ondata idx: eroi che si aggiungono, nemici nuovi, eventuale ingresso in scena. */
 export function spawnWave(state, idx, ctx) {
@@ -37,14 +39,17 @@ export function spawnWave(state, idx, ctx) {
   if (first || wave.tempo != null) ctx.ripresa = { kind: first ? 'scontro' : 'tempo' };
   for (const e of spawned) if (e.charging) emit(ctx, EV.TELEGRAPH, { unitId: e.id, abilityId: e.charging, name: ABILITIES[e.charging].name });
   if (wave.entrance) {
-    // Ingresso scritto (deterministico): danno fisso in quota di vita, poi surriscaldamento.
+    // Ingresso scritto (deterministico): un colpo solo spazza via i primi `abbatte` nemici dell'ondata
+    // e toglie agli altri una quota fissa di vita; poi il surriscaldamento. Chi resta, resta in piedi.
     const h = unitById(state, wave.entrance.hero);
     emit(ctx, EV.ENTRANCE, { heroId: h.id });
-    for (const e of spawned) {
-      const amount = Math.min(e.hp - 1, Math.floor(e.maxHp * wave.entrance.damageRatio));
+    spawned.forEach((e, i) => {
+      const spazzato = i < (wave.entrance.abbatte ?? 0);
+      const amount = spazzato ? e.hp : Math.min(e.hp - 1, Math.floor(e.maxHp * wave.entrance.damageRatio));
       e.hp -= amount;
       emit(ctx, EV.DAMAGE, { sourceId: h.id, targetId: e.id, amount, element: 'lightning', crit: false, relation: 'neutral', scripted: true });
-    }
+      if (spazzato) { e.alive = false; e.charging = null; emit(ctx, EV.KO, { unitId: e.id, side: 'enemy' }); }
+    });
     h.heat = wave.entrance.heat;
     h.overheated = h.heat > RULES.heat.overheatAbove;
     h.sustained = false;
@@ -74,10 +79,45 @@ export function checkOutcome(state, ctx) {
     emit(ctx, EV.HERO_CALLED, { heroId: heroes[0].id, by: null });
   }
   if (aliveEnemies(state).length === 0) {
+    // Un Frammento è caduto e la scelta è aperta: lo scontro non finisce (né passa oltre) con una decisione
+    // in sospeso. Chi decide richiama questa funzione (actions.js, resolveFragmentDecision).
+    if (state.decisione) return;
     const waves = ENCOUNTERS[state.encounterId].waves;
     if (state.wave + 1 < waves.length) spawnWave(state, state.wave + 1, ctx);
     else finish(state, 'victory', 'enemies', ctx);
   }
+}
+
+/**
+ * Può questo eroe, nel tempo in corso, intaccare la Risonanza di quel nemico? Dalle regole del kit
+ * (NARRATIVA §5.8, damage.js `intacco`): con una delle abilità che il tempo gli concede, nella postura
+ * in cui è o in quella in cui può passare.
+ */
+function puoIntaccare(state, hero, enemy) {
+  const lecite = leciteNelTempo(state, hero.id);
+  const posture = !hero.posture ? [null] : currentWave(state).noStance ? [hero.posture] : ['egida', 'affondo'];
+  for (const id of [...HEROES[hero.id].abilities, HEROES[hero.id].cadenza]) {
+    const ab = ABILITIES[id];
+    if (!ab.element || (lecite && !lecite.includes(id))) continue;
+    for (const p of posture) {
+      if (ab.posture && ab.posture !== p) continue;
+      if (intacco({ side: 'hero', posture: p }, ab, relationOf(enemy, ab.element)) > 0) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Stallo: ogni nemico in vita ha la Risonanza intatta e un guscio da cui i colpi rimbalzano (`guard: 0`),
+ * e nessun eroe in piedi può intaccarla (Lyra sola davanti al Campanaro). Lo scontro non si può più
+ * vincere: è perso subito, invece di trascinarsi fino al limite dei turni.
+ */
+export function stallo(state) {
+  const nemici = aliveEnemies(state);
+  if (!nemici.length) return false;
+  const eroi = aliveHeroes(state);
+  // (Risonanza a zero = Infranto: lo si può ferire, non è stallo.)
+  return nemici.every((e) => e.guard === 0 && e.shield > 0 && !eroi.some((h) => puoIntaccare(state, h, e)));
 }
 
 /** Malakor brucia la propria memoria. La sua posizione nell’Ordito NON cambia. */
@@ -162,6 +202,7 @@ export function endTurn(state, unit, rank, ctx) {
     schedule(state, unit, rank);
   }
   state.turnCount += 1;
+  if (!state.over && stallo(state)) finish(state, 'defeat', 'stallo', ctx);
   if (!state.over && state.turnCount >= RULES.maxTurns) finish(state, 'defeat', 'turn_limit', ctx);
   advance(state, ctx);
 }

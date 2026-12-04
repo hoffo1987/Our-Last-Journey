@@ -10,7 +10,7 @@ import { ABILITIES, ITEMS } from '../data/combat/abilities.js';
 import { FRAGMENT_IDS } from '../data/combat/fragments.js';
 import { RULES } from '../data/combat/rules.js';
 import { EV, emit } from './events.js';
-import { unitById, currentUnit, aliveHeroes, aliveEnemies, currentWave, notionActive, phaseDef } from './state.js';
+import { unitById, currentUnit, aliveHeroes, aliveEnemies, currentWave, leciteNelTempo, notionActive, phaseDef } from './state.js';
 import { bringToFront, ritarda } from './ordito.js';
 import { dealDamage, heal, addGauge } from './damage.js';
 import { endTurn, dissolveEclipse, checkOutcome } from './flow.js';
@@ -58,8 +58,7 @@ export function getLegalActions(state, actorId) {
   if (u.overheated) { out.push({ type: 'ability', id: 'n_vent', target: null }); return out; }
   if (u.posture && !state.turnFlags.stance && !wave.noStance) out.push({ type: 'stance' });
   // Il tempo in corso (E1) elenca le azioni lecite; dopo la caduta del Frammento se ne aggiungono altre.
-  const sbloccate = state.caduta ? wave.caduta?.sblocca?.[u.id] : null;
-  const allowed = wave.allowed?.[u.id] ? [...wave.allowed[u.id], ...(sbloccate ?? [])] : null;
+  const allowed = leciteNelTempo(state, u.id);
   const ids = [...HEROES[u.id].abilities];
   if (u.gauge >= RULES.cadenza.max) ids.push(HEROES[u.id].cadenza);
   for (const id of ids) {
@@ -79,7 +78,8 @@ export function getLegalActions(state, actorId) {
       for (const t of targetsFor(state, u, ITEMS[id].target)) out.push({ type: 'item', id, target: t });
     }
   }
-  if (controcantoReady(state)) for (const t of targetsFor(state, u, 'enemy')) out.push({ type: 'controcanto', target: t });
+  // Un tempo che elenca le azioni lecite (E1) concede il Controcanto solo se lo dichiara (`controcanto: true`).
+  if (controcantoReady(state) && (!wave.allowed || wave.controcanto)) for (const t of targetsFor(state, u, 'enemy')) out.push({ type: 'controcanto', target: t });
   return out;
 }
 
@@ -147,6 +147,8 @@ function resolveFragmentDecision(state, u, action, ctx) {
   emit(ctx, EV.FRAGMENT_DECISION, { fragment: d.fragment, heroId: d.heroId, scelta: action.id });
   if (action.id === 'incastona') vampata(state, u, d.fragment, ctx);
   else state.party.fragments[d.fragment] = 'kept';
+  // Se l'azione che ha fatto cadere il Frammento ha anche abbattuto l'ultimo nemico, l'esito era sospeso.
+  if (!ctx.preview) checkOutcome(state, ctx);
   endTurn(state, u, d.rank ?? 'standard', ctx);
 }
 
@@ -278,7 +280,8 @@ export function resolveHeroAction(state, action, ctx) {
   }
   if (!ctx.preview) checkOutcome(state, ctx);
   // Un Frammento è caduto: lo scontro aspetta la decisione, il tempo non avanza. Il turno si chiude,
-  // con questo rango, quando la decisione arriva. L'anteprima non si ferma: mostra già l'Ordito di dopo.
+  // con questo rango, quando la decisione arriva (anche se cade tutto il party: la sconfitta è già scritta).
+  // L'anteprima non si ferma: mostra già l'Ordito di dopo.
   if (state.decisione && !ctx.preview && !state.over) { state.decisione.rank = rank; return; }
   endTurn(state, u, rank, ctx);
 }

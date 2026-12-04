@@ -30,14 +30,18 @@ const PIANO = [
 ];
 
 /** Controlli su una lista di otto caselle (la vista o l'anteprima «dopo»). */
-function controllaCaselle(caselle, { ombraIniziata, dove }) {
+function controllaCaselle(caselle, { ombraIniziata, dove, nemiciColLucchetto = Infinity }) {
   assert.equal(caselle.length, OTTO, `${dove}: l'Ordito ha ${caselle.length} caselle`);
   caselle.forEach((c, i) => {
     assert.equal(c.slot, i, dove);
     assert.ok(c.side === 'hero' || c.side === 'enemy', `${dove}: casella ${i} senza schieramento`);
-    if (c.masked) assert.deepEqual([c.unitId, c.telegraph, c.lucchetto], [null, null, false], `${dove}: una casella oscurata non dice di chi è né che colpo porta`);
+    if (c.masked) assert.deepEqual([c.unitId, c.telegraph], [null, null], `${dove}: una casella oscurata non dice di chi è né che colpo porta`);
     else assert.equal(typeof c.unitId, 'string', dove);
+    // Il lucchetto dell'Indugio si disegna anche sopra una sagoma (NARRATIVA §6.5), ma solo su una casella nemica.
+    if (c.lucchetto) assert.equal(c.side, 'enemy', `${dove}: lucchetto su una casella non nemica`);
   });
+  const sagomeColLucchetto = caselle.filter((c) => c.masked && c.lucchetto).length;
+  assert.ok(sagomeColLucchetto <= nemiciColLucchetto, `${dove}: ${sagomeColLucchetto} sagome col lucchetto per ${nemiciColLucchetto} nemici fermati`);
   if (ombraIniziata) assert.equal(caselle[OTTO - 1].masked, true, `${dove}: l'ottava casella deve restare buia dall'Ombra alla caduta di Malakor`);
 }
 
@@ -58,7 +62,7 @@ test('C13 (INV): 10.000 battaglie — sempre otto caselle, Àncore ≤ 7, ottava
         ombraIniziata = ombraIniziata || v.eclipse.stage >= 2;
         assert.deepEqual(v.diTurno, { unitId: s.current, side: unit(s, s.current).side }, `${dove}: l'unità di turno si vede sempre, a parte`);
         assert.ok(v.eclipse.anchors <= 7 && v.eclipse.anchors === Object.values(v.fragments).filter((x) => x === 'kept').length, `${dove}: Àncore`);
-        controllaCaselle(v.ordito, { ombraIniziata, dove });
+        controllaCaselle(v.ordito, { ombraIniziata, dove, nemiciColLucchetto: v.enemies.filter((e) => e.lucchetto).length });
         visto.viste++;
         visto.oscurate += v.ordito.filter((c) => c.masked).length;
         if (ombraIniziata) {

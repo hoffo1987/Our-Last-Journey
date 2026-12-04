@@ -22,8 +22,17 @@ const checks = [];
 const numbers = {};
 const check = (name, ok, detail = '') => { checks.push({ name, ok: !!ok, detail: String(detail) }); };
 
+// Chromium headless legge ogni canvas WebGL verso il compositore software e il driver lo segnala: non è un
+// errore del gioco. Stesso filtro, e solo quel messaggio, di e2e/smoke.mjs e e2e/render.mjs; gli avvisi
+// ignorati si contano e si stampano.
+const AVVISO_DRIVER = /^\[\.WebGL-0x[0-9a-f]+\]\s?GL Driver Message \(OpenGL, Performance, [^)]*\): GPU stall due to ReadPixels( \(this message will no longer repeat\))?$/;
+let avvisiDriver = 0;
 function watch(page, problems) {
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`console.${m.type()}: ${m.text()}`); });
+  page.on('console', (m) => {
+    if (m.type() !== 'error' && m.type() !== 'warning') return;
+    if (m.type() === 'warning' && AVVISO_DRIVER.test(m.text())) { avvisiDriver++; return; }
+    problems.push(`console.${m.type()}: ${m.text()}`);
+  });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   page.on('requestfailed', (r) => problems.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`));
   page.on('response', (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
@@ -68,7 +77,7 @@ function watch(page, problems) {
   await page.keyboard.press('Escape');
   const vol = await page.evaluate(() => window.__SF_AUDIO__.state().volumes);
   check('il volume della musica segue le impostazioni (settings:changed)', vol.music === 0, JSON.stringify(vol));
-  check('nel gioco: nessun errore in console né richiesta fallita (P1)', problems.length === 0, problems.join(' | '));
+  check('nel gioco: nessun errore in console né richiesta fallita (P1)', problems.length === 0, problems.length ? problems.join(' | ') : `${avvisiDriver} avvisi del driver GL ignorati (GPU stall due to ReadPixels)`);
   await page.close();
 }
 

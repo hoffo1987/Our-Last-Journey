@@ -161,7 +161,7 @@ export function creaAttori({ figure, aria, macchia, allaRimozione = null }) {
       /** Sbianca lo sprite per un istante (colpo ricevuto). `forza` in [0, 1]. */
       /**
        * Con `lieve` (impostazione «Meno lampi») la luce sale e cala a rampa fino a un picco basso: niente bianco.
-       * Chi chiama passa prima dal limitatore condiviso (creaLampiDiSprite in lampi.js): vedi effetto() in index.js.
+       * Chi chiama passa prima dal bilancio comune dei lampi (creaLampiDiColpo in lampi.js): vedi colpo() in index.js.
        */
       flash(forza = 1, lieve = false) {
         if (lieve) { a.lampoLieve = true; return; }

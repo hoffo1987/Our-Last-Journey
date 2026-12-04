@@ -20,7 +20,8 @@
 //       unitId                   chi agisce (null se sagoma)
 //       telegraph                il colpo annunciato che cade in quella casella { abilityId, name, area } (null se sagoma)
 //       targets                  i bersagli di quel colpo, solo con la Nozione di F2 (anche su una sagoma)
-//       lucchetto                il nemico non si può ritardare finché non agisce (sulla sua PROSSIMA casella)
+//       lucchetto                il nemico non si può ritardare finché non agisce (sulla sua PROSSIMA casella,
+//                                anche se è una sagoma: NARRATIVA §6.5)
 //       ancora                   la casella è tenuta leggibile da un'Àncora (codice dell'icona)
 //   heroes[]                     solo i presenti: id, name (null se senza volto), alive, erased, hp, maxHp, atk, def,
 //                                speed, posture, heat, overheated, sustained, gauge, covered, clarity,
@@ -49,6 +50,8 @@
 //   items                        le scorte (i Tonici)
 //   eclipse { stage, effectiveStage, clear, anchors }, registro { active }, controcanto { unlocked, ready, cost, usesLeft }
 //   ripresa { kind, tempo }      da dove ripartirebbe «Riprova» (l'inizio dello scontro; in E1, del tempo in corso)
+// L'ANTEPRIMA (`observePreview(state, azione)`) porta { after, rivela }: le otto caselle dopo l'azione e, per
+// «Custodisci», ciò che la Nozione del Frammento renderebbe visibile (vedi in fondo al file).
 //
 // CHE COSA NON VEDE (non è nella vista, in nessuna forma)
 //   - il caso: stato e seme del PRNG; varianza e critici dei colpi futuri;
@@ -56,7 +59,7 @@
 //   - dei nemici: attacco, difesa, velocità, probabilità di critico, il ciclo (`pattern`, `step`); debolezze,
 //     resistenze e assorbimenti non ancora scoperti (senza F1); il colpo in carica se la sua casella è buia;
 //     il prossimo colpo non annunciato (senza F7); i bersagli degli annunci (senza F2); la vita dei boss (senza F3);
-//   - i pavimenti di vita del tutorial (`heroHpFloor`, `cadeSoloInfranto`) e i contatori interni
+//   - i pavimenti di vita del tutorial (`heroHpFloor`) e i contatori interni
 //     (Eclissi: `counter`, `sinceErase`; `lastHeroActor`; `controcantoUses`; il rango sospeso della decisione);
 //   - chi occupa una casella a sagoma e che colpo porta; il nome di un eroe senza volto;
 //   - i punti di ripresa (lo stato serializzato): della ripresa vede solo da dove ripartirebbe.
@@ -114,8 +117,9 @@ function maskOrdito(state, entries, vis) {
     const targets = bersagli && e.telegraph ? bersagliDi(state, e.telegraph) : null;
     // La casella è tenuta da un'Àncora quando senza i Frammenti custoditi sarebbe una sagoma.
     const ancora = !masked && vis.stage >= 1 && i < vis.anchors;
+    // Anche il lucchetto dell'Indugio si disegna sopra la sagoma (NARRATIVA §6.5): è un annuncio, non un nome.
     return masked
-      ? { slot: i, masked: true, unitId: null, side: e.side, telegraph: null, targets, lucchetto: false, ancora: false }
+      ? { slot: i, masked: true, unitId: null, side: e.side, telegraph: null, targets, lucchetto, ancora: false }
       : { slot: i, masked: false, unitId: e.unitId, side: e.side, telegraph: telegraphView(e.telegraph, vis), targets, lucchetto, ancora };
   });
 }
@@ -156,26 +160,11 @@ function decisioneView(state) {
   return { fragment: d.fragment, title: f.title, heroId: h.id, heroName: h.name, notion: f.notion, notionText: f.notionText };
 }
 
-export function observe(state) {
-  const vis = visibility(state);
-  const raw = project(state, RULES.orditoSlots + 1); // la prima voce è l'unità di turno: sta a parte
-  const ordito = maskOrdito(state, raw.slice(1), vis);
+/** I nemici in vita come li vede il giocatore (una voce per nemico: vedi il contratto in testa al file). */
+function nemiciVisti(state, vis, raw, ordito) {
   const vediBersagli = !!notionActive(state, 'bersagliAnnunciati');
   const vediProssimo = !!notionActive(state, 'prossimoColpo');
-  const actor = unitById(state, state.current);
-  const regActive = registroActive(state);
-
-  const heroes = state.units.filter((u) => u.side === 'hero' && u.present).map((u) => ({
-    id: u.id, name: u.erased && !vis.clear ? null : u.name, alive: u.alive, erased: !!u.erased,
-    hp: u.hp, maxHp: u.maxHp, atk: u.atk, def: u.def, speed: u.speed,
-    posture: u.posture, heat: u.heat, overheated: u.overheated, sustained: u.sustained,
-    gauge: u.gauge, covered: u.covered, clarity: u.clarity,
-    vampataUsata: !!u.vampataUsata,
-    incastonati: FRAGMENT_IDS.filter((f) => state.party.fragments[f] === u.id).length,
-    lastAction: regActive ? (state.registro[u.id] ?? null) : null,
-  }));
-
-  const enemies = state.units.filter((u) => u.side === 'enemy' && u.alive).map((u) => {
+  return state.units.filter((u) => u.side === 'enemy' && u.alive).map((u) => {
     const hideBoss = u.boss && vis.stage >= 2;
     const hpVisible = !u.boss || !!notionActive(state, 'vitaBoss'); // F3: la vita dei boss resta leggibile, anche nell'Eclissi
     const slot = raw.findIndex((e) => e.unitId === u.id);
@@ -194,7 +183,26 @@ export function observe(state) {
       prossimoColpo: vediProssimo ? prossimoColpoDi(state, u) : null,
     };
   });
+}
 
+export function observe(state) {
+  const vis = visibility(state);
+  const raw = project(state, RULES.orditoSlots + 1); // la prima voce è l'unità di turno: sta a parte
+  const ordito = maskOrdito(state, raw.slice(1), vis);
+  const actor = unitById(state, state.current);
+  const regActive = registroActive(state);
+
+  const heroes = state.units.filter((u) => u.side === 'hero' && u.present).map((u) => ({
+    id: u.id, name: u.erased && !vis.clear ? null : u.name, alive: u.alive, erased: !!u.erased,
+    hp: u.hp, maxHp: u.maxHp, atk: u.atk, def: u.def, speed: u.speed,
+    posture: u.posture, heat: u.heat, overheated: u.overheated, sustained: u.sustained,
+    gauge: u.gauge, covered: u.covered, clarity: u.clarity,
+    vampataUsata: !!u.vampataUsata,
+    incastonati: FRAGMENT_IDS.filter((f) => state.party.fragments[f] === u.id).length,
+    lastAction: regActive ? (state.registro[u.id] ?? null) : null,
+  }));
+
+  const enemies = nemiciVisti(state, vis, raw, ordito);
   const legalActions = actor && actor.side === 'hero' ? getLegalActions(state, actor.id).map((a) => {
     const def = a.type === 'ability' ? ABILITIES[a.id] : a.type === 'item' ? ITEMS[a.id] : null;
     const key = a.type === 'controcanto' ? 'controcanto' : a.id;
@@ -242,9 +250,40 @@ export function observe(state) {
 }
 
 /**
+ * Che cosa la Nozione di un Frammento renderebbe visibile ORA, se lo si custodisse (voce 1b-15: «con il
+ * cursore su Custodisci l'anteprima mostra in battaglia che cosa la Nozione rende visibile»). È la vista
+ * dei nemici ricalcolata con il Frammento custodito, e ne restano solo i campi che cambiano: per F1 le
+ * debolezze non ancora scoperte (`known`); per F2 i bersagli degli annunci (`telegraphTargets`); per F3 la
+ * vita dei boss (`hp`, `maxHp`); per F7 il prossimo colpo (`prossimoColpo`). Un nemico di cui non cambia
+ * niente non compare; le Nozioni che non mostrano nulla (F4, F5, F6) danno un elenco vuoto.
+ */
+const CAMPI_DELLE_NOZIONI = ['known', 'telegraphTargets', 'hp', 'maxHp', 'prossimoColpo'];
+function rivelaCustodendo(state, fragment, vis) {
+  const f = FRAGMENTS[fragment];
+  const con = cloneState(state);
+  con.party.fragments[fragment] = 'kept';
+  const vista = (s) => {
+    const raw = project(s, RULES.orditoSlots + 1);
+    return nemiciVisti(s, vis, raw, maskOrdito(s, raw.slice(1), vis));
+  };
+  const ora = vista(state);
+  const enemies = [];
+  vista(con).forEach((e, i) => {
+    const nuovo = { id: e.id };
+    for (const k of CAMPI_DELLE_NOZIONI) if (JSON.stringify(e[k]) !== JSON.stringify(ora[i][k])) nuovo[k] = e[k];
+    if (Object.keys(nuovo).length > 1) enemies.push(nuovo);
+  });
+  return { fragment, notion: f.notion, notionText: f.notionText, enemies };
+}
+
+/**
  * Anteprima dell’Ordito con la stessa maschera dell'osservazione (per l'hover dell'interfaccia
  * e per i bot). `before`/`after` grezzi stanno in previewOrdito (index.js): qui si vede solo
  * ciò che lo schermo mostra.
+ *   after    le otto caselle dopo l'azione candidata;
+ *   rivela   solo per «Custodisci» (la decisione su un Frammento caduto): ciò che la sua Nozione
+ *            renderebbe visibile { fragment, notion, notionText, enemies: [{ id, …campi che cambiano }] };
+ *            per ogni altra azione è null.
  */
 export function observePreview(state, action) {
   const vis = visibility(state);
@@ -253,5 +292,6 @@ export function observePreview(state, action) {
   const free = action.type === 'stance' || action.type === 'embed';
   // Dopo un'azione gratuita l'unità di turno è ancora la stessa: le otto caselle sono quelle che la seguono.
   const after = maskOrdito(s, free ? project(s, RULES.orditoSlots + 1).slice(1) : project(s, RULES.orditoSlots), vis);
-  return { after };
+  const rivela = action.type === 'decisione' && action.id === 'custodisci' && state.decisione ? rivelaCustodendo(state, state.decisione.fragment, vis) : null;
+  return { after, rivela };
 }

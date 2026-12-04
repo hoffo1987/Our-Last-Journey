@@ -19,18 +19,21 @@ export const ENCOUNTERS = {
         tempo: 2, beat: 'I.04', heroes: ['lyra'], enemies: ['sordina', 'sordina'], startCharging: { 1: 's_toll' },
         allowed: { kaelen: ['k_strike'], lyra: ['l_ray', 'l_indugio'] }, noStance: true, noItems: true, heroHpFloor: 1,
       },
-      { // Tempo 3 (I.05): NOVE cade dal campanile, spazza le Sordine ed entra con il calore al La.
-        // Kaelen lo copre con l'Egida che conosce già; NOVE sfiata. Fuorigiri e Sfiato, nient'altro.
-        tempo: 3, beat: 'I.05', heroes: ['nove'], enemies: ['sordina', 'sordina', 'sordina'],
-        entrance: { hero: 'nove', damageRatio: 0.6, heat: 100 },
-        allowed: { kaelen: ['k_strike'], lyra: ['l_ray', 'l_indugio', 'l_heal'], nove: ['n_arc', 'n_vent'] },
+      { // Tempo 3 (I.05): NOVE cade dal campanile e con un colpo solo spazza le Sordine: delle quattro che
+        // arrivano ne abbatte due (`abbatte`) e lascia le altre malconce; entra con il calore al La.
+        // Kaelen lo copre con l'Egida che conosce già; NOVE sfiata. Un'idea sola: il Fuorigiri (Arco e
+        // Scarica, che entrano nel menu qui) si paga con uno Sfiato. Nessun comando nuovo per Kaelen e Lyra.
+        tempo: 3, beat: 'I.05', heroes: ['nove'], enemies: ['sordina', 'sordina', 'sordina', 'sordina'],
+        entrance: { hero: 'nove', abbatte: 2, damageRatio: 0.6, heat: 100 },
+        allowed: { kaelen: ['k_strike'], lyra: ['l_ray', 'l_indugio'], nove: ['n_arc', 'n_surge', 'n_vent'] },
         noStance: true, noItems: true, heroHpFloor: 1,
       },
-      { // Tempo 4 (I.06): il Campanaro Sordo. Affondo, Risonanza, Infranto, poi Sprone → Scarica.
-        // Al suo primo Infranto cade F1 (I.07, voce 1b-04): lo scontro aspetta la decisione, il suo
-        // prossimo colpo diventa il Rintocco finale, e «Dietro di me» compare, evidenziato.
+      { // Tempo 4 (I.06): il Campanaro Sordo. Affondo (con la Spaccata), Risonanza, Infranto, poi Sprone →
+        // Scarica; la Cura entra nel menu qui. Al suo primo Infranto cade F1 (I.07, voce 1b-04): lo scontro
+        // aspetta la decisione, il suo prossimo colpo diventa il Rintocco finale, e «Dietro di me» compare,
+        // evidenziato.
         tempo: 4, beat: 'I.06', heroes: [], enemies: ['campanaro'],
-        allowed: { kaelen: ['k_strike'], lyra: ['l_ray', 'l_indugio', 'l_sprone', 'l_heal'], nove: ['n_arc', 'n_surge', 'n_vent'] },
+        allowed: { kaelen: ['k_strike', 'k_cleave'], lyra: ['l_ray', 'l_indugio', 'l_sprone', 'l_heal'], nove: ['n_arc', 'n_surge', 'n_vent'] },
         noItems: true,
         caduta: { fragment: 'F1', da: 'campanaro', beat: 'I.07', poi: 'c_rintocco_finale', sblocca: { kaelen: ['k_cover'] } },
       },

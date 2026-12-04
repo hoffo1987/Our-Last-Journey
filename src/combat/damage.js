@@ -39,7 +39,6 @@ function reduceResonance(state, target, amount, ctx, source) {
     emit(ctx, EV.INFRANTO, { targetId: target.id, cancelled });
     // Un nemico fermo non si ferma due volte: Infranto, porta il lucchetto finché non agisce.
     if (!target.lucchetto) { target.lucchetto = true; emit(ctx, EV.INDUGIO_LUCCHETTO, { targetId: target.id, on: true, cause: 'infranto' }); }
-    target.giaInfranto = true;
     cadutaDelFrammento(state, target, source, ctx);
   }
 }
@@ -64,13 +63,13 @@ function cadutaDelFrammento(state, target, source, ctx) {
 }
 
 /**
- * Sotto quale vita un colpo non può portare il bersaglio. Eroi: il pavimento del tempo (tutorial).
- * Nemici con `cadeSoloInfranto`: 1 finché la loro Risonanza non è mai andata in pezzi, e finché la
- * decisione sul Frammento che ne è caduto è aperta (lo scontro non finisce con una scelta in sospeso).
+ * Sotto quale vita un colpo non può portare il bersaglio: solo gli eroi ne hanno una, nei tempi del
+ * tutorial che lo dichiarano. I nemici non hanno pavimenti: il Campanaro non cade prima del suo primo
+ * Infranto perché finché la sua Risonanza regge i colpi rimbalzano (`guard: 0` nei dati), e lo scontro
+ * non finisce con una scelta in sospeso perché la vittoria aspetta la decisione (flow.js, checkOutcome).
  */
 function pavimento(state, target) {
-  if (target.side === 'hero') return state.heroHpFloor;
-  return ENEMIES[target.defId].cadeSoloInfranto && (!target.giaInfranto || state.decisione) ? 1 : 0;
+  return target.side === 'hero' ? state.heroHpFloor : 0;
 }
 
 export function heal(state, target, amount, ctx) {
@@ -142,7 +141,8 @@ export function dealDamage(state, source, target, spec, ctx) {
   dmg *= 1 - RULES.variance + 2 * RULES.variance * nextFloat(state.rng);
   const crit = nextFloat(state.rng) < source.crit;
   if (crit) dmg *= RULES.critMult;
-  dmg = Math.max(1, Math.round(dmg));
+  // Un colpo andato a segno toglie almeno 1; un colpo che rimbalza (guscio a zero: `guard: 0`) non toglie niente.
+  dmg = dmg > 0 ? Math.max(1, Math.round(dmg)) : 0;
 
   if (rel === 'absorb') {
     const amount = Math.round(dmg * RULES.absorbHealRatio);

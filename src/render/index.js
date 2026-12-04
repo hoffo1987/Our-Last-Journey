@@ -24,7 +24,6 @@ import { creaPost } from './post.js';
 import { creaAttori } from './attori.js';
 import { creaCamera } from './camera.js';
 import { creaFx } from './fx.js';
-import { creaLampiDiSprite } from './lampi.js';
 import { creaRenderMuto } from './muto.js';
 import { mescolaTabelle } from './lut.js';
 
@@ -82,7 +81,6 @@ export async function install(ctx) {
   const immagini = new Map();
   const punto = [0, 0, 0];
   let tempo = 0;
-  const lampiSprite = creaLampiDiSprite(); // al più 2 lampi di figura al secondo, chiunque sia il bersaglio
   let ultimo = performance.now();
   let pausa = false;
   let persa = false;
@@ -308,7 +306,7 @@ export async function install(ctx) {
     for (const id of [...inBattaglia.nemici.keys(), ...inBattaglia.caduti]) attori.get(id)?.remove();
     inBattaglia.nemici.clear();
     inBattaglia.caduti.clear();
-    inCarica.clear();
+    inCarica.clear(); infranti.clear();
   }
 
   const battle = {
@@ -364,11 +362,7 @@ export async function install(ctx) {
   function effetto(id, opts = {}) {
     if (!fx) return Promise.reject(new Error('Nessun luogo caricato: chiamare prima loadArea(id)'));
     const a = puntoFx(opts);
-    if (id === 'colpo' && a) {
-      // P5: lo sbiancarsi delle figure passa da UN limitatore, comune a tutti i bersagli (lampi.js).
-      const esito = lampiSprite.chiedi(tempo * 1000);
-      if (esito === 1 || (esito === 2 && !a.lampeggia)) a.flash(1, !!ctx.settings.reduceFlash);
-    }
+    if (id === 'colpo' && a) return colpo(a, opts, false);
     if (id === 'sfiato' && a) {
       a.play('sfiato').catch(() => {});
       return fx.avvia(id, punto, { ...opts, altezza: a.altezza });
@@ -376,16 +370,34 @@ export async function install(ctx) {
     return fx.avvia(id, punto, opts);
   }
 
+  /**
+   * Un colpo su una figura (P5). Lo sbiancarsi, la posa del colpo e l'anello sono per un pixel UN lampo:
+   * si decide una volta sola, nel bilancio comune a tutta la regia (fx.lampoDiColpo, lampi.js), e vale
+   * per tutti e tre. Negato, restano le scintille. `conPosa`: il colpo viene dal motore (EV.DAMAGE).
+   * Chi è Infranto resta a terra nella sua posa: sbianca, ma non si rialza per prendere il colpo.
+   */
+  function colpo(a, opts, conPosa) {
+    const lampo = fx.lampoDiColpo();
+    if (lampo === 1 || (lampo === 2 && !a.lampeggia)) a.flash(1, !!ctx.settings.reduceFlash);
+    if (conPosa && lampo > 0 && a.richiesta !== 'hurt' && !infranti.has(a.id)) {
+      // Finita la posa del colpo la figura torna a ciò che stava facendo: chi caricava, alla carica.
+      const id = a.id;
+      a.play('hurt').then(() => { if (actor(id) === a && a.richiesta === 'idle' && inCarica.has(id)) a.play('carica').catch(silenzio); }, silenzio);
+    }
+    return fx.avvia('colpo', punto, { ...opts, lampo });
+  }
+
   // — Eventi di battaglia (CONTRATTI §1: il renderer ascolta combat:<tipo>) —
   const silenzio = () => {};
   const inCarica = new Set(); // nemici con un colpo annunciato non ancora sferrato
+  const infranti = new Set(); // nemici a terra, con la Risonanza in pezzi
   const reazioni = {
     [EV.DAMAGE]: ({ targetId, element, crit }) => {
       const a = actor(targetId);
       if (!a) return;
-      // Una figura già nella posa del colpo non la ricomincia: a raffica sarebbe un tremolio (P5).
-      if (a.richiesta !== 'hurt') a.play('hurt').catch(silenzio);
-      effetto('colpo', { su: targetId, elemento: element, forte: !!crit }).catch(silenzio);
+      // Una figura già nella posa del colpo non la ricomincia, e la posa parte solo con il lampo (P5).
+      puntoFx({ su: targetId });
+      colpo(a, { su: targetId, elemento: element, forte: !!crit }, true).catch(silenzio);
     },
     // Un annuncio arrivato mentre il nemico è Infranto (il Rintocco finale, alla caduta di F1: voce 1b-04)
     // non lo toglie dalla posa dell'Infranto: la carica si vede quando la Risonanza si ricompone.
@@ -400,12 +412,13 @@ export async function install(ctx) {
     [EV.INFRANTO]: ({ targetId }) => {
       inCarica.delete(targetId); // l'Infranto annulla il colpo annunciato
       if (!actor(targetId)) return;
+      infranti.add(targetId);
       effetto('infranto', { su: targetId }).catch(silenzio);
       actor(targetId).play('infranto').catch(silenzio);
     },
-    [EV.RESONANCE_RESTORED]: ({ targetId }) => { actor(targetId)?.play(inCarica.has(targetId) ? 'carica' : 'idle').catch(silenzio); },
+    [EV.RESONANCE_RESTORED]: ({ targetId }) => { infranti.delete(targetId); actor(targetId)?.play(inCarica.has(targetId) ? 'carica' : 'idle').catch(silenzio); },
     [EV.KO]: ({ unitId, side }) => {
-      inCarica.delete(unitId);
+      inCarica.delete(unitId); infranti.delete(unitId);
       const a = actor(unitId);
       if (!a) return;
       // Il nemico cade, si dissolve e poi l'attore si toglie davvero. `a.remove()` agisce solo su

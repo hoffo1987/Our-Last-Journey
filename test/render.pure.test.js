@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { direzioneDi, durata, fotogramma, risolviAnim, risolviConSinonimi } from '../src/render/anim.js';
 import { altezzaVisibile, dolce, interpola, pixelPerTexel, posaDa, posizioneCamera } from '../src/render/inquadratura.js';
 import { LATO_LUT, RICETTE, grada, mescolaTabelle, testoCube } from '../src/render/lut.js';
-import { LAMPO_SPRITE_LIEVE, creaBilancio, creaCaso, creaLampiDiSprite, creaLimitatore, ondaScossa, rampa, variazioniBruscheAlSecondo } from '../src/render/lampi.js';
+import { LAMPO_SPRITE_LIEVE, creaBilancio, creaCaso, creaLampiDiColpo, creaLimitatore, ondaScossa, rampa, variazioniBruscheAlSecondo } from '../src/render/lampi.js';
 import { creaRenderMuto } from '../src/render/muto.js';
 
 const atlante = (nome) => JSON.parse(readFileSync(new URL(`../assets/sprites/${nome}.json`, import.meta.url), 'utf8'));
@@ -245,28 +245,58 @@ test('renderer muto: stessa interfaccia, promesse che si risolvono', async () =>
   assert.equal(r.stato().muto, true);
 });
 
-test('P5, lampi delle figure: un limitatore solo per tutti i bersagli; i colpi insieme sono un lampo; al più 2 al secondo', () => {
+test('P5, lampi dei colpi: stanno nel bilancio comune agli impulsi; i colpi insieme sono un lampo; con gli Infranti in mezzo non si sommano', () => {
+  const IMPULSO = [0, 280];
   // Scenario H della verifica: quattro nemici colpiti insieme, 6 volte al secondo per 2,5 s.
-  const lampi = creaLampiDiSprite();
-  const partiti = [];
-  let fusi = 0, negati = 0;
-  for (let k = 0; k < 15; k++) {
-    const t = 100 + (k * 1000) / 6;
-    for (let bersaglio = 0; bersaglio < 4; bersaglio++) {
-      const e = lampi.chiedi(t);
-      if (e === 1) partiti.push(t); else if (e === 2) fusi++; else negati++;
+  {
+    const bilancio = creaBilancio({ max: 4, finestraMs: 1100 });
+    const lampi = creaLampiDiColpo({ bilancio });
+    const partiti = [];
+    let fusi = 0, negati = 0;
+    for (let k = 0; k < 15; k++) {
+      const t = 100 + (k * 1000) / 6;
+      for (let bersaglio = 0; bersaglio < 4; bersaglio++) {
+        const e = lampi.chiedi(t, IMPULSO);
+        if (e === 1) partiti.push(t); else if (e === 2) fusi++; else negati++;
+      }
     }
+    for (const a of partiti) assert.ok(partiti.filter((b) => b >= a && b < a + 1000).length <= 2, `finestra da ${a}`);
+    assert.ok(partiti.length >= 4 && partiti.length <= 6, `${partiti.length} lampi in 2,5 s`);
+    assert.equal(fusi, partiti.length * 3, 'gli altri tre bersagli dello stesso colpo si fondono nel lampo partito');
+    assert.equal(negati, (15 - partiti.length) * 4);
   }
-  // In nessuna finestra di un secondo partono più di due lampi, chiunque sia il bersaglio.
-  for (const a of partiti) assert.ok(partiti.filter((b) => b >= a && b < a + 1000).length <= 2, `finestra da ${a}`);
-  assert.ok(partiti.length >= 4 && partiti.length <= 6, `${partiti.length} lampi in 2,5 s`);
-  assert.equal(fusi, partiti.length * 3, 'gli altri tre bersagli dello stesso colpo si fondono nel lampo partito');
-  assert.equal(negati, (15 - partiti.length) * 4);
-  // La fusione vale entro 100 ms dall'inizio del lampo, non oltre.
-  const l = creaLampiDiSprite({ max: 3, finestraMs: 1000, fusioneMs: 100 });
-  assert.deepEqual([0, 60, 100, 101, 150, 202, 303, 400, 1000].map((t) => l.chiedi(t)), [1, 2, 2, 1, 2, 1, 0, 0, 1]);
+  // Scenario J della verifica del Gate 1b: quattro nemici a 5 colpi al secondo sfasati di 110 ms, e due
+  // Infranti dal motore in mezzo. L'impulso dell'Infranto e la sua scossa prenotano nello STESSO bilancio:
+  // contando insieme i lampi dei colpi e gli impulsi, in nessuna finestra di un secondo ne partono più di due.
+  {
+    const bilancio = creaBilancio({ max: 4, finestraMs: 1100 });
+    const lampi = creaLampiDiColpo({ bilancio });
+    const richieste = [];
+    for (let j = 0; j < 4; j++) for (let k = 0; k < 15; k++) richieste.push({ t: 100 + j * 110 + k * 200, tipo: 'colpo' });
+    richieste.push({ t: 600, tipo: 'infranto' }, { t: 1700, tipo: 'infranto' });
+    richieste.sort((a, b) => a.t - b.t || (a.tipo === 'infranto' ? -1 : 1));
+    const lampiPartiti = [];
+    let colpiPieni = 0, impulsi = 0;
+    for (const r of richieste) {
+      if (r.tipo === 'infranto') {
+        if (bilancio.prenota(r.t, IMPULSO)) { lampi.impulso(r.t); lampiPartiti.push(r.t); impulsi++; }
+      } else if (lampi.chiedi(r.t, IMPULSO) === 1) { lampiPartiti.push(r.t); colpiPieni++; }
+    }
+    for (const a of lampiPartiti) {
+      const n = lampiPartiti.filter((b) => b >= a && b < a + 1000).length;
+      assert.ok(n <= 2, `${n} lampi (colpi e impulsi insieme) nel secondo che parte a ${a} ms`);
+    }
+    assert.ok(bilancio.picco() <= 4, 'il bilancio non supera mai il suo tetto');
+    assert.ok(colpiPieni >= 4, `i colpi non spariscono: ${colpiPieni} pieni`);
+    assert.ok(colpiPieni + impulsi <= 9, `${colpiPieni + impulsi} lampi in 3,4 s`);
+  }
+  // La fusione vale entro 100 ms dall'inizio del lampo (di un colpo o di un impulso segnato), non oltre.
+  const l = creaLampiDiColpo({ bilancio: creaBilancio({ max: 6, finestraMs: 1000 }), fusioneMs: 100 });
+  assert.deepEqual([0, 60, 100, 101, 150, 202, 303, 400, 1000].map((t) => l.chiedi(t, [0, 50])), [1, 2, 2, 1, 2, 1, 0, 0, 1]);
+  l.impulso(1500);
+  assert.equal(l.chiedi(1590, [0, 50]), 2, 'il colpo che arriva con un impulso della regia è lo stesso lampo');
   l.azzera();
-  assert.equal(l.chiedi(1001), 1);
+  assert.equal(l.chiedi(1595, [0, 50]), 1);
   // «Meno lampi»: la luce della figura è una rampa che resta sotto 0,10 di luminanza (emissiva = lampo × 2,6).
   assert.ok(LAMPO_SPRITE_LIEVE.picco * 2.6 < 0.1);
   let v = 0, passi = 0;
@@ -274,9 +304,15 @@ test('P5, lampi delle figure: un limitatore solo per tutti i bersagli; i colpi i
   assert.ok(passi >= 10, 'la salita dura almeno un sesto di secondo');
 });
 
-test('P5, lampi delle figure: il renderer passa dal limitatore condiviso e non ricomincia la posa del colpo (statico)', () => {
+test('P5, lampi dei colpi: il renderer decide una volta, nel bilancio della regia, per sbiancarsi, posa e anello (statico)', () => {
   const indice = readFileSync(new URL('../src/render/index.js', import.meta.url), 'utf8');
+  const effetti = readFileSync(new URL('../src/render/fx.js', import.meta.url), 'utf8');
   assert.equal((indice.match(/\.flash\(/g) ?? []).length, 1, 'un solo punto del renderer sbianca le figure');
-  assert.match(indice, /lampiSprite\.chiedi\(tempo \* 1000\)[\s\S]{0,160}a\.flash\(1, !!ctx\.settings\.reduceFlash\)/);
-  assert.match(indice, /if \(a\.richiesta !== 'hurt'\) a\.play\('hurt'\)/);
+  assert.match(indice, /const lampo = fx\.lampoDiColpo\(\);[\s\S]{0,120}a\.flash\(1, !!ctx\.settings\.reduceFlash\)/);
+  assert.match(indice, /if \(conPosa && lampo > 0 && a\.richiesta !== 'hurt' && !infranti\.has\(a\.id\)\)/, 'la posa parte solo con il lampo; chi è Infranto resta a terra');
+  assert.match(indice, /fx\.avvia\('colpo', punto, \{ \.\.\.opts, lampo \}\)/, "l'anello segue la stessa decisione");
+  // In fx.js i colpi non hanno un limitatore loro: prenotano nel bilancio degli impulsi.
+  assert.doesNotMatch(effetti, /colpo: creaLimitatore/);
+  assert.match(effetti, /creaLampiDiColpo\(\{ bilancio \}\)/);
+  assert.match(effetti, /const pieno = \(o\.lampo \?\? lampoDiColpo\(\)\) > 0;/);
 });

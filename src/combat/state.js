@@ -90,7 +90,7 @@ export function makeEnemy(state, defId) {
     at: 0, seq: 0, alive: true, present: true,
     shield: ph.shield, maxShield: ph.shield,
     weak: [...(ph.weak ?? [])], resist: [...(ph.resist ?? [])], absorb: [...(ph.absorb ?? [])],
-    infranto: false, giaInfranto: false, charging: null, step: 0, revealed: {}, phase: 0,
+    infranto: false, charging: null, step: 0, revealed: {}, phase: 0,
     dopo: [], lucchetto: false, // Indugio: chi, alla pari d'istante, deve agire prima; lucchetto finché non agisce
     rage: 1, notes: 0, guard: def.guard ?? 1, resisteIndugio: def.resisteIndugio ?? 0,
   };
@@ -108,6 +108,15 @@ export const heroesOf = (state) => state.units.filter((u) => u.side === 'hero' &
 export const aliveHeroes = (state) => state.units.filter((u) => u.side === 'hero' && u.present && u.alive);
 export const aliveEnemies = (state) => state.units.filter((u) => u.side === 'enemy' && u.alive);
 export const currentWave = (state) => ENCOUNTERS[state.encounterId].waves[state.wave];
+/**
+ * Le abilità che il tempo in corso concede a un eroe (E1 le elenca in `allowed`; dopo la caduta del
+ * Frammento si aggiungono quelle di `sblocca`), oppure null se il tempo non pone limiti.
+ */
+export function leciteNelTempo(state, heroId) {
+  const wave = currentWave(state);
+  if (!wave.allowed?.[heroId]) return null;
+  return [...wave.allowed[heroId], ...((state.caduta && wave.caduta?.sblocca?.[heroId]) || [])];
+}
 
 export function initialState(encounterId, partyState, seed) {
   const enc = ENCOUNTERS[encounterId];

@@ -21,7 +21,7 @@
 // Le particelle sono una sola mesh a istanze con memoria fissa: nessuna allocazione per frame.
 
 import * as THREE from 'three';
-import { creaBilancio, creaCaso, creaLimitatore, ondaScossa, rampa } from './lampi.js';
+import { creaBilancio, creaCaso, creaLampiDiColpo, creaLimitatore, ondaScossa, rampa } from './lampi.js';
 
 const MAX = 320;
 const FORMA = Object.freeze({ disco: 0, scheggia: 1, anello: 2, scia: 3 });
@@ -202,7 +202,9 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
 
   // — Regia —
   const bilancio = creaBilancio({ max: 4, finestraMs: 1100 });
-  const raffiche = { grande: creaLimitatore({ max: 1, finestraMs: 1000 }), colpo: creaLimitatore({ max: 2, finestraMs: 1000 }) };
+  const raffiche = { grande: creaLimitatore({ max: 1, finestraMs: 1000 }) };
+  // I lampi dei colpi stanno nello stesso bilancio degli impulsi e delle scosse (lampi.js, creaLampiDiColpo).
+  const lampiColpo = creaLampiDiColpo({ bilancio });
   // Una scossa fa passare ogni linea sottile due volte sugli stessi pixel (andata e ritorno): una al secondo.
   const scosse = creaLimitatore({ max: 1, finestraMs: 1100 });
   let orologio = 0; // secondi, avanza con aggiorna()
@@ -248,6 +250,7 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
       if (forzaLampo > 0) lampiNegati++;
       return false;
     }
+    lampiColpo.impulso(orologio * 1000); // il colpo che arriva insieme è lo stesso lampo
     if (forzaLampo > 0) {
       if (ridotto) lampiNegati++;
       else {
@@ -292,6 +295,18 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
     scossaY = Math.sin(ang);
   }
 
+  /**
+   * Il lampo di un colpo: 1 = nuovo (prenotato nel bilancio), 2 = fuso con quello appena partito,
+   * 0 = negato. Chi colpisce una figura lo chiede UNA volta e con l'esito decide insieme lo sbiancarsi,
+   * la posa del colpo (index.js) e l'anello (EFFETTI.colpo, che lo riceve in `o.lampo`).
+   */
+  function lampoDiColpo() {
+    bilancio.max = meno() ? 2 : 4;
+    const esito = lampiColpo.chiedi(orologio * 1000, meno() ? SCARTI.impulsoLento : SCARTI.impulso);
+    if (esito === 0) variazioniNegate++;
+    return esito;
+  }
+
   function avvia(durata, costruisci) {
     attivi++;
     return new Promise((ok) => {
@@ -306,8 +321,8 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
       const nome = PER_ELEMENTO[o.elemento] ?? 'oro';
       const t = TINTE[nome];
       return avvia(0.32, () => {
-        // A raffica (più di due colpi in un secondo) restano solo le scintille.
-        const pieno = raffiche.colpo.consenti(orologio * 1000);
+        // A raffica (il bilancio dei lampi non ha più posto) restano solo le scintille.
+        const pieno = (o.lampo ?? lampoDiColpo()) > 0;
         const n = pieno ? 9 : 5;
         for (let k = 0; k < n; k++) {
           const ang = casuale(0, Math.PI * 2);
@@ -547,6 +562,7 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
 
   return {
     avvia: avviaFx,
+    lampoDiColpo,
     aggiorna,
     /** Spostamento della telecamera per la scossa: [dx, dy] in metri. */
     scuotimento,
@@ -573,6 +589,7 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
       scossaT = DURATA_SCOSSA; scuotimento[0] = scuotimento[1] = 0;
       eclissi[0] = eclissi[1] = eclissi[2] = 0;
       P.vita.fill(0);
+      lampiColpo.azzera();
     },
     libera() {
       geo.dispose();

@@ -33,6 +33,11 @@ const NEMICI = [{ id: 'e1', sprite: 'sordina' }, { id: 'e2', sprite: 'sordina_gr
 // Scenari: eventi a tempo (secondi). fx = effetto del renderer; ev = evento `combat:*` del motore;
 // lut = cambio di tabella; caduta = NOVE dal campanile. `poi` rimette la scena com'era.
 const colpi = (n, su, passo, da = 0, forte = true) => Array.from({ length: n }, (_, k) => ({ t: da + k * passo, fx: 'colpo', opts: { su, forte, elemento: ['fire', 'ice', 'thunder'][k % 3] } }));
+const ELEMENTI = ['fire', 'ice', 'thunder', 'light', 'physical'];
+const RAFFICA_SFASATA = (critici) => ['e1', 'e2', 'e3', 'e4'].flatMap((targetId, j) => Array.from({ length: 15 }, (_, k) => ({ t: 0.1 + j * 0.11 + k / 5, ev: 'damage', carico: { targetId, element: critici ? ELEMENTI[k % 5] : 'physical', crit: critici && k % 2 === 0, amount: 30 } })));
+const EROI_COLPITI = ['kaelen', 'lyra', 'nove'].flatMap((targetId, j) => Array.from({ length: 9 }, (_, k) => ({ t: 0.15 + j * 0.07 + k / 3, ev: 'damage', carico: { targetId, element: 'physical', crit: k === 4, amount: 25 } })));
+const DUE_INFRANTI = [{ t: 0.6, ev: 'infranto', carico: { targetId: 'e1' } }, { t: 1.7, ev: 'infranto', carico: { targetId: 'e3' } }];
+const RIPRESA = [{ ev: 'resonance_restored', carico: { targetId: 'e1' } }, { ev: 'resonance_restored', carico: { targetId: 'e3' } }];
 const SCENARI = [
   { nome: 'colpo', secondi: 1.5, eventi: [{ t: 0.1, fx: 'colpo', opts: { su: 'e2' } }] },
   { nome: 'colpo forte (critico, fuoco)', secondi: 1.5, eventi: [{ t: 0.1, ev: 'damage', carico: { targetId: 'e2', element: 'fire', crit: true, amount: 40 } }] },
@@ -60,12 +65,18 @@ const SCENARI = [
       { t: 1.0, fx: 'sfiato', opts: { su: 'nove' } }, { t: 1.2, fx: 'infranto', opts: { su: 'e4' } }, { t: 1.5, fx: 'cadenza', opts: {} }, { t: 1.9, fx: 'eclissi:3' },
     ],
     poi: [{ fx: 'eclissi:0' }] },
-  // H e I (verifica del Gate 2): colpi a raffica su PIÙ bersagli vicini. Lo sbiancarsi delle figure passa da un
-  // limitatore solo (creaLampiDiSprite in src/render/lampi.js), e chi è già nella posa del colpo non la ricomincia.
+  // H e I (verifica del Gate 2): colpi a raffica su PIÙ bersagli vicini. Il lampo di un colpo (figura che sbianca,
+  // posa del colpo, anello) passa dal bilancio comune (creaLampiDiColpo in src/render/lampi.js).
   { nome: 'H: colpo su quattro nemici insieme, 6 volte al secondo per 2,5 s', secondi: 3.5,
     eventi: Array.from({ length: 15 }, (_, k) => ['e1', 'e2', 'e3', 'e4'].map((su) => ({ t: 0.1 + k / 6, fx: 'colpo', opts: { su } }))).flat() },
   { nome: 'I: danno dal motore su quattro nemici insieme, 5 volte al secondo per 2,5 s', secondi: 3.5,
     eventi: Array.from({ length: 13 }, (_, k) => ['e1', 'e2', 'e3', 'e4'].map((targetId) => ({ t: 0.1 + k / 5, ev: 'damage', carico: { targetId, element: 'physical', crit: false, amount: 20 } }))).flat() },
+  // J e K (verifica del Gate 1b): colpi sfasati su quattro nemici a 5/s con due Infranti DAL MOTORE in mezzo.
+  // Con il limitatore dei lampi di figura separato dal bilancio degli impulsi misuravano 41–43 % e 40 %.
+  { nome: 'J: quattro nemici a 5 colpi al secondo, sfasati di 110 ms, con due Infranti dal motore', secondi: 4.5,
+    eventi: [...RAFFICA_SFASATA(false), ...DUE_INFRANTI], poi: RIPRESA },
+  { nome: 'K: come J con critici, tre eroi colpiti a 3 al secondo e una Cadenza', secondi: 4.5,
+    eventi: [...RAFFICA_SFASATA(true), ...EROI_COLPITI, ...DUE_INFRANTI, { t: 2.2, ev: 'cadenza', carico: {} }], poi: RIPRESA },
 ];
 
 const server = await startServer(0);

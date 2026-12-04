@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createBattle, applyAction, runEnemyTurn, observe, observePreview, previewOrdito, isOver, getLegalActions, exportParty } from '../src/combat/index.js';
 import { ABILITIES } from '../src/data/combat/abilities.js';
 import { ENEMIES } from '../src/data/combat/enemies.js';
+import { ENCOUNTERS } from '../src/data/combat/encounters.js';
 import { FRAGMENTS } from '../src/data/combat/fragments.js';
 import { RULES } from '../src/data/combat/rules.js';
 import { POLICIES } from '../sim/policies.js';
@@ -52,6 +53,12 @@ test('1b-04: F1 cade una sola volta, al primo Infranto del Campanaro, e lo scont
     while (!isOver(s)) {
       const r = eroe(s) ? applyAction(s, policy.decide(observe(s), ctx)) : runEnemyTurn(s);
       const camp = campanaro(r.state);
+      // Finché la sua Risonanza non è mai andata in pezzi i colpi rimbalzano: nessuno gli toglie vita,
+      // nemmeno quello che lo manda in Infranto.
+      if (camp && infrantiCampanaro === 0) {
+        for (const e of r.events) if (e.type === 'damage' && e.targetId === camp.id) assert.equal(e.amount, 0, `seed ${seed}: prima del primo Infranto i colpi rimbalzano`);
+        assert.equal(camp.hp, camp.maxHp);
+      }
       for (const e of r.events) if (e.type === 'infranto' && camp && e.targetId === camp.id) infrantiCampanaro++;
       const trovato = r.events.filter((e) => e.type === 'fragment_found');
       if (trovato.length) {
@@ -84,7 +91,8 @@ test('1b-04: F1 cade una sola volta, al primo Infranto del Campanaro, e lo scont
     const ko = log.findIndex((e) => e.type === 'ko' && e.unitId === campanaro(s)?.id);
     if (ko >= 0) assert.ok(ko > log.findIndex((e) => e.type === 'fragment_decision'), 'il Campanaro cade solo dopo la decisione');
   }
-  assert.equal(ENEMIES.campanaro.cadeSoloInfranto, true);
+  assert.equal(ENEMIES.campanaro.guard, 0, 'i colpi rimbalzano finché la Risonanza regge: nessun pavimento di vita per i nemici');
+  assert.equal(ENEMIES.campanaro.cadeSoloInfranto, undefined);
 });
 
 test('1b-04: durante l’attesa il tempo non avanza e l’anteprima non cambia; le due scelte lasciano lo stesso Ordito', () => {
@@ -152,7 +160,7 @@ test('1b-04: il Rintocco finale è visibile sull’Ordito dall’istante della c
     const resto = continua(fine.state, c.policy, c.ctx, 'custodisci');
     assert.equal(resto.events.filter((e) => e.abilityId === 'c_rintocco_finale').length, 0);
   }
-  assert.ok(colpiti >= 20, `il Rintocco è andato a segno in ${colpiti} partite su 60`);
+  assert.ok(colpiti >= 57, `il Rintocco è andato a segno in ${colpiti} partite su 60`);
 });
 
 test('1b-04: il Rintocco si attutisce con l’Egida e con «Dietro di me» (che compare ora, evidenziato); nessuna vita imposta', () => {
@@ -239,4 +247,194 @@ test('1b-04: «Incastona» è la Vampata di chi ha causato l’Infranto, e la vi
     }
   }
   assert.ok(visti.size >= 2, `eroi che hanno causato l'Infranto: ${[...visti].join(', ')}`);
+});
+
+test('1b-04, I.07: il Rintocco finale arriva per ogni politica, anche per la cieca (non si annulla uccidendo prima il Campanaro)', () => {
+  // Alla caduta di F1 il Campanaro ha tutta la vita (prima i colpi rimbalzano): la finestra del primo
+  // Infranto non basta ad abbatterlo, e al suo primo turno il Rintocco cade su tutti.
+  for (const nome of ['greedy', 'expert', 'random', 'imperfect']) {
+    let arriva = 0;
+    const N = 100;
+    for (let i = 0; i < N; i++) {
+      const seed = (271828 + i * 7349) >>> 0;
+      const c = finoAllaCaduta(seed, POLICIES[nome]());
+      const camp = campanaro(c.state);
+      assert.equal(camp.hp, camp.maxHp, `${nome}, seed ${seed}: alla caduta di F1 il Campanaro ha tutta la vita`);
+      const fine = continua(c.state, c.policy, c.ctx, 'custodisci', (ev) => ev.some((e) => (e.type === 'enemy_action' || e.type === 'ko') && e.unitId === camp.id));
+      const primo = fine.events.find((e) => (e.type === 'enemy_action' || e.type === 'ko') && e.unitId === camp.id);
+      if (primo?.type === 'enemy_action') { assert.equal(primo.abilityId, 'c_rintocco_finale'); arriva++; }
+    }
+    assert.ok(arriva >= 95, `${nome}: il Rintocco finale arriva in ${arriva} partite su ${N} (almeno 95)`);
+  }
+});
+
+test('1b-04: E1 non finisce mai con la decisione su F1 in sospeso, nemmeno col Campanaro a 1 PV all’Infranto', () => {
+  // Politica che non usa mai l'Affondo: Kaelen resta in Egida, NOVE apre la Risonanza da solo e sfiata appena può.
+  const senzaAffondo = {
+    decide(view) {
+      if (view.decisione) return view.legalActions.find((a) => a.id === 'custodisci');
+      const l = view.legalActions.filter((a) => a.type === 'ability');
+      return l.find((a) => a.id === 'n_vent') ?? l.find((a) => a.id === 'n_arc') ?? l.find((a) => a.id === 'k_strike') ?? l.find((a) => a.id === 'l_ray') ?? l[0];
+    },
+  };
+  for (let i = 0; i < 60; i++) {
+    const c = finoAllaCaduta(40000 + i, senzaAffondo);
+    // Lo stesso colpo, rigiocato sul Campanaro portato a 1 PV: lo manda in Infranto e NON lo abbatte.
+    const prima = JSON.parse(JSON.stringify(c.prima));
+    campanaro(prima).hp = 1;
+    const r = applyAction(prima, c.azione);
+    assert.ok(r.events.some((e) => e.type === 'fragment_found'), `seed ${40000 + i}`);
+    assert.equal(r.state.over, null, 'lo scontro non finisce con la scelta in sospeso');
+    assert.equal(campanaro(r.state).alive, true, 'il colpo che lo manda in Infranto rimbalza ancora: non lo abbatte');
+    assert.deepEqual(getLegalActions(r.state, r.state.current).map((a) => a.id), ['incastona', 'custodisci']);
+    const fine = continua(r.state, senzaAffondo, c.ctx, 'custodisci');
+    assert.equal(fine.state.over, 'victory');
+    assert.equal(fine.state.party.fragments.F1, 'kept', 'F1 non resta mai «missing» a scontro vinto');
+    assert.equal(fine.events.filter((e) => e.type === 'fragment_decision').length, 1);
+  }
+});
+
+test('1b-04: se l’azione che fa cadere il Frammento abbatte anche l’ultimo nemico, la vittoria aspetta la decisione', () => {
+  // Incontro di PROVA (solo qui): il Campanaro senza l'elenco dei tempi, così il Controcanto (tre colpi:
+  // il primo lo manda in Infranto, gli altri due lo trovano già Infranto) è lecito.
+  ENCOUNTERS.PROVA_F1 = { id: 'PROVA_F1', name: 'prova', kind: 'normal', fragmentsObtainable: [],
+    waves: [{ heroes: ['kaelen', 'lyra', 'nove'], enemies: ['campanaro'], caduta: { fragment: 'F1', da: 'campanaro', beat: 'I.07', poi: 'c_rintocco_finale' } }] };
+  try {
+    for (const scelta of ['custodisci', 'incastona']) {
+      let s = createBattle('PROVA_F1', { flags: { pact: true }, heroes: { kaelen: { gauge: 60 }, lyra: { gauge: 60 }, nove: { gauge: 60 } } }, 11);
+      s = JSON.parse(JSON.stringify(s));
+      const camp = campanaro(s);
+      camp.shield = RULES.controcanto.risonanza; camp.hp = 2;
+      assert.equal(eroe(s), true);
+      const r = applyAction(s, { type: 'controcanto', target: camp.id });
+      assert.ok(r.events.some((e) => e.type === 'fragment_found'));
+      assert.ok(r.events.some((e) => e.type === 'ko' && e.unitId === camp.id), 'il secondo colpo lo abbatte');
+      assert.equal(r.state.over, null, 'ma la vittoria aspetta');
+      assert.ok(!r.events.some((e) => e.type === 'battle_end'));
+      assert.equal(r.state.party.fragments.F1, 'missing');
+      assert.deepEqual(getLegalActions(r.state, r.state.current).map((a) => a.id), ['incastona', 'custodisci']);
+      const d = applyAction(r.state, { type: 'decisione', id: scelta, fragment: 'F1' });
+      assert.equal(d.state.over, 'victory');
+      assert.equal(d.state.overReason, 'enemies');
+      assert.equal(d.state.party.fragments.F1, scelta === 'custodisci' ? 'kept' : s.current);
+      assert.deepEqual(d.events.at(-1), { type: 'battle_end', result: 'victory', reason: 'enemies' });
+      assert.equal(d.state.current, null);
+    }
+  } finally { delete ENCOUNTERS.PROVA_F1; }
+});
+
+test('E1, tempo 4: chi non può più aprire la Risonanza ha perso subito (stallo), non al limite dei turni', () => {
+  const pol = POLICIES.expert();
+  let stalli = 0;
+  for (let i = 0; i < 30; i++) {
+    // Lyra sola davanti al Campanaro con la Risonanza intatta: non la intacca mai, e i colpi rimbalzano.
+    let s = createBattle('E1', {}, 60000 + i);
+    const ctx = { rng: makeRng(i), memory: {}, preview: null };
+    while (!isOver(s) && s.wave < 3) s = eroe(s) ? applyAction(s, pol.decide(observe(s), ctx)).state : runEnemyTurn(s).state;
+    s = JSON.parse(JSON.stringify(s));
+    while (eroe(s)) s = applyAction(s, pol.decide(observe(s), ctx)).state; // fino al turno del Campanaro
+    if (isOver(s) || s.decisione || campanaro(s).infranto) continue;
+    for (const id of ['kaelen', 'nove']) unit(s, id).hp = 1;
+    unit(s, 'kaelen').posture = 'affondo';
+    campanaro(s).charging = 'c_peal';
+    const r = runEnemyTurn(s); // la Scampanata abbatte Kaelen e NOVE; resta Lyra
+    if (!unit(r.state, 'lyra').alive || unit(r.state, 'kaelen').alive || unit(r.state, 'nove').alive) continue;
+    assert.equal(r.state.over, 'defeat', `seed ${60000 + i}: sola Lyra, Risonanza intatta`);
+    assert.equal(r.state.overReason, 'stallo');
+    assert.deepEqual(r.events.at(-1), { type: 'battle_end', result: 'defeat', reason: 'stallo' });
+    assert.ok(r.events.some((e) => e.type === 'attempt_lost' && e.tempo === 4), 'è una sconfitta come le altre: «Riprova» dal tempo 4');
+    assert.ok(r.state.turnCount < 200);
+    stalli++;
+  }
+  assert.ok(stalli >= 20, `stalli provati: ${stalli}`);
+  // Non è stallo se resta chi può aprirla: Kaelen (in Affondo ci può passare) o NOVE (sulla debolezza).
+  for (const resta of ['kaelen', 'nove']) {
+    let s = createBattle('E1', {}, 61000);
+    const ctx = { rng: makeRng(1), memory: {}, preview: null };
+    while (!isOver(s) && s.wave < 3) s = eroe(s) ? applyAction(s, pol.decide(observe(s), ctx)).state : runEnemyTurn(s).state;
+    s = JSON.parse(JSON.stringify(s));
+    while (eroe(s)) s = applyAction(s, pol.decide(observe(s), ctx)).state;
+    for (const id of ['kaelen', 'lyra', 'nove']) unit(s, id).hp = id === resta ? unit(s, id).maxHp : 1;
+    unit(s, 'kaelen').posture = 'affondo';
+    campanaro(s).charging = 'c_peal';
+    const r = runEnemyTurn(s);
+    assert.deepEqual(r.state.units.filter((u) => u.side === 'hero' && u.alive).map((u) => u.id), [resta]);
+    assert.equal(r.state.over, null, `${resta} da solo può ancora aprire la Risonanza`);
+  }
+  // Lyra sola mentre il Campanaro è Infranto: non è ancora stallo (da Infranto lo si ferisce). Lo diventa
+  // quando la Risonanza si ricompone.
+  {
+    const c = finoAllaCaduta(62000);
+    let s = JSON.parse(JSON.stringify(applyAction(c.state, getLegalActions(c.state, c.state.current)[1]).state));
+    for (const id of ['kaelen', 'nove']) { const u = unit(s, id); u.alive = false; u.hp = 0; }
+    s.current = 'lyra';
+    assert.equal(campanaro(s).infranto, true);
+    const colpo = applyAction(s, { type: 'ability', id: 'l_ray', target: campanaro(s).id });
+    assert.equal(colpo.state.over, null, 'Infranto: Lyra può ancora ferirlo');
+    assert.ok(colpo.events.find((e) => e.type === 'damage').amount > 0);
+    let x = colpo.state;
+    for (let g = 0; g < 20 && !isOver(x) && campanaro(x).infranto; g++) x = eroe(x) ? applyAction(x, { type: 'ability', id: 'l_ray', target: campanaro(x).id }).state : runEnemyTurn(x).state;
+    while (!isOver(x) && eroe(x)) x = applyAction(x, { type: 'ability', id: 'l_ray', target: campanaro(x).id }).state;
+    if (!isOver(x)) x = runEnemyTurn(x).state; // il turno in cui la Risonanza si ricompone
+    assert.equal(x.overReason, unit(x, 'lyra').alive ? 'stallo' : 'party');
+  }
+  // Un guscio che attutisce senza fermare tutto (le Sordine di cristallo) non è mai uno stallo: Lyra sola le ferisce.
+  {
+    let s = JSON.parse(JSON.stringify(createBattle('E2', {}, 9)));
+    for (const id of ['kaelen', 'nove']) { const u = unit(s, id); u.alive = false; u.hp = 0; }
+    for (let g = 0; g < 12 && !isOver(s); g++) s = eroe(s) ? applyAction(s, getLegalActions(s, s.current).find((a) => a.id === 'l_ray')).state : runEnemyTurn(s).state;
+    assert.notEqual(s.overReason, 'stallo');
+    assert.ok(s.turnCount >= 6);
+  }
+  // La regola guarda ciò che l'eroe può fare DAVVERO nel tempo in corso: le sole azioni che il tempo gli
+  // concede, nella postura in cui è o in cui può passare. Incontri di PROVA, solo qui.
+  const prova = (wave, vivo, atteso) => {
+    ENCOUNTERS.PROVA_STALLO = { id: 'PROVA_STALLO', name: 'prova', kind: 'normal', fragmentsObtainable: [], waves: [{ heroes: ['kaelen', 'lyra', 'nove'], enemies: ['campanaro'], ...wave }] };
+    try {
+      let s = JSON.parse(JSON.stringify(createBattle('PROVA_STALLO', {}, 5)));
+      while (eroe(s)) s = applyAction(s, getLegalActions(s, s.current).find((a) => a.id === 'l_ray' || a.id === 'chiama' || a.type === 'ability')).state;
+      s = JSON.parse(JSON.stringify(s));
+      for (const id of ['kaelen', 'lyra', 'nove']) if (id !== vivo) unit(s, id).hp = 1;
+      campanaro(s).charging = 'c_peal';
+      const r = runEnemyTurn(s);
+      assert.deepEqual(r.state.units.filter((u) => u.side === 'hero' && u.alive).map((u) => u.id), [vivo]);
+      assert.equal(r.state.overReason, atteso, `${JSON.stringify(wave)}, resta ${vivo}`);
+    } finally { delete ENCOUNTERS.PROVA_STALLO; }
+  };
+  prova({}, 'nove', null); // kit intero: Arco sulla debolezza
+  prova({ allowed: { kaelen: ['k_strike'], lyra: ['l_ray'], nove: ['n_jet', 'n_vent'] } }, 'nove', 'stallo'); // solo il Getto: il Campanaro non è debole al fuoco
+  prova({ allowed: { kaelen: ['k_strike'], lyra: ['l_ray'], nove: ['n_arc', 'n_vent'] } }, 'nove', null);
+  // In Egida, senza poter passare in Affondo: né il Colpo né la Spaccata (che è solo dell'Affondo) intaccano…
+  prova({ noStance: true, allowed: { kaelen: ['k_strike', 'k_cleave'], lyra: ['l_ray'], nove: ['n_arc'] } }, 'kaelen', 'stallo');
+  prova({ noStance: true }, 'kaelen', null); // …ma con il kit intero resta il Passo Avanti, che intacca in ogni postura
+  prova({ allowed: { kaelen: ['k_strike'], lyra: ['l_ray'], nove: ['n_arc'] } }, 'kaelen', null); // può passare in Affondo
+  // E nei tempi 1–3 (Sordine senza Risonanza) o negli altri scontri (gusci che attutiscono, non a zero) non c'è stallo.
+  for (const [id, e] of Object.entries(ENEMIES)) if (id !== 'campanaro' && !e.phases) assert.ok(e.shield === 0 || e.guard > 0, id);
+});
+
+test('E1: il Controcanto passa dall’elenco dei tempi come ogni altra azione (non è lecito nemmeno col patto)', () => {
+  const pol = POLICIES.expert();
+  let visti = 0;
+  let s = createBattle('E1', { flags: { pact: true }, heroes: { kaelen: { gauge: 100 }, lyra: { gauge: 100 }, nove: { gauge: 100 } } }, 3);
+  const ctx = { rng: makeRng(3), memory: {}, preview: null };
+  const tempiVisti = new Set();
+  for (let g = 0; g < 3000 && !isOver(s); g++) {
+    if (eroe(s)) {
+      const tutti = s.units.filter((u) => u.side === 'hero');
+      if (tutti.every((u) => u.present && u.alive)) {
+        const x = JSON.parse(JSON.stringify(s));
+        for (const u of x.units) if (u.side === 'hero') u.gauge = 100;
+        assert.equal(x.party.flags.pact, true);
+        assert.ok(!getLegalActions(x, x.current).some((a) => a.type === 'controcanto'), `tempo ${observe(x).tempo}: niente Controcanto`);
+        assert.equal(observe(x).controcanto.unlocked, true);
+        tempiVisti.add(observe(x).tempo); visti++;
+      }
+      s = applyAction(s, s.decisione ? getLegalActions(s, s.current)[1] : pol.decide(observe(s), ctx)).state;
+    } else s = runEnemyTurn(s).state;
+  }
+  assert.ok(visti >= 5 && tempiVisti.has(3) && tempiVisti.has(4), `turni controllati: ${visti}`);
+  // Dove il tempo non elenca le azioni (E2–E4) il Controcanto resta com'era.
+  let b = JSON.parse(JSON.stringify(createBattle('E2', { flags: { pact: true }, heroes: { kaelen: { gauge: 100 }, lyra: { gauge: 100 }, nove: { gauge: 100 } } }, 1)));
+  while (!eroe(b)) b = runEnemyTurn(b).state;
+  assert.ok(getLegalActions(b, b.current).some((a) => a.type === 'controcanto'));
 });

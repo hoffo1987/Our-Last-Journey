@@ -18,11 +18,13 @@ const beat = (id) => BEATS.find((b) => b.id === id);
 const TEMPI = ENCOUNTERS.E1.waves;
 
 // Le azioni di ogni tempo, scritte a mano da NARRATIVA §8.2 e PIANO_1B 1b-03 (non lette dai dati).
+// Un'idea per tempo; le abilità in lingua piana entrano nel menu quando NARRATIVA §8.3 lo dice: Colpo in
+// I.03; Raggio in I.04; Arco e Scarica in I.05; Spaccata e Cura in I.06; Dietro di me in I.07.
 const ATTESE = [
   { tempo: 1, beat: 'I.03', eroi: ['kaelen'], azioni: { kaelen: ['k_strike'] }, postura: false },
   { tempo: 2, beat: 'I.04', eroi: ['kaelen', 'lyra'], azioni: { kaelen: ['k_strike'], lyra: ['l_indugio', 'l_ray'] }, postura: false },
-  { tempo: 3, beat: 'I.05', eroi: ['kaelen', 'lyra', 'nove'], azioni: { kaelen: ['k_strike'], lyra: ['l_heal', 'l_indugio', 'l_ray'], nove: ['n_arc', 'n_vent'] }, postura: false },
-  { tempo: 4, beat: 'I.06', eroi: ['kaelen', 'lyra', 'nove'], azioni: { kaelen: ['k_strike'], lyra: ['l_heal', 'l_indugio', 'l_ray', 'l_sprone'], nove: ['n_arc', 'n_surge', 'n_vent'] }, postura: true },
+  { tempo: 3, beat: 'I.05', eroi: ['kaelen', 'lyra', 'nove'], azioni: { kaelen: ['k_strike'], lyra: ['l_indugio', 'l_ray'], nove: ['n_arc', 'n_surge', 'n_vent'] }, postura: false },
+  { tempo: 4, beat: 'I.06', eroi: ['kaelen', 'lyra', 'nove'], azioni: { kaelen: ['k_cleave', 'k_strike'], lyra: ['l_heal', 'l_indugio', 'l_ray', 'l_sprone'], nove: ['n_arc', 'n_surge', 'n_vent'] }, postura: true },
 ];
 // Dopo la caduta di F1 (I.07) nel tempo 4 si aggiungono: «Dietro di me», la decisione, l'incastono.
 const DOPO_F1 = { kaelen: ['k_cover'] };
@@ -35,6 +37,7 @@ function vociDi(azione) {
   if (azione.type !== 'ability') return [`?${azione.type}`];
   const ab = ABILITIES[azione.id];
   const out = [];
+  if (ab.posture === 'affondo') out.push('Affondo'); // la Spaccata si usa solo in Affondo
   if (ab.effect === 'delay') out.push('Indugio', 'Ordito');
   if (ab.effect === 'haste') out.push('Sprone');
   if (ab.effect === 'vent') out.push('Sfiato');
@@ -72,7 +75,7 @@ test('1b-03: E1 ha quattro tempi, ognuno col suo beat, i suoi eroi e il suo elen
     assert.equal(w.noItems, true);
   });
   assert.deepEqual(TEMPI.map((w) => w.heroHpFloor ?? 0), [1, 1, 1, 0], 'il pavimento resta nei tempi 1–3 e si toglie nel 4');
-  assert.deepEqual(TEMPI.map((w) => w.enemies), [['sordina_prima'], ['sordina', 'sordina'], ['sordina', 'sordina', 'sordina'], ['campanaro']]);
+  assert.deepEqual(TEMPI.map((w) => w.enemies), [['sordina_prima'], ['sordina', 'sordina'], ['sordina', 'sordina', 'sordina', 'sordina'], ['campanaro']]);
   assert.deepEqual(TEMPI[3].caduta.sblocca, DOPO_F1);
   // La Risonanza si insegna nel tempo 4: prima, nessun nemico ha la barra.
   TEMPI.forEach((w) => { for (const e of w.enemies) assert.equal(ENEMIES[e].shield > 0, w.tempo === 4, `${e}: Risonanza solo nel tempo 4`); });
@@ -186,8 +189,21 @@ test('1b-03: tempo 3, NOVE spazza le Sordine, entra al La e la sua prima mossa �
     assert.ok(ingresso, 'NOVE è entrato');
     assert.deepEqual(ingresso.events.filter((e) => e.type === 'entrance'), [{ type: 'entrance', heroId: 'nove' }]);
     const scritti = ingresso.events.filter((e) => e.type === 'damage' && e.scripted);
-    assert.equal(scritti.length, 3);
-    for (const d of scritti) assert.equal(d.amount, Math.floor(ENEMIES.sordina.maxHp * TEMPI[2].entrance.damageRatio));
+    // Un colpo solo spazza le Sordine (I.05): delle quattro arrivate due cadono sul colpo, le altre restano malconce.
+    assert.deepEqual(TEMPI[2].entrance, { hero: 'nove', abbatte: 2, damageRatio: 0.6, heat: 100 });
+    assert.equal(scritti.length, 4);
+    assert.deepEqual(scritti.map((d) => d.amount), [80, 80, 48, 48].map((x) => x * ENEMIES.sordina.maxHp / 80));
+    const cadute = ingresso.events.slice(ingresso.events.findIndex((e) => e.type === 'entrance')).filter((e) => e.type === 'ko');
+    assert.deepEqual(cadute, scritti.slice(0, 2).map((d) => ({ type: 'ko', unitId: d.targetId, side: 'enemy' })), 'le prime due cadono sul colpo');
+    assert.equal(ingresso.events.indexOf(cadute[0]), ingresso.events.indexOf(scritti[0]) + 1);
+    const rimaste = observe(ingresso.state).enemies;
+    assert.equal(rimaste.length, 2, 'ne restano due, in piedi');
+    for (const e of rimaste) assert.equal(e.hp, ENEMIES.sordina.maxHp - Math.floor(ENEMIES.sordina.maxHp * 0.6));
+    assert.ok(!observe(ingresso.state).ordito.some((x) => cadute.some((k) => k.unitId === x.unitId)), 'chi è stato spazzato via non sta sull’Ordito');
+    // Un'idea sola (il Fuorigiri si paga con uno Sfiato): nessun comando nuovo per Lyra, e niente Cura prima di I.06.
+    assert.ok(!TEMPI[2].allowed.lyra.includes('l_heal') && TEMPI[3].allowed.lyra.includes('l_heal'));
+    assert.deepEqual(TEMPI[2].allowed.lyra, TEMPI[1].allowed.lyra);
+    assert.deepEqual(TEMPI[2].allowed.kaelen, TEMPI[1].allowed.kaelen);
     assert.equal(ingresso.state.current, 'nove');
     assert.equal(ingresso.state.units.find((u) => u.id === 'nove').heat, 100);
     assert.deepEqual(getLegalActions(ingresso.state, 'nove').map((a) => a.id), ['n_vent'], 'surriscaldato e scoperto: solo lo Sfiato');

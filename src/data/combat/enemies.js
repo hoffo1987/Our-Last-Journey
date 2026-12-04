@@ -1,6 +1,7 @@
 // Nemici. pattern: sequenza ciclica deterministica; { use } esegue, { charge } annuncia
 // (il colpo arriva al turno successivo ed è visibile nell’Ordito).
-// guard: moltiplicatore dei danni subiti finché la Risonanza è intatta (il «guscio» delle Sordine).
+// guard: moltiplicatore dei danni subiti finché la Risonanza è intatta (il «guscio» delle Sordine);
+//   0 = i colpi rimbalzano: il nemico si ferisce solo da Infranto.
 // resisteIndugio: caselle che l'Indugio perde su questo nemico (ne sposta comunque almeno una).
 
 export const ENEMIES = {
@@ -17,12 +18,14 @@ export const ENEMIES = {
     shield: 0, weak: ['ice', 'fire'],
     pattern: [{ use: 's_hit' }, { use: 's_hit' }, { charge: 's_toll' }],
   },
-  // tempo 4. cadeSoloInfranto: finché la sua Risonanza non è mai andata in pezzi non scende sotto 1 PV
-  // («i colpi rimbalzano finché la Risonanza regge», I.06): così F1, che cade al suo primo Infranto,
-  // cade in ogni partita.
+  // tempo 4. guard 0: finché la sua Risonanza regge i colpi rimbalzano e non gli tolgono niente («Corazzato:
+  // i colpi rimbalzano finché la Risonanza regge», I.06). Lo si ferisce solo da Infranto: così F1, che cade
+  // al suo primo Infranto, cade in ogni partita, e alla caduta di F1 il Campanaro ha ancora tutta la vita:
+  // il Rintocco finale che annuncia in quel momento arriva (I.07: «si attutisce, non si annulla»).
+  // La sua vita è la leva: abbastanza da reggere la prima finestra d'Infranto, non tre.
   campanaro: {
-    id: 'campanaro', name: 'Campanaro Sordo', family: 'sordina', maxHp: 300, atk: 40, def: 60, speed: 8,
-    shield: 4, guard: 0.5, weak: ['lightning', 'ice'], cadeSoloInfranto: true,
+    id: 'campanaro', name: 'Campanaro Sordo', family: 'sordina', maxHp: 340, atk: 40, def: 60, speed: 8,
+    shield: 3, guard: 0, weak: ['lightning', 'ice'],
     pattern: [{ use: 'c_swing' }, { charge: 'c_peal' }],
   },
   cristallo_rosso: {

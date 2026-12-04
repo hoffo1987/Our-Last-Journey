@@ -46,7 +46,7 @@ export const EV = Object.freeze({
   // dell'Ordito): i secondi veri li misura il gioco, che toglie il tentativo perso dai «minuti di NOVE».
   RETRY_POINT: 'retry_point', // { kind: 'scontro' | 'tempo', encounterId, wave, tempo, turnCount, now } — scritto un punto di ripresa
   ATTEMPT_LOST: 'attempt_lost', // { kind, encounterId, wave, tempo, turni, istanti } — sconfitta: quanto è durato il tentativo dal punto di ripresa
-  BATTLE_END: 'battle_end', // { result: 'victory' | 'defeat', reason }
+  BATTLE_END: 'battle_end', // { result: 'victory' | 'defeat', reason: 'enemies' | 'party' | 'stallo' | 'turn_limit' } — stallo: nessun eroe in piedi può più aprire la Risonanza di un nemico da cui i colpi rimbalzano
 });
 
 export function emit(ctx, type, data) {
