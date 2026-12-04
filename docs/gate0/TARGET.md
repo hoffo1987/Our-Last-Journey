@@ -1,6 +1,6 @@
 # Solaris Fracta — Target numerici (Gate 0)
 
-> Bozza del produttore, dichiarata **prima** di avere numeri reali. Ogni riga dice cosa misuriamo, la soglia e **chi o cosa** la verifica (mai "Claude" o "il cliente" da soli). I target si possono cambiare solo con una motivazione scritta qui, non a posteriori per far passare un gate.
+> Revisione 2 (prima di qualsiasi misura: aggiunto C12, allineati T2 e T5 al beat sheet). Bozza del produttore, dichiarata **prima** di avere numeri reali. Ogni riga dice cosa misuriamo, la soglia e **chi o cosa** la verifica (mai "Claude" o "il cliente" da soli). I target si possono cambiare solo con una motivazione scritta qui, non a posteriori per far passare un gate.
 
 Legenda verificatore: **SIM** simulatore headless di combattimento · **INV** test di invarianti (fast-check) · **BOT** bot Playwright sul gioco reale · **INK** checker del grafo narrativo · **MIS** strumento di misura (ffmpeg, Chrome trace, axe-core, `reuse lint`) · **TEL** telemetria dei playtest · **PT** osservazione e questionario dei playtester · **LET** lettore madrelingua esterno.
 
@@ -9,10 +9,10 @@ Legenda verificatore: **SIM** simulatore headless di combattimento · **INV** te
 | # | Metrica | Target | Verifica | Gate |
 |---|---|---|---|---|
 | T1 | Durata della prima partita (mediana) | 15–25 min (bersaglio ~20) | TEL, PT | 5 |
-| T2 | Durata per atto (mediana) | I: 5–7 · II: 7–9 · III: 6–9 min | TEL | 5 |
+| T2 | Durata per atto (mediana) | I: 5–7 · II: 5–9 · III: 7–9 min (dal beat sheet: percorso minimo ~16 min, completo ~25) | TEL | 5 |
 | T3 | Quota del tempo passata a leggere testo obbligatorio | ≤ 40 % | INK (conteggio parole ÷ 180 parole/min) + TEL | 3, 5 |
 | T4 | Puzzle della Cattedrale | mediana 2–4 min; nessun tester > 8 min | TEL, PT | 5 |
-| T5 | Incontri totali | 3–5 fissi e visibili, zero incontri casuali | INK/design | 0 |
+| T5 | Incontri totali | 5 fissi e visibili (4 obbligatori + 1 opzionale), zero incontri casuali (DECISIONI D-04) | INK/design | 0 |
 
 ## 2. Combattimento (prove al Gate 1 sul simulatore, poi sul gioco reale)
 
@@ -28,6 +28,7 @@ Legenda verificatore: **SIM** simulatore headless di combattimento · **INV** te
 | C8 | Durata scontro normale (giocatore umano) | 60–120 s | TEL | 5 |
 | C9 | Durata boss (umano, due fasi) | 4–7 min | TEL | 5 |
 | C10 | Tentativi per battere il boss | 1–3 (mediana 1–2) | TEL, PT | 5 |
+| C12 | Difficoltà percepita: politica esperta «imperfetta» (ε = 0,2 di mosse casuali) come approssimazione del giocatore medio | vince il boss al primo tentativo nel 45–70 % dei casi | SIM | 1 |
 | C11 | Ogni meccanica-firma è necessaria | nelle vittorie della politica esperta sul boss, Postura, manipolazione della Timeline e Overclock usati ciascuno in ≥ 90 % delle partite | SIM | 1 |
 
 ## 3. Tesi: la memoria come risorsa
@@ -72,7 +73,7 @@ Legenda verificatore: **SIM** simulatore headless di combattimento · **INV** te
 | P5 | Fotosensibilità | ≤ 3 flash al secondo in ogni VFX (Break, Cadenza Finale, Fase 2); opzione per ridurre flash e scuotimento | MIS (analisi dei frame) | 4 |
 | P6 | Contrasto del testo nei menu | ≥ 4,5:1 | MIS (axe-core) | 4 |
 | P7 | Controlli | tastiera completa + mouse; audio sbloccato al primo input | BOT | 4 |
-| P8 | Salvataggi | schema versionato; caricamento di un salvataggio della versione precedente senza perdita | INV | 1, 4 |
+| P8 | Salvataggi | schema versionato; caricamento di un salvataggio della versione precedente senza perdita | INV | 2, 4 |
 
 ## 7. Licenze e provenienza
 

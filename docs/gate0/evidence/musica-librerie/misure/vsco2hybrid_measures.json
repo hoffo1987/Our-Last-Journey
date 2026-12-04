@@ -1,0 +1,280 @@
+{
+ "calibration": {
+  "Harp": {
+   "ref_lufs_musescore_dry": -32.9,
+   "gain_db": -1.5
+  },
+  "String Ensemble": {
+   "ref_lufs_musescore_dry": -28.0,
+   "gain_db": -9.1
+  },
+  "Cello": {
+   "ref_lufs_musescore_dry": -27.1,
+   "gain_db": -9.3
+  },
+  "Flute": {
+   "ref_lufs_musescore_dry": -27.7,
+   "gain_db": 0.1
+  },
+  "Choir Aahs": {
+   "ref_lufs_musescore_dry": -30.9,
+   "gain_db": 0.0
+  },
+  "French Horns": {
+   "ref_lufs_musescore_dry": -26.9,
+   "gain_db": -4.4
+  },
+  "Trumpet": {
+   "ref_lufs_musescore_dry": -22.5,
+   "gain_db": -10.4
+  },
+  "Trombone": {
+   "ref_lufs_musescore_dry": -17.8,
+   "gain_db": 5.9
+  },
+  "Timpani": {
+   "ref_lufs_musescore_dry": -28.2,
+   "gain_db": 3.2
+  }
+ },
+ "gain_db": -1.0,
+ "renders": {
+  "full": {
+   "raw": {
+    "I_LUFS": -17.8,
+    "LRA_LU": 16.4,
+    "TP_dBTP": -0.0,
+    "peak_dBFS": -0.018979,
+    "rms_dBFS": -21.452487,
+    "dc_offset": 7e-06,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      55.12,
+      60.17,
+      5.05
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 60.17,
+    "max_abs": 0.9978,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 0.0,
+    "silence_trailing_s": 5.05
+   },
+   "ogg": {
+    "I_LUFS": -18.8,
+    "LRA_LU": 16.4,
+    "TP_dBTP": -1.1,
+    "peak_dBFS": -1.053828,
+    "rms_dBFS": -22.439535,
+    "dc_offset": 1.6e-05,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      55.11,
+      60.0,
+      4.89
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 60.0,
+    "max_abs": 0.8857,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 0.0,
+    "silence_trailing_s": 4.89
+   },
+   "ogg_bytes": 976624
+  },
+  "phase1": {
+   "raw": {
+    "I_LUFS": -22.0,
+    "LRA_LU": 10.4,
+    "TP_dBTP": -7.2,
+    "peak_dBFS": -7.159767,
+    "rms_dBFS": -24.938209,
+    "dc_offset": 0.0,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      55.0,
+      60.17,
+      5.16
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 60.17,
+    "max_abs": 0.4385,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 0.0,
+    "silence_trailing_s": 5.16
+   },
+   "ogg": {
+    "I_LUFS": -23.0,
+    "LRA_LU": 10.4,
+    "TP_dBTP": -8.2,
+    "peak_dBFS": -8.185367,
+    "rms_dBFS": -25.920815,
+    "dc_offset": 1e-06,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      54.98,
+      60.0,
+      5.02
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 60.0,
+    "max_abs": 0.3897,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 0.0,
+    "silence_trailing_s": 5.02
+   },
+   "ogg_bytes": 954426
+  },
+  "phase2": {
+   "raw": {
+    "I_LUFS": -14.7,
+    "LRA_LU": 8.9,
+    "TP_dBTP": -1.0,
+    "peak_dBFS": -0.972427,
+    "rms_dBFS": -24.021709,
+    "dc_offset": 7e-06,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      0.0,
+      40.0,
+      40.0
+     ],
+     [
+      55.07,
+      60.17,
+      5.1
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 60.17,
+    "max_abs": 0.8941,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 40.0,
+    "silence_trailing_s": 5.1
+   },
+   "ogg": {
+    "I_LUFS": -15.7,
+    "LRA_LU": 8.9,
+    "TP_dBTP": -2.2,
+    "peak_dBFS": -2.17493,
+    "rms_dBFS": -25.000278,
+    "dc_offset": 7e-06,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      0.0,
+      40.0,
+      40.0
+     ],
+     [
+      55.05,
+      60.0,
+      4.95
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 60.0,
+    "max_abs": 0.7785,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 40.0,
+    "silence_trailing_s": 4.95
+   },
+   "ogg_bytes": 294624
+  }
+ },
+ "sampler_stats": {
+  "Harp": {
+   "notes": 112,
+   "out_of_range": 0,
+   "max_shift": 2.0,
+   "truncated": 0
+  },
+  "ViolinEnsSusVib": {
+   "notes": 16,
+   "out_of_range": 0,
+   "max_shift": 2.0,
+   "truncated": 0
+  },
+  "ViolaEnsSusVib": {
+   "notes": 36,
+   "out_of_range": 0,
+   "max_shift": 2.0,
+   "truncated": 0
+  },
+  "CelloEnsSusVib": {
+   "notes": 12,
+   "out_of_range": 0,
+   "max_shift": 1.0,
+   "truncated": 0
+  },
+  "CelloEnsSusVib (basso)": {
+   "notes": 14,
+   "out_of_range": 0,
+   "max_shift": 1.0,
+   "truncated": 0
+  },
+  "FluteSusVib": {
+   "notes": 27,
+   "out_of_range": 0,
+   "max_shift": 2.0,
+   "truncated": 0
+  },
+  "FHornSus": {
+   "notes": 12,
+   "out_of_range": 0,
+   "max_shift": 2.0,
+   "truncated": 0
+  },
+  "TrumpetSus": {
+   "notes": 8,
+   "out_of_range": 0,
+   "max_shift": 2.0,
+   "truncated": 0
+  },
+  "TromboneSus": {
+   "notes": 8,
+   "out_of_range": 0,
+   "max_shift": 3.0,
+   "truncated": 0
+  },
+  "Timpani": {
+   "notes": 15,
+   "out_of_range": 0,
+   "max_shift": 6.0,
+   "truncated": 0
+  }
+ }
+}

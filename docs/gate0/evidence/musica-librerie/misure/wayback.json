@@ -1,0 +1,69 @@
+{
+ "https://versilian-studios.com/vsco-community/": {
+  "url": "http://web.archive.org/web/20261202223734/https://versilian-studios.com/vsco-community/",
+  "timestamp": "20261202223734",
+  "status": "200"
+ },
+ "https://s3.amazonaws.com/VersilianStudios/VSCO-2.1-XRNI-20170216.zip": {
+  "url": "http://web.archive.org/web/20250602140344/https://s3.amazonaws.com/VersilianStudios/VSCO-2.1-XRNI-20170216.zip",
+  "timestamp": "20250602140344",
+  "status": "200"
+ },
+ "https://virtualplaying.com/virtual-playing-orchestra/": {
+  "url": "http://web.archive.org/web/20261010141414/https://virtualplaying.com/virtual-playing-orchestra/",
+  "timestamp": "20261010141414",
+  "status": "200"
+ },
+ "https://creativecommons.org/licenses/sampling+/1.0/legalcode": {
+  "url": "http://web.archive.org/web/20260927050554/https://creativecommons.org/licenses/sampling+/1.0/legalcode",
+  "timestamp": "20260927050554",
+  "status": "200"
+ },
+ "https://creativecommons.org/licenses/sampling+/1.0/": {
+  "url": "http://web.archive.org/web/20261128201620/https://creativecommons.org/licenses/sampling+/1.0/",
+  "timestamp": "20261128201620",
+  "status": "200"
+ },
+ "https://changelogs.ubuntu.com/changelogs/pool/universe/f/fluid-soundfont/fluid-soundfont_3.1-5.3/copyright": null,
+ "https://changelogs.ubuntu.com/changelogs/pool/universe/m/musescore-general-soundfont/musescore-general-soundfont_0.2.1-1/copyright": null,
+ "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/": {
+  "url": "http://web.archive.org/web/20261202083451/https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+  "timestamp": "20261202083451",
+  "status": "200"
+ },
+ "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General_License.md": {
+  "url": "http://web.archive.org/web/20261122142014/https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General_License.md",
+  "timestamp": "20261122142014",
+  "status": "200"
+ },
+ "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General_Sample_Sources.csv": {
+  "url": "http://web.archive.org/web/20260808125235/https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General_Sample_Sources.csv",
+  "timestamp": "20260808125235",
+  "status": "200"
+ },
+ "https://archive.org/details/general-user-gs-v-2.0.2-doc-r-4": null,
+ "https://archive.org/details/SonatinaSymphonicOrchestraSF2": null,
+ "https://archive.org/details/virtual-playing-orchestra-3-2-wave-files": null,
+ "https://archive.org/details/SalamanderGrandPianoV3": null,
+ "https://archive.org/details/vsco-2-ce-sfz": null,
+ "https://www.schristiancollins.com/generaluser.php": {
+  "url": "http://web.archive.org/web/20261203154413/https://schristiancollins.com/generaluser.php",
+  "timestamp": "20261203154413",
+  "status": "200"
+ },
+ "https://virtualplaying.com/": {
+  "url": "http://web.archive.org/web/20261115082134/https://virtualplaying.com/",
+  "timestamp": "20261115082134",
+  "status": "200"
+ },
+ "https://versilian-studios.com/": {
+  "url": "http://web.archive.org/web/20261128090007/https://versilian-studios.com/",
+  "timestamp": "20261128090007",
+  "status": "200"
+ },
+ "https://sfzinstruments.github.io/": {
+  "url": "http://web.archive.org/web/20261023025838/https://sfzinstruments.github.io/",
+  "timestamp": "20261023025838",
+  "status": "200"
+ }
+}

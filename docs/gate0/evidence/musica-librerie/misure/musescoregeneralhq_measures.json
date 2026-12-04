@@ -1,0 +1,240 @@
+{
+ "label": "musescoregeneralhq",
+ "sf2": "/usr/share/sounds/sf2/MuseScore_General_Full.sf2",
+ "renders": {
+  "full": {
+   "raw": {
+    "I_LUFS": -18.9,
+    "LRA_LU": 13.9,
+    "TP_dBTP": -3.6,
+    "peak_dBFS": -3.640873,
+    "rms_dBFS": -22.943826,
+    "dc_offset": -5.5e-05,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      55.67,
+      64.51,
+      8.84
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 64.51,
+    "max_abs": 0.6576,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 0.0,
+    "silence_trailing_s": 8.84
+   },
+   "gain_db": 0.9,
+   "ogg": {
+    "I_LUFS": -18.0,
+    "LRA_LU": 13.8,
+    "TP_dBTP": -2.9,
+    "peak_dBFS": -2.903356,
+    "rms_dBFS": -21.739042,
+    "dc_offset": -3.9e-05,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      55.73,
+      60.0,
+      4.27
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 60.0,
+    "max_abs": 0.7159,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 0.0,
+    "silence_trailing_s": 4.27
+   },
+   "ogg_bytes": 877049
+  },
+  "phase1": {
+   "raw": {
+    "I_LUFS": -23.3,
+    "LRA_LU": 8.2,
+    "TP_dBTP": -9.1,
+    "peak_dBFS": -9.139448,
+    "rms_dBFS": -26.51878,
+    "dc_offset": 3.3e-05,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      55.67,
+      64.51,
+      8.84
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 64.51,
+    "max_abs": 0.3492,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 0.0,
+    "silence_trailing_s": 8.84
+   },
+   "gain_db": 0.9,
+   "ogg": {
+    "I_LUFS": -22.4,
+    "LRA_LU": 8.2,
+    "TP_dBTP": -8.3,
+    "peak_dBFS": -8.326947,
+    "rms_dBFS": -25.303487,
+    "dc_offset": 3.3e-05,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      55.74,
+      60.0,
+      4.26
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 60.0,
+    "max_abs": 0.3834,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 0.0,
+    "silence_trailing_s": 4.26
+   },
+   "ogg_bytes": 853394
+  },
+  "phase2": {
+   "raw": {
+    "I_LUFS": -15.7,
+    "LRA_LU": 5.9,
+    "TP_dBTP": -4.5,
+    "peak_dBFS": -4.463124,
+    "rms_dBFS": -25.104776,
+    "dc_offset": -9.6e-05,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      0.0,
+      40.0,
+      40.0
+     ],
+     [
+      55.23,
+      59.17,
+      3.94
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 59.17,
+    "max_abs": 0.5982,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 40.0,
+    "silence_trailing_s": 3.94
+   },
+   "gain_db": 0.9,
+   "ogg": {
+    "I_LUFS": -14.8,
+    "LRA_LU": 5.9,
+    "TP_dBTP": -3.6,
+    "peak_dBFS": -3.596902,
+    "rms_dBFS": -24.271345,
+    "dc_offset": -9.9e-05,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      0.0,
+      40.0,
+      40.0
+     ],
+     [
+      55.25,
+      60.0,
+      4.75
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 60.0,
+    "max_abs": 0.6609,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 40.0,
+    "silence_trailing_s": 4.75
+   },
+   "ogg_bytes": 253474
+  },
+  "rollcall": {
+   "raw": {
+    "I_LUFS": -25.0,
+    "LRA_LU": 12.8,
+    "TP_dBTP": -11.2,
+    "peak_dBFS": -11.178001,
+    "rms_dBFS": -29.305795,
+    "dc_offset": -4.9e-05,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      49.5,
+      54.33,
+      4.83
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 54.33,
+    "max_abs": 0.2761,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 0.0,
+    "silence_trailing_s": 4.83
+   },
+   "gain_db": 7.0,
+   "ogg": {
+    "I_LUFS": -18.0,
+    "LRA_LU": 12.8,
+    "TP_dBTP": -4.3,
+    "peak_dBFS": -4.301384,
+    "rms_dBFS": -22.335362,
+    "dc_offset": -0.000105,
+    "flat_factor": 0.0,
+    "peak_count": 2.0,
+    "silences": [
+     [
+      49.62,
+      55.0,
+      5.38
+     ]
+    ],
+    "sr": 44100,
+    "channels": 2,
+    "duration_s": 55.0,
+    "max_abs": 0.6094,
+    "n_fullscale": 0,
+    "n_over_1": 0,
+    "silences_internal": [],
+    "silence_leading_s": 0.0,
+    "silence_trailing_s": 5.38
+   },
+   "ogg_bytes": 669170
+  }
+ }
+}
