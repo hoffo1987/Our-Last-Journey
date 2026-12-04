@@ -1,0 +1,14 @@
+file	codec	sr	ch	dur_s	peak_dBFS	samples_ge_0999	bw_-60dB_Hz
+Fantozzi-footsteps/flac/Fantozzi-SandL1.flac	flac	44100	2	0.443	-0.01	0	22050
+Fantozzi-footsteps/flac/Fantozzi-SandL2.flac	flac	44100	2	0.32	-0.01	0	17006
+Fantozzi-footsteps/flac/Fantozzi-SandL3.flac	flac	44100	2	0.3	-0.01	0	22044
+Fantozzi-footsteps/flac/Fantozzi-SandR1.flac	flac	44100	2	0.406	-0.01	0	22047
+Fantozzi-footsteps/flac/Fantozzi-SandR2.flac	flac	44100	2	0.34	-0.01	0	22041
+Fantozzi-footsteps/flac/Fantozzi-SandR3.flac	flac	44100	2	0.329	-0.01	0	22036
+Fantozzi-footsteps/flac/Fantozzi-StoneL1.flac	flac	44100	2	0.373	-0.01	0	22040
+Fantozzi-footsteps/flac/Fantozzi-StoneL2.flac	flac	44100	2	0.332	-0.01	0	22042
+Fantozzi-footsteps/flac/Fantozzi-StoneL3.flac	flac	44100	2	0.331	-0.01	0	22043
+Fantozzi-footsteps/flac/Fantozzi-StoneR1.flac	flac	44100	2	0.357	-0.01	0	22045
+Fantozzi-footsteps/flac/Fantozzi-StoneR2.flac	flac	44100	2	0.323	-0.01	0	22042
+Fantozzi-footsteps/flac/Fantozzi-StoneR3.flac	flac	44100	2	0.342	-0.01	0	22045
+# files 12 | clipping files 0 | min/max dur 0.3 0.443

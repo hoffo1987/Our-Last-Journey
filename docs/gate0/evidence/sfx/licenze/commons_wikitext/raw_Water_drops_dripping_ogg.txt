@@ -1,0 +1,15 @@
+== {{int:filedesc}} ==
+{{Information
+|Description={{en|Water dripping from the faucet into a bowl of water.}}
+|Source={{own}}
+|Date=2010-01-24
+|Author= [[User:ZooFari|ZooFari]]
+|Permission=
+|other_versions=
+}}
+{{User:ZooFari/Template:Theora}}
+== {{int:license-header}} ==
+{{self|cc-by-sa-3.0}}
+
+[[Category:Water droplets]]
+[[Category:Sounds of water]]

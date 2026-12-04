@@ -1,0 +1,42 @@
+{
+ "slug": "ia_thenoiser_underwater",
+ "label": "ia_thenoiser_underwater",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/ia_thenoiser_underwater/original.flac",
+ "format": "flac",
+ "codec": "flac",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": "16",
+ "sample_fmt": "s16",
+ "duration_s": 488.095,
+ "bit_rate": "473102",
+ "size": "28864896",
+ "astats": {
+  "Peak level dB": "0.000265",
+  "RMS level dB": "-33.114590",
+  "RMS trough dB": "-48.468099",
+  "Flat factor": "13.026567",
+  "Peak count": "77.000000",
+  "Noise floor dB": "-44.331672",
+  "Bit depth": "16",
+  "DC offset": "-0.005593",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -33.0,
+  "LRA_LU": 14.1,
+  "TP_dBTP": 0.3
+ },
+ "samples_ge_0999": 156,
+ "longest_fullscale_run": 8,
+ "noise_floor_p10_dBFS_50ms": -43.9,
+ "loudest_50ms_dBFS": -9.5,
+ "snr_proxy_dB": 34.4,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 20774.15771484375,
+ "rolloff99_Hz": 3908,
+ "rolloff995_Hz": 4172,
+ "centroid_Hz": 418,
+ "spectral_peak_Hz": 32.3,
+ "energy_above_16k_dB": -36.6
+}

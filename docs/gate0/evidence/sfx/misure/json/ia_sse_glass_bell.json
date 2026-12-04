@@ -1,0 +1,42 @@
+{
+ "slug": "ia_sse_glass_bell",
+ "label": "ia_sse_glass_bell",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/ia_sse_glass_bell/original.flac",
+ "format": "flac",
+ "codec": "flac",
+ "sample_rate": 48000,
+ "channels": 1,
+ "bits": "24",
+ "sample_fmt": "s32",
+ "duration_s": 24.184,
+ "bit_rate": "521826",
+ "size": "1577483",
+ "astats": {
+  "Peak level dB": "-15.049001",
+  "RMS level dB": "-34.510557",
+  "RMS trough dB": "-82.123454",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-80.755271",
+  "Bit depth": "21",
+  "DC offset": "-0.000000",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -30.8,
+  "LRA_LU": 24.7,
+  "TP_dBTP": -15.0
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -78.6,
+ "loudest_50ms_dBFS": -20.1,
+ "snr_proxy_dB": 58.5,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 5824.21875,
+ "rolloff99_Hz": 2121,
+ "rolloff995_Hz": 2127,
+ "centroid_Hz": 897,
+ "spectral_peak_Hz": 802.7,
+ "energy_above_16k_dB": -69.6
+}

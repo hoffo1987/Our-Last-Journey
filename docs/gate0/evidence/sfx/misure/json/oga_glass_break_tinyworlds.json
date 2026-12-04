@@ -1,0 +1,42 @@
+{
+ "slug": "oga_glass_break_tinyworlds",
+ "label": "oga_glass_break_tinyworlds",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/oga_glass_break_tinyworlds/original_glass_breaking.wav",
+ "format": "wav",
+ "codec": "pcm_s16le",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": 16,
+ "sample_fmt": "s16",
+ "duration_s": 1.309,
+ "bit_rate": "1411468",
+ "size": "230924",
+ "astats": {
+  "Peak level dB": "0.000265",
+  "RMS level dB": "-21.854374",
+  "RMS trough dB": "-64.438340",
+  "Flat factor": "2.182889",
+  "Peak count": "7.000000",
+  "Noise floor dB": "-84.288134",
+  "Bit depth": "16",
+  "DC offset": "-0.000523",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -17.1,
+  "LRA_LU": 0.0,
+  "TP_dBTP": 1.0
+ },
+ "samples_ge_0999": 23,
+ "longest_fullscale_run": 6,
+ "noise_floor_p10_dBFS_50ms": -60.1,
+ "loudest_50ms_dBFS": -12.6,
+ "snr_proxy_dB": 47.5,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 22050.0,
+ "rolloff99_Hz": 11763,
+ "rolloff995_Hz": 13124,
+ "centroid_Hz": 3027,
+ "spectral_peak_Hz": 3073.9,
+ "energy_above_16k_dB": -29.2
+}

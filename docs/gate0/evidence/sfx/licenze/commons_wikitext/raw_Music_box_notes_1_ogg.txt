@@ -1,0 +1,18 @@
+=={{int:filedesc}}==
+{{Information
+|description={{es|1=Music box notes}}
+|date=2015-04-28
+|source={{own}}
+|author=[[User:Luisalvaz|Luisalvaz]]
+|permission=
+|other versions=
+}}
+
+=={{int:license-header}}==
+{{self|cc-by-sa-4.0}}
+
+
+[[Category:Audio files of sound effects]]
+[[Category:Audio files by Luisalvaz]]
+[[Category:Audio files made using a TASCAM DR-07]]
+[[Category:Musical boxes]]

@@ -1,0 +1,42 @@
+{
+ "slug": "ia_sse_metal_hits",
+ "label": "ia_sse_metal_hits",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/ia_sse_metal_hits/original.flac",
+ "format": "flac",
+ "codec": "flac",
+ "sample_rate": 48000,
+ "channels": 1,
+ "bits": "24",
+ "sample_fmt": "s32",
+ "duration_s": 36.499,
+ "bit_rate": "680881",
+ "size": "3106408",
+ "astats": {
+  "Peak level dB": "-8.536148",
+  "RMS level dB": "-30.216890",
+  "RMS trough dB": "-69.385885",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-59.014938",
+  "Bit depth": "22",
+  "DC offset": "0.000000",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -24.4,
+  "LRA_LU": 6.7,
+  "TP_dBTP": -8.5
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -67.3,
+ "loudest_50ms_dBFS": -17.0,
+ "snr_proxy_dB": 50.3,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 16435.546875,
+ "rolloff99_Hz": 7254,
+ "rolloff995_Hz": 7641,
+ "centroid_Hz": 3652,
+ "spectral_peak_Hz": 4388.7,
+ "energy_above_16k_dB": -50.3
+}

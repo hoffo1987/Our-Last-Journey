@@ -1,0 +1,14 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=Sound effect of cleaning broken and shattered glass pieces. Recorded using a Zoom H5 recorder while cleaning a broken glass bottle.}}
+|date=2019-08-12
+|source={{own}}
+|author={{Creator:Subhashish Panigrahi}}
+|permission=
+|other versions=
+}}
+
+=={{int:license-header}}==
+{{cc-by-sa-4.0}}
+
+[[Category:Foley (sound effects)]]

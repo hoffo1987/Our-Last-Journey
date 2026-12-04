@@ -1,0 +1,42 @@
+{
+ "slug": "oga_fireplace_pagdev",
+ "label": "oga_fireplace_pagdev",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/oga_fireplace_pagdev/original_fire.wav",
+ "format": "wav",
+ "codec": "pcm_s32le",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": "32",
+ "sample_fmt": "s32",
+ "duration_s": 29.264,
+ "bit_rate": "2822464",
+ "size": "10324410",
+ "astats": {
+  "Peak level dB": "-15.986295",
+  "RMS level dB": "-41.642490",
+  "RMS trough dB": "-47.583755",
+  "Flat factor": "0.000000",
+  "Peak count": "3.000000",
+  "Noise floor dB": "-39.290976",
+  "Bit depth": "29",
+  "DC offset": "-0.000006",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -40.6,
+  "LRA_LU": 1.9,
+  "TP_dBTP": -14.9
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -45.8,
+ "loudest_50ms_dBFS": -35.9,
+ "snr_proxy_dB": 9.9,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 21517.05322265625,
+ "rolloff99_Hz": 6745,
+ "rolloff995_Hz": 11456,
+ "centroid_Hz": 257,
+ "spectral_peak_Hz": 145.3,
+ "energy_above_16k_dB": -28.9
+}

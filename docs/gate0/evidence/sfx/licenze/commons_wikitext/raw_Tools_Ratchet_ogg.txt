@@ -1,0 +1,19 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=A few variations of a ratchet being used in a small garage. The sound is close mic-ed with still a little room ambience on it. 
+Recording Equipment: Akg c214 / Focusrite Saffire Pro 24}}
+|date=2013-03-22
+|source=[https://freesound.org/people/CapsLok/sounds/181634/ Tools Ratchet.wav - Freesound]
+|author=CapsLok
+|permission=
+|other_versions=
+|other_fields=
+}}
+
+=={{int:license-header}}==
+{{CC-zero}}
+
+[[Category:Uploaded with video2commons]]
+[[Category:Ratchets]]
+[[Category:Sounds of metals]]
+[[Category:Files from Freesound.org]]

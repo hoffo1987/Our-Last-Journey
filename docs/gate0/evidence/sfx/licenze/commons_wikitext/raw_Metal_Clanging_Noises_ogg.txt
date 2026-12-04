@@ -1,0 +1,14 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=A recording of pieces of aluminum impacting asphalt from approximately 1 yard off the ground. Approximately 25 pieces of metal were dropped off the lid of a trash can.}}
+|date=2020-04-25
+|source={{own}}
+|author=[[User:Camshaft64|Camshaft64]]
+|permission=
+|other versions=
+}}
+
+=={{int:license-header}}==
+{{self|cc-by-sa-4.0}}
+
+[[Category:Sounds of metals]]

@@ -1,0 +1,42 @@
+{
+ "slug": "ia_sse_wind_whistling",
+ "label": "ia_sse_wind_whistling",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/ia_sse_wind_whistling/original.flac",
+ "format": "flac",
+ "codec": "flac",
+ "sample_rate": 48000,
+ "channels": 1,
+ "bits": "24",
+ "sample_fmt": "s32",
+ "duration_s": 57.017,
+ "bit_rate": "648936",
+ "size": "4625015",
+ "astats": {
+  "Peak level dB": "-2.344758",
+  "RMS level dB": "-22.594192",
+  "RMS trough dB": "-37.715281",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-30.553893",
+  "Bit depth": "23",
+  "DC offset": "0.000000",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -23.1,
+  "LRA_LU": 10.9,
+  "TP_dBTP": -2.3
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -31.4,
+ "loudest_50ms_dBFS": -12.3,
+ "snr_proxy_dB": 19.1,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 8250.0,
+ "rolloff99_Hz": 2104,
+ "rolloff995_Hz": 2590,
+ "centroid_Hz": 401,
+ "spectral_peak_Hz": 175.8,
+ "energy_above_16k_dB": -73.5
+}

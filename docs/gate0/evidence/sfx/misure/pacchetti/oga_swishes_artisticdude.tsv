@@ -1,0 +1,15 @@
+file	codec	sr	ch	dur_s	peak_dBFS	samples_ge_0999	bw_-60dB_Hz
+swishes/swish-1.wav	pcm_s24le	44100	2	0.126	-0.1	0	17955
+swishes/swish-10.wav	pcm_s24le	44100	2	0.125	-0.1	0	17833
+swishes/swish-11.wav	pcm_s24le	44100	2	0.104	-0.1	0	17490
+swishes/swish-12.wav	pcm_s24le	44100	2	0.076	-0.1	0	15622
+swishes/swish-13.wav	pcm_s24le	44100	2	0.071	-0.1	0	18001
+swishes/swish-2.wav	pcm_s24le	44100	2	0.096	-0.1	0	17969
+swishes/swish-3.wav	pcm_s24le	44100	2	0.146	-0.1	0	14076
+swishes/swish-4.wav	pcm_s24le	44100	2	0.146	-0.1	0	17884
+swishes/swish-5.wav	pcm_s24le	44100	2	0.127	-0.1	0	17155
+swishes/swish-6.wav	pcm_s24le	44100	2	0.138	-0.1	0	17680
+swishes/swish-7.wav	pcm_s24le	44100	2	0.187	-0.1	0	15612
+swishes/swish-8.wav	pcm_s24le	44100	2	0.154	-0.1	0	14995
+swishes/swish-9.wav	pcm_s24le	44100	2	0.197	-0.1	0	18001
+# files 13 | clipping files 0 | min/max dur 0.071 0.197

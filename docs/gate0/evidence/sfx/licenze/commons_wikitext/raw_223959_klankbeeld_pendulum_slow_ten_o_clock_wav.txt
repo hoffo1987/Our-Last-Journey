@@ -1,0 +1,19 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=Pendulum clock (large and slow) ticking a few minutes. Half way it strikes 10-o'clock. MORE IN THIS PACK. A nice atmosphere of my old daddy's room.
+
+When you use this sound it would be nice if you spent a voluntarily donation to freesound.
+YOU ALWAYS HAVE TO CREDIT/ATTRIBUTE me (klankbeeld) and freesound.org in your work if you use this sound.
+
+A re-uploading from march 7th 2012.}}
+|date=2014-04-22
+|source=https://freesound.org/people/klankbeeld/sounds/223959/
+|author=klankbeeld
+|permission=
+|other versions=
+}}
+
+=={{int:license-header}}==
+{{cc-by-4.0}}
+
+[[Category:Pendulum clocks]]

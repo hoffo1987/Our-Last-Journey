@@ -1,0 +1,21 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=Hydrophone recording from the pond in the Barbican Conservatory, London, 9 October 2026}}
+|date=2026-10-09
+|source={{own}}
+|author=[[User:AcousticSurveyArtLab|AcousticSurveyArtLab]]
+|permission=
+|other versions=
+}}
+Project summary: Conservatory Sonic is a sound project in the Barbican Conservatory, London, led by sound artist Jakub Rokita (Acoustic Survey Art Lab) and organised by the charity Mental Fight Club. It documents the Conservatory’s sound environment before the space closes for renovation, using hydrophones, geophones and conventional microphones to capture water, vibration and ambience. Alongside the documentation, two free public sessions on 8 and 23 November 2026 invite visitors to take part through a humming circle and listening and sonic engagement stations.
+
+These files come from the first survey visit on 9 October 2026 and are shared openly so that people who cannot travel to or access the Conservatory can still take part. Anyone is welcome to listen to, reuse, remix and reimagine them. Contributions received in time will be played in the Conservatory at the second session on 23 November 2026 and may be included in a later published release.
+
+Recorded by Jakub Rokita / Acoustic Survey Art Lab
+
+=={{int:license-header}}==
+{{self|cc-by-sa-4.0}}
+
+[[Category:Barbican Conservatory Sonic]]
+[[Category:Barbican Conservatory]]
+[[Category:Field recording]]

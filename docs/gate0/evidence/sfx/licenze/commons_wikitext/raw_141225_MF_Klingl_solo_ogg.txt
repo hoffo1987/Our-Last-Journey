@@ -1,0 +1,17 @@
+== {{int:filedesc}} ==
+{{Information
+|Description    ={{en|1=Munich, Frauenkirche: Solo of the smalles bell, called Klingl or Chorherrenglocke}}{{de|1=München, Frauenkirche: Solo der kleinsten Glocke, Klingl oder Chorglocke genannt}}{{it|1=Monaco, Frauenkirche: Solo della campanella, detto Klingl o Chorherrenglocke}}{{fr|1=Munich, Frauenkirche: Solo de la plus petite cloche, nommé Klingl ou Chorherrenglocke}}
+|Source         ={{own}}
+|Author         =[[User:Rongaman|Rongaman]]
+|Date           =2014-12-28
+|Permission     =
+|other_versions =
+}}
+
+== {{int:license-header}} ==
+{{self|GFDL|cc-by-sa-3.0}}
+
+[[Category:Bells of the Frauenkirche, Munich]]
+
+[[Category:Church bells in Munich]]
+[[Category:Audio files of church bells in Bavaria|München]]

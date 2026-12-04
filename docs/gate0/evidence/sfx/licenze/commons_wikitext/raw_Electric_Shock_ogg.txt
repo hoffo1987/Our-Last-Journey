@@ -1,0 +1,14 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=Taken from FreeSounds.org}}
+|date=2021-10-02
+|source=FreeSounds.com
+|author=NA
+|permission=
+|other versions=
+}}
+
+=={{int:license-header}}==
+{{cc-by-sa-4.0}}
+
+[[Category:Electric arc]]

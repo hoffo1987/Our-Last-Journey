@@ -1,0 +1,11 @@
+file	codec	sr	ch	dur_s	peak_dBFS	samples_ge_0999	bw_-60dB_Hz
+0.ogg	vorbis	44100	1	0.284	-0.76	0	1657
+1.ogg	vorbis	44100	1	0.284	-0.8	0	1235
+2.ogg	vorbis	44100	1	0.284	-0.59	0	1105
+3.ogg	vorbis	44100	1	0.284	-0.59	0	1756
+4.ogg	vorbis	44100	1	0.284	-0.7	0	1157
+5.ogg	vorbis	44100	1	0.284	-0.78	0	1742
+6.ogg	vorbis	44100	1	0.284	-0.53	0	1041
+7.ogg	vorbis	44100	1	0.284	-0.75	0	1182
+8.ogg	vorbis	44100	1	0.284	-0.8	0	1073
+# files 9 | clipping files 0 | min/max dur 0.284 0.284

@@ -1,0 +1,22 @@
+
+{{Information
+|Description={{en|Iron Working requires to heat up a piece of metal to a high temperature so it becomes easier to shape it by forging. A forge typically uses bituminous coal, industrial coke or charcoal as fuel to heat metal. A hearth is designed to allow a fire to be controlled so that metal introduced to the fire may be brought to a malleable state (when it is red).<br />
+<br />
+The crackling noise of the fire of the forge. In addition to the coke, pieces of wood are added to prevent the fire from burning too quickly.<br />
+<br />
+A blacksmith, Felix Dawlat has come to this job trough agriculture and the need to use appropriate tools which often have to be created by the farmer himself. He trained at the Farrier school of Anderlecht (Brussels) and as an Apprentice at a private blacksmith. Today, he is working in a collective workshop in Sint-Jans-Molenbeek which he shares with other artisans (two luthiers, two ceramists, a bookbinder,…). Felix sometimes creates some of their tools for them.}}
+
+''Tags:'' Blacksmith/Forge/ironwork/wrought iron
+|Source=[http://www.workwithsounds.eu/sound/fire-of-the-forge/ Original at workwithsounds.eu]
+{{WWS cooperation project}}
+|Date=2015-02-03
+|Author=[[Commons:Work With Sounds|Work With Sounds]] / La Fonderie
+|Permission={{CC-BY 4.0}}
+{{PermissionTicket|id=2014082510012677}}
+|other_versions=
+}}
+
+[[Category:Sounds of machinery]]
+[[Category:Coke (fuel)]]
+[[Category:Blacksmith's tools]]
+[[Category:Audio files from Work With Sounds]]

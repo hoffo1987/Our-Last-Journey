@@ -1,0 +1,42 @@
+{
+ "slug": "oga_footsteps_surfaces",
+ "label": "footsteps/wood/0.ogg",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/oga_footsteps_surfaces/x/footsteps/wood/0.ogg",
+ "format": "ogg",
+ "codec": "vorbis",
+ "sample_rate": 44100,
+ "channels": 1,
+ "bits": 0,
+ "sample_fmt": "fltp",
+ "duration_s": 0.287,
+ "bit_rate": "146175",
+ "size": "5245",
+ "astats": {
+  "Peak level dB": "-0.755286",
+  "RMS level dB": "-12.824519",
+  "RMS trough dB": "-25.984087",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-35.863881",
+  "Bit depth": "31",
+  "DC offset": "-0.000033",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -70.0,
+  "LRA_LU": 0.0,
+  "TP_dBTP": -0.8
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -28.6,
+ "loudest_50ms_dBFS": -6.0,
+ "snr_proxy_dB": 22.6,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 1658.056640625,
+ "rolloff99_Hz": 70,
+ "rolloff995_Hz": 81,
+ "centroid_Hz": 15,
+ "spectral_peak_Hz": 32.3,
+ "energy_above_16k_dB": -144.4
+}

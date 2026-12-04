@@ -1,0 +1,14 @@
+== {{int:filedesc}} ==
+{{Information
+|Description    ={{en|1=The wind is howling in a building}}
+|Source         ={{own}}
+|Author         =[[User:Tvabutzku1234|Tvabutzku1234]]
+|Date           =2011
+|Permission     =
+|other_versions =
+}}
+
+== {{int:license-header}} ==
+{{self|Cc-zero}}
+
+[[Category:Recordings of wind]]

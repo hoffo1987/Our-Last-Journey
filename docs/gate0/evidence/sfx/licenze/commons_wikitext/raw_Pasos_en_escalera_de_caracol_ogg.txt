@@ -1,0 +1,16 @@
+=={{int:filedesc}}==
+{{Information
+|description={{es|1=Sonido producido al subir y bajar en una escalera de caracol}}
+{{en|1=Sound produced when going up and down a spiral staircase}}
+|date=2022-08-24
+|source={{own}}
+|author=[[User:Hippocampuz|Hippocampuz]]
+|permission=
+|other versions=
+}}
+
+=={{int:license-header}}==
+{{self|cc-by-sa-4.0}}
+
+[[Category:Paisajes sonoros de México]]
+[[Category:Xochimilco Municipality]]

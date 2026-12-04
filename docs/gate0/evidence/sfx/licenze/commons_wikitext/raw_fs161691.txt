@@ -1,0 +1,18 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=Dolphins calling}}
+|date=July 24th, 2012
+|source=Freesound
+https://freesound.org/people/felix.blume/sounds/161691/
+|author=The user Felix.Blume
+https://freesound.org/people/felix.blume/
+|permission=
+|other versions=
+}}
+
+=={{int:license-header}}==
+{{cc-zero}}
+
+[[Category:Audio files of animal sounds]]
+[[Category:Underwater]]
+[[Category:Delphinidae]]

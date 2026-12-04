@@ -1,0 +1,16 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=Studio acoustic recording of a single mallet strike and natural decay on a hand-forged Nepalese bronze singing bowl (Full Moon collection, diameter 128 mm, weight 404 g). Its measured fundamental frequency is 346.3 Hz (musical note F4). Hand-forged in the Kathmandu Valley, Nepal, and recorded unprocessed (48 kHz, 16-bit) at JAMBATI Studio in Bratislava, Slovakia (https://jambati.eu/)}}
+|date=2026-11-17
+|source={{own}}
+|author=[[User:JAMBATI eu|JAMBATI eu]]
+|permission=
+|other versions=
+}}
+
+=={{int:license-header}}==
+{{self|cc-by-4.0}}
+
+[[Category:Singing bowls]]
+[[Category:Sound recording]]
+[[Category:Audio files]]

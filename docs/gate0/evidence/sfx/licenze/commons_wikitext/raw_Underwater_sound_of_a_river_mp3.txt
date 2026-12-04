@@ -1,0 +1,14 @@
+== {{int:filedesc}} ==
+{{Information
+|Description=Underwater sound of a river
+|Source={{own}}
+|Date=2018-12-30
+|Author= {{User:ComputerHotline/about}}
+|Permission={{cc-by-4.0}}
+|other_versions=
+}}
+[[Category:Videos taken with GoPro Hero3+]]
+[[Category:Savoureuse river at Belfort]]
+[[Category:Underwater acoustics]]
+[[Category:Sounds of rivers and streams]]
+[[Category:Sounds of water in France]]

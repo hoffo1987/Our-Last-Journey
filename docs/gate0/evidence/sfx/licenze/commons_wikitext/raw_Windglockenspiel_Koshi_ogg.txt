@@ -1,0 +1,13 @@
+=={{int:filedesc}}==
+{{Information
+|Description    = {{en|Sound of a wind chime with bell rods and the eight audible tones a1-d2-f2-g2-a2-d3-f3-a3.}}
+{{de|1=Klang eines Windglockenspiels mit Klangstäben und den acht hörbaren Tönen a'-d"-f"-g"-a"-d"'-f"'-a"'}}
+|Source         = {{Own}}
+|Author         = [[User:Membeth|Membeth]].
+|Date           = 2012-12-28
+}}
+
+=={{int:license-header}}==
+{{Self|Cc-zero}}
+
+[[Category:Audio files of wind chimes]]

@@ -1,0 +1,18 @@
+=={{int:filedesc}}==
+{{Information
+|description={{de|1=Der Stundenschlag der katholischen Herz-Jesu-Kirche in St. Georgen, Stadt St. Gallen}}
+|date=2024-06-06
+|source={{own}}
+|author=[[User:Matutinho|Martin Thurnherr]]
+|permission={{User:Matutinho/Template:Credits audio}}
+|other versions=
+}}
+
+{{object location|47|24|58.667|N|9|22|56.514|E}}
+=={{int:license-header}}==
+{{self|cc-by-sa-4.0|attribution=Martin Thurnherr}}
+
+[[Category:Bells in Switzerland]]
+[[Category:Herz-Jesu-Kirche St. Georgen]]
+[[Category:Audio files of church bells in Switzerland]]
+[[Category:GLAM-on-Tour Stiftsbibliothek St. Gallen 2024]]

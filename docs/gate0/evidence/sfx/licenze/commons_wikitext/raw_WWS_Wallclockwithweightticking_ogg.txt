@@ -1,0 +1,22 @@
+
+{{Information
+|Description={{en|<br />
+An office wall clock with weight in a wooden case. Most likely made in the Lečnik watchmaking shop in Celje and originating from the second half of the 20th century.<br />
+Recording was made in the Museum of Recent History, Celje. <br />
+Part of their permanent exhibitions is the Tradesmen’s Street dedicated to Celje’s industrial workers, local industrial traditions, workers’ culture and the value of their work. This includes a watchmaker&#039;s shop, where the master watchmaker Božo Godnik holds occasional demonstrations.<br />
+The master watchmaker Božo Godnik (*1946) has been around watches since his childhood because his father was also a famous local watchmaker. He learned the trade in his father&#039;s shop where he was also first employed. Later he continued his career in the watchmaking department of Zlatarna Celje, where he specialised in the making of wall clocks, which were very popular in the 1970s and 80s.<br />
+<br />
+Sound recordist: Dušan Oblak}}
+
+''Tags:'' Ticking/Wall clock/Weights
+|Source=[http://www.workwithsounds.eu/sound/wall-clock-with-weight-ticking/ Original at workwithsounds.eu]
+{{WWS cooperation project}}
+|Date=2015-03-25
+|Author=[[Commons:Work With Sounds|Work With Sounds]] / Technical Museum of Slovenia
+|Permission={{CC-BY 4.0}}
+{{PermissionTicket|id=2014082510012677}}
+|other_versions=
+}}
+
+[[Category:Sounds of machinery]]
+[[Category:Audio files from Work With Sounds]]

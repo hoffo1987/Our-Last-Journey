@@ -1,0 +1,12 @@
+a_kaelen_lpc.png             __remap    colori 140-> 21  dE76 medio  14.6  p95  30.0  alpha_identico=True tutti_in_palette=True
+a_kaelen_lpc.png             __remapFS  colori 140-> 35  dE76 medio  14.6  p95  47.2  alpha_identico=True tutti_in_palette=True
+b_lyra_ulpc.png              __remap    colori  19-> 14  dE76 medio  12.9  p95  38.4  alpha_identico=True tutti_in_palette=True
+b_lyra_ulpc.png              __remapFS  colori  19-> 28  dE76 medio  12.9  p95  38.0  alpha_identico=True tutti_in_palette=True
+c_armor2_skorpio.png         __remap    colori  10->  7  dE76 medio   8.3  p95  10.7  alpha_identico=True tutti_in_palette=True
+c_armor2_skorpio.png         __remapFS  colori  10-> 25  dE76 medio  10.3  p95  26.9  alpha_identico=True tutti_in_palette=True
+d_robot_redshrike.png        __remap    colori   6->  5  dE76 medio  19.3  p95  36.7  alpha_identico=True tutti_in_palette=True
+d_robot_redshrike.png        __remapFS  colori   6-> 12  dE76 medio  17.8  p95  36.7  alpha_identico=True tutti_in_palette=True
+e_wizard_calciumtrice.png    __remap    colori  14-> 13  dE76 medio  19.8  p95  30.6  alpha_identico=True tutti_in_palette=True
+e_wizard_calciumtrice.png    __remapFS  colori  14-> 25  dE76 medio  23.1  p95  47.7  alpha_identico=True tutti_in_palette=True
+f_hero_ansimuz.png           __remap    colori  15-> 11  dE76 medio  15.5  p95  27.0  alpha_identico=True tutti_in_palette=True
+f_hero_ansimuz.png           __remapFS  colori  15-> 21  dE76 medio  17.4  p95  40.8  alpha_identico=True tutti_in_palette=True

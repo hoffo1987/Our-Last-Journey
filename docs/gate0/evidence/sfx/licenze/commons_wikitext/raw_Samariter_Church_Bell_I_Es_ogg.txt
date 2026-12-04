@@ -1,0 +1,16 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=Chime of the church bell I (Es)}}
+|date=2020-05-27
+|source={{own}}
+|author=[[User:Pete w. View|Pete w. View]]
+|permission=
+|other versions=
+}}
+
+Berlin-Friedrichshain, Samariterplatz
+
+=={{int:license-header}}==
+{{self|cc-by-sa-4.0}}
+
+[[Category:Church bells in Berlin]]

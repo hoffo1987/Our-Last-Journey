@@ -1,0 +1,42 @@
+{
+ "slug": "oga_em_fields_01",
+ "label": "EM Fields 01.WAV",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/oga_em_fields/x/EM Fields 01.WAV",
+ "format": "wav",
+ "codec": "pcm_s16le",
+ "sample_rate": 44100,
+ "channels": 1,
+ "bits": 16,
+ "sample_fmt": "s16",
+ "duration_s": 21.287,
+ "bit_rate": "705616",
+ "size": "1877586",
+ "astats": {
+  "Peak level dB": "-11.994407",
+  "RMS level dB": "-32.928289",
+  "RMS trough dB": "-74.310794",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-inf",
+  "Bit depth": "14",
+  "DC offset": "-0.000075",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -31.7,
+  "LRA_LU": 9.4,
+  "TP_dBTP": -12.0
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -72.1,
+ "loudest_50ms_dBFS": -21.4,
+ "snr_proxy_dB": 50.8,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 18965.36865234375,
+ "rolloff99_Hz": 1809,
+ "rolloff995_Hz": 2622,
+ "centroid_Hz": 289,
+ "spectral_peak_Hz": 177.6,
+ "energy_above_16k_dB": -43.5
+}

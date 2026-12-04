@@ -1,0 +1,42 @@
+{
+ "slug": "oga_bamboo_swoosh",
+ "label": "swosh-01.flac",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/oga_bamboo_swoosh/x/swosh-01.flac",
+ "format": "flac",
+ "codec": "flac",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": "24",
+ "sample_fmt": "s32",
+ "duration_s": 0.277,
+ "bit_rate": "1388198",
+ "size": "48036",
+ "astats": {
+  "Peak level dB": "-0.134910",
+  "RMS level dB": "-17.743337",
+  "RMS trough dB": "-29.006375",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-29.486514",
+  "Bit depth": "23",
+  "DC offset": "-0.003598",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -70.0,
+  "LRA_LU": 0.0,
+  "TP_dBTP": -0.1
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -38.9,
+ "loudest_50ms_dBFS": -10.7,
+ "snr_proxy_dB": 28.3,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 14039.6484375,
+ "rolloff99_Hz": 490,
+ "rolloff995_Hz": 538,
+ "centroid_Hz": 135,
+ "spectral_peak_Hz": 32.3,
+ "energy_above_16k_dB": -52.6
+}

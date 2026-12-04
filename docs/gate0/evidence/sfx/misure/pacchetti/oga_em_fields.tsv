@@ -1,0 +1,9 @@
+file	codec	sr	ch	dur_s	peak_dBFS	samples_ge_0999	bw_-60dB_Hz
+EM Fields 01.WAV	pcm_s16le	44100	1	21.287	-11.99	0	14325
+EM Fields 02.WAV	pcm_s16le	44100	1	18.306	-11.99	0	4744
+EM Fields 03.wav	pcm_s16le	44100	1	20.481	-12.0	0	19744
+EM Fields 04.WAV	pcm_s16le	44100	1	13.533	-11.99	0	20416
+EM Fields 05.WAV	pcm_s16le	44100	1	12.791	-12.0	0	22050
+EM Fields 06.WAV	pcm_s16le	44100	1	18.563	-12.01	0	22050
+EM Fields 07.WAV	pcm_s16le	44100	1	34.807	-12.0	0	22042
+# files 7 | clipping files 0 | min/max dur 12.791 34.807

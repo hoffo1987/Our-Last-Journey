@@ -1,0 +1,23 @@
+== {{int:filedesc}} ==
+{{Information
+|Description={{en|<br>
+:'''Title''' Winding a music box
+:'''Artist''' ezwa
+:'''Original mp3 data''' Length:0:09 minutes (146.17 KB) Format:MP3 Mono 44kHz 128Kbps (CBR)
+:'''User tags''' Cogwheel, Cogwheels, Gear, Mechanism, music box, winding
+:'''Type''' Single Subject
+:'''PDSounds record number''' 142
+}}
+|Date =2007-04-18
+|Author = ezwa
+|Source = http://www.pdsounds.org/audio/download/142/winding_a_music_box.mp3
+* PDSounds description: http://www.pdsounds.org/sounds/winding_a_music_box
+*Transferred by [[User:Fæ|Fæ]]
+|Permission={{PD-pdsounds.org}}
+}}
+== {{int:license-header}} ==
+{{PD-author|ezwa}}
+[[Category:PDsounds.org]]
+[[Category:Sound files uploaded by Fæ]]
+[[Category:Unidentified sounds]]
+[[Category:Audio files of music boxes]]

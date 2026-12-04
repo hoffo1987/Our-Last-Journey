@@ -1,0 +1,18 @@
+== {{int:filedesc}} ==
+{{Spoken article
+|title= Clockwork
+|time= 2:15
+|user_name= Brinticus 
+|date= 2009-07-07
+|accent= North American English
+}}
+
+== {{int:license-header}} ==
+{{GFDL-with-disclaimers|migration=relicense}}
+
+== {{Original upload log}} ==
+{{original description page|en.wikipedia|Clockwork.ogg}}
+* 2009-07-07 17:43 [[:en:User:Brinticus|Brinticus]] 0×0× (821918 bytes) ''<nowiki>{{Spoken article |title= Clockwork |time= 2:15 |user_name= Brinticus  |date= 2009-07-07 |link_to_recorded_version= http://en.wikipedia.org/wiki/Clockwork |accent= North American English }} == Licensing: == {{GFDL-with-disclaimers}} <!-- This is the </nowiki>''
+
+[[Category:Unreviewed spoken articles - English]]
+[[Category:Audio versions of Wikipedia articles from 2009]]

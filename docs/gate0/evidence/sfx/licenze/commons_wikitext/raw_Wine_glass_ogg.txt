@@ -1,0 +1,24 @@
+== {{int:filedesc}} ==
+{{Information
+|Description={{en|<br>
+:'''Title''' wine glass
+:'''Artist''' hugh
+:'''Original mp3 data''' Length:0:07 minutes (106.98 KB) Format:MP3 Mono 44kHz 128Kbps (CBR)
+:'''User tags''' drinking, eating, glass, Kitchen, Liquid, Wine
+:'''Type''' Single Subject
+:'''PDSounds record number''' 575
+:'''Comment''' filling wine glass
+}}
+|Date =2008-05-10
+|Author = hugh
+|Source = http://www.pdsounds.org/audio/download/575/fillingwineglass.mp3
+* PDSounds description: http://www.pdsounds.org/sounds/wine_glass
+*Transferred by [[User:Fæ|Fæ]]
+|Permission={{PD-pdsounds.org}}
+}}
+== {{int:license-header}} ==
+{{PD-author|hugh}}
+[[Category:PDsounds.org]]
+[[Category:Sound files uploaded by Fæ]]
+[[Category:Sounds of water]]
+[[Category:Unidentified sounds]]

@@ -1,0 +1,42 @@
+{
+ "slug": "ia_aporee_wind_shetland",
+ "label": "ia_aporee_wind_shetland",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/ia_aporee_wind_shetland/original.mp3",
+ "format": "mp3",
+ "codec": "mp3",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": 0,
+ "sample_fmt": "fltp",
+ "duration_s": 1195.435,
+ "bit_rate": "320042",
+ "size": "47823715",
+ "astats": {
+  "Peak level dB": "-0.088760",
+  "RMS level dB": "-20.674662",
+  "RMS trough dB": "-75.554553",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-86.777969",
+  "Bit depth": "31",
+  "DC offset": "0.000006",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -26.3,
+  "LRA_LU": 7.0,
+  "TP_dBTP": -0.1
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -27.2,
+ "loudest_50ms_dBFS": -5.8,
+ "snr_proxy_dB": 21.5,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 5087.21923828125,
+ "rolloff99_Hz": 145,
+ "rolloff995_Hz": 221,
+ "centroid_Hz": 23,
+ "spectral_peak_Hz": 37.7,
+ "energy_above_16k_dB": -74.8
+}

@@ -1,0 +1,42 @@
+{
+ "slug": "ia_aporee_mine_drips",
+ "label": "ia_aporee_mine_drips",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/ia_aporee_mine_drips/original.mp3",
+ "format": "mp3",
+ "codec": "mp3",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": 0,
+ "sample_fmt": "fltp",
+ "duration_s": 83.753,
+ "bit_rate": "256391",
+ "size": "2684178",
+ "astats": {
+  "Peak level dB": "-7.746278",
+  "RMS level dB": "-40.265786",
+  "RMS trough dB": "-50.034685",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-40.594448",
+  "Bit depth": "30",
+  "DC offset": "0.000004",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -34.5,
+  "LRA_LU": 6.0,
+  "TP_dBTP": -6.1
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -49.1,
+ "loudest_50ms_dBFS": -26.4,
+ "snr_proxy_dB": 22.7,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 21506.28662109375,
+ "rolloff99_Hz": 17996,
+ "rolloff995_Hz": 18734,
+ "centroid_Hz": 5220,
+ "spectral_peak_Hz": 32.3,
+ "energy_above_16k_dB": -15.5
+}

@@ -1,0 +1,42 @@
+{
+ "slug": "oga_fantozzi_stone",
+ "label": "Fantozzi-StoneL1.flac",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/oga_fantozzi_stone/x/Fantozzi-footsteps/flac/Fantozzi-StoneL1.flac",
+ "format": "flac",
+ "codec": "flac",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": "16",
+ "sample_fmt": "s16",
+ "duration_s": 0.373,
+ "bit_rate": "794739",
+ "size": "37045",
+ "astats": {
+  "Peak level dB": "-0.010079",
+  "RMS level dB": "-20.155808",
+  "RMS trough dB": "-35.754475",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-31.751065",
+  "Bit depth": "15",
+  "DC offset": "0.000000",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -70.0,
+  "LRA_LU": 0.0,
+  "TP_dBTP": 0.0
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -34.4,
+ "loudest_50ms_dBFS": -12.4,
+ "snr_proxy_dB": 22.0,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 22044.61669921875,
+ "rolloff99_Hz": 9216,
+ "rolloff995_Hz": 10061,
+ "centroid_Hz": 2901,
+ "spectral_peak_Hz": 1518.1,
+ "energy_above_16k_dB": -58.8
+}

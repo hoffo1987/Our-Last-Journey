@@ -1,0 +1,42 @@
+{
+ "slug": "oga_metal_impact_bmaczero",
+ "label": "oga_metal_impact_bmaczero",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/oga_metal_impact_bmaczero/original_bong1.wav",
+ "format": "wav",
+ "codec": "pcm_s16le",
+ "sample_rate": 44100,
+ "channels": 1,
+ "bits": 16,
+ "sample_fmt": "s16",
+ "duration_s": 2.113,
+ "bit_rate": "705766",
+ "size": "186412",
+ "astats": {
+  "Peak level dB": "-0.837826",
+  "RMS level dB": "-20.134815",
+  "RMS trough dB": "-49.186013",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-48.301323",
+  "Bit depth": "15",
+  "DC offset": "-0.000006",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -19.0,
+  "LRA_LU": 0.0,
+  "TP_dBTP": -0.8
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -45.7,
+ "loudest_50ms_dBFS": -8.8,
+ "snr_proxy_dB": 36.9,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 15014.02587890625,
+ "rolloff99_Hz": 3833,
+ "rolloff995_Hz": 4958,
+ "centroid_Hz": 957,
+ "spectral_peak_Hz": 414.5,
+ "energy_above_16k_dB": -54.8
+}

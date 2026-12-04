@@ -1,0 +1,42 @@
+{
+ "slug": "oga_swishes_artisticdude",
+ "label": "swish-1.wav",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/oga_swishes_artisticdude/x/swishes/swish-1.wav",
+ "format": "wav",
+ "codec": "pcm_s24le",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": "24",
+ "sample_fmt": "s32",
+ "duration_s": 0.126,
+ "bit_rate": "2166941",
+ "size": "34138",
+ "astats": {
+  "Peak level dB": "-0.100467",
+  "RMS level dB": "-15.036494",
+  "RMS trough dB": "-21.299763",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-11.339903",
+  "Bit depth": "23",
+  "DC offset": "0.000454",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -70.0,
+  "LRA_LU": 0.0,
+  "TP_dBTP": -0.1
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -19.1,
+ "loudest_50ms_dBFS": -11.6,
+ "snr_proxy_dB": 7.6,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 17775.6591796875,
+ "rolloff99_Hz": 711,
+ "rolloff995_Hz": 1319,
+ "centroid_Hz": 255,
+ "spectral_peak_Hz": 193.8,
+ "energy_above_16k_dB": -42.7
+}

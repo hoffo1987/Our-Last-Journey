@@ -1,0 +1,673 @@
+[
+ {
+  "tipo": "pagina_candidato",
+  "slug": "gs_glass_breaking",
+  "url": "https://commons.wikimedia.org/wiki/File:Glass_breaking_(Gravity_Sound).wav",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/gs_glass_breaking.html",
+  "sha256": "523944072a30c6cbb1d21128f4e266ff94f70a77e80029fd5cde9e7af7fa7a60",
+  "recuperato_utc": "2026-12-04T03:05:54Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fcommons.wikimedia.org%2Fwiki%2FFile%3AGlass_breaking_%28Gravity_Sound%29.wav",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_aporee_chimes_solis",
+  "url": "https://archive.org/details/aporee_29034_33429",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_aporee_chimes_solis.html",
+  "sha256": "d91a1d8df14ff7e0f8e5ea0a6ca02836c35f31ea886d4b71e58236d11d027362",
+  "recuperato_utc": "2026-12-04T03:24:29Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2Faporee_29034_33429",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_aporee_chimes_solis.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_aporee_hydro_maebe",
+  "url": "https://archive.org/details/aporee_61134_70282",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_aporee_hydro_maebe.html",
+  "sha256": "aae195da5b4b31f7f856354e63aae9835efdc53f7a1281ce429b0924cb92f982",
+  "recuperato_utc": "2026-12-04T03:19:10Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2Faporee_61134_70282",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_aporee_hydro_maebe.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_aporee_mine_drips",
+  "url": "https://archive.org/details/aporee_11526_13578",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_aporee_mine_drips.html",
+  "sha256": "92d18f31d67e5b8db0e8dc99d049f4137ff3b42035df81a32fd688a5d60682ae",
+  "recuperato_utc": "2026-12-04T03:19:27Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2Faporee_11526_13578",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_aporee_mine_drips.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_aporee_towerclock_dubrovnik",
+  "url": "https://archive.org/details/aporee_8134_9907",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_aporee_towerclock_dubrovnik.html",
+  "sha256": "cdb6e148055e175b34266170e60efb4de6436183b3d70dd6765a252b5059dc61",
+  "recuperato_utc": "2026-12-04T03:24:35Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2Faporee_8134_9907",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_aporee_towerclock_dubrovnik.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_aporee_wind_shetland",
+  "url": "https://archive.org/details/aporee_58995_67702",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_aporee_wind_shetland.html",
+  "sha256": "5f5c47751c0c21ff2ce6e87ab9ae5b839bd16178939ecc8cb32411617be8a614",
+  "recuperato_utc": "2026-12-04T03:24:41Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2Faporee_58995_67702",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_aporee_wind_shetland.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_aporee_windchimes_moana",
+  "url": "https://archive.org/details/aporee_49442_56376",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_aporee_windchimes_moana.html",
+  "sha256": "c4a617beeda12e680df72383e5700247dd809da92527b17150496a63983db1cf",
+  "recuperato_utc": "2026-12-04T03:24:22Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2Faporee_49442_56376",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_aporee_windchimes_moana.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_sse_clock_timer",
+  "url": "https://archive.org/details/SSE_Library_CLOCKS",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_sse_clock_timer.html",
+  "sha256": "900f478a9dfb5144c89b18cf5b2228d3b5d8d83dbe414bc344f616912893052f",
+  "recuperato_utc": "2026-12-04T03:12:17Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_CLOCKS",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_sse_clock_timer.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_sse_elec_arc",
+  "url": "https://archive.org/details/SSE_Library_ELECTRICITY",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_sse_elec_arc.html",
+  "sha256": "78a431e6f7782a740de846765060389a595af2506607095f5981d2acc0707f6d",
+  "recuperato_utc": "2026-12-04T03:12:04Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_ELECTRICITY",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_sse_elec_arc.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_sse_fire_crackle",
+  "url": "https://archive.org/details/SSE_Library_FIRE",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_sse_fire_crackle.html",
+  "sha256": "26c581240a02c261f1d168fef29d1337d3aa1d28ec2bd3ec4df42eb08ddfa6e8",
+  "recuperato_utc": "2026-12-04T03:12:10Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_FIRE",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_sse_fire_crackle.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_sse_glass_bell",
+  "url": "https://archive.org/details/SSE_Library_BELLS",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_sse_glass_bell.html",
+  "sha256": "d8c661f86053341a912b0114a58a5b2fee7aa03a6daa1e5020335b50c11965d6",
+  "recuperato_utc": "2026-12-04T03:11:57Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_BELLS",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_sse_glass_bell.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_sse_glass_break",
+  "url": "https://archive.org/details/SSE_Library_GLASS",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_sse_glass_break.html",
+  "sha256": "a740bf83589e544ad1d722ec1cb98c86b013bdbe05a774184abc3c35d6e26f21",
+  "recuperato_utc": "2026-12-04T03:11:48Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_GLASS",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_sse_glass_break.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_sse_metal_hits",
+  "url": "https://archive.org/details/SSE_Library_METAL",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_sse_metal_hits.html",
+  "sha256": "751fb625a076df897130473da80f3940e4a10c9f34fe8453b9f7eb059f782d7e",
+  "recuperato_utc": "2026-12-04T03:12:23Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_METAL",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_sse_metal_hits.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_sse_wind_whistling",
+  "url": "https://archive.org/details/SSE_Library_WIND",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_sse_wind_whistling.html",
+  "sha256": "30662781b6268c0c28d51080b9db49c20555c2ac2f6bf80e3e83f3a4e638c7c9",
+  "recuperato_utc": "2026-12-04T03:12:30Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_WIND",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_sse_wind_whistling.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "ia_thenoiser_underwater",
+  "url": "https://archive.org/details/UnderwaterSounds-SollefteaSwedenExpedition-July2010",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_thenoiser_underwater.html",
+  "sha256": "52842e85c99624fb1d739c0f2f05d7800de6067ea056c95f218b80d63f00b9d6",
+  "recuperato_utc": "2026-12-04T03:19:21Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FUnderwaterSounds-SollefteaSwedenExpedition-July2010",
+  "extra": "docs/gate0/evidence/sfx/licenze/ia_thenoiser_underwater.ia_metadata.json"
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "oga_bamboo_swoosh",
+  "url": "https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_bamboo_swoosh.html",
+  "sha256": "b63056237b9d41c484187602181d33fb02d28ac80896ad28fe6faec5d90bc02b",
+  "recuperato_utc": "2026-12-04T03:10:01Z",
+  "wayback": "http://web.archive.org/web/20261120051226/https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes",
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fswish-bamboo-stick-weapon-swhoshes",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "oga_bell_ding_pwl",
+  "url": "https://opengameart.org/content/bell-dingschimes",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_bell_ding_pwl.html",
+  "sha256": "f82b3febc438073ca7f4dc004ea558e6880951a7d21dcc3849332883bcb47afa",
+  "recuperato_utc": "2026-12-04T03:24:54Z",
+  "wayback": "http://web.archive.org/web/20261128193614/https://opengameart.org/content/bell-dingschimes",
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fbell-dingschimes",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "oga_church_bell_qubodup",
+  "url": "https://opengameart.org/content/church-bell",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_church_bell_qubodup.html",
+  "sha256": "0eca87bfad05025763851da43cf6d945a8217f3929d708ae9dd55ec9ddd52ae9",
+  "recuperato_utc": "2026-12-04T03:19:41Z",
+  "wayback": "http://web.archive.org/web/20260512203116/https://opengameart.org/content/church-bell",
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fchurch-bell",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "oga_em_fields",
+  "url": "https://opengameart.org/content/em-fields-pack-1",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_em_fields.html",
+  "sha256": "799238cd6668a0338c90c93e353b1aab651ba8640c411002190690164ad00c87",
+  "recuperato_utc": "2026-12-04T03:10:08Z",
+  "wayback": "http://web.archive.org/web/20260906020715/https://opengameart.org/content/em-fields-pack-1",
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fem-fields-pack-1",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "oga_fantozzi_stone",
+  "url": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_fantozzi_stone.html",
+  "sha256": "6f79edad74d90799219dfd2933e9f1a3de26ca330fc72351ca8356ccbba3aac3",
+  "recuperato_utc": "2026-12-04T03:10:05Z",
+  "wayback": "http://web.archive.org/web/20261128203537/https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Ffantozzis-footsteps-grasssand-stone",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "oga_fireplace_pagdev",
+  "url": "https://opengameart.org/content/fireplace-sound-loop",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_fireplace_pagdev.html",
+  "sha256": "80007cd080d235328b1766f2132c17911db91132bff5356dfaa79207b1b18b15",
+  "recuperato_utc": "2026-12-04T03:19:35Z",
+  "wayback": "http://web.archive.org/web/20261128225528/https://opengameart.org/content/fireplace-sound-loop",
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Ffireplace-sound-loop",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "oga_footsteps_surfaces",
+  "url": "https://opengameart.org/content/footsteps-on-different-surfaces",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_footsteps_surfaces.html",
+  "sha256": "dbb3665db54df2e585f25c6af4d46dbea030a4ba567882fa0b2eba906f17446a",
+  "recuperato_utc": "2026-12-04T03:24:51Z",
+  "wayback": "http://web.archive.org/web/20261020192211/https://opengameart.org/content/footsteps-on-different-surfaces",
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Ffootsteps-on-different-surfaces",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "oga_glass_break_tinyworlds",
+  "url": "https://opengameart.org/content/glass-break",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_glass_break_tinyworlds.html",
+  "sha256": "d281be31c6067d2c17b0a038cc088fe108e01b30d573a8f7f7681cd9a7ee15d6",
+  "recuperato_utc": "2026-12-04T03:10:11Z",
+  "wayback": "http://web.archive.org/web/20261002132812/https://opengameart.org/content/glass-break",
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fglass-break",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "oga_metal_impact_bmaczero",
+  "url": "https://opengameart.org/content/metal-impact-sounds",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_metal_impact_bmaczero.html",
+  "sha256": "8071476c7151843f5b44fbd3ee9e9323628f9d010a4375a523704375d6407c12",
+  "recuperato_utc": "2026-12-04T03:19:44Z",
+  "wayback": "http://web.archive.org/web/20261128225717/https://opengameart.org/content/metal-impact-sounds",
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fmetal-impact-sounds",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "oga_swishes_artisticdude",
+  "url": "https://opengameart.org/content/swishes-sound-pack",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_swishes_artisticdude.html",
+  "sha256": "84ae0c8ee89ca43e58c250ab00744bc949d21d80a1308ebc6d3bd7e477267bf4",
+  "recuperato_utc": "2026-12-04T03:09:58Z",
+  "wayback": "http://web.archive.org/web/20261128194532/https://opengameart.org/content/swishes-sound-pack",
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fswishes-sound-pack",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "oga_sword_starninjas",
+  "url": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_sword_starninjas.html",
+  "sha256": "2384b59d4cd99120d8671550b838b043427c5b158f07f0ae64c94d82fa07df4a",
+  "recuperato_utc": "2026-12-04T03:09:55Z",
+  "wayback": "http://web.archive.org/web/20261128203950/https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2F20-sword-sound-effects-attacks-and-clashes",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "oga_ticking_clock_bart",
+  "url": "https://opengameart.org/content/ticking-clock",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_ticking_clock_bart.html",
+  "sha256": "a99529c6a9f007226c6d8a89810d4e768b89af975f13d6699ed58f17874f19b6",
+  "recuperato_utc": "2026-12-04T03:19:39Z",
+  "wayback": "http://web.archive.org/web/20261120065102/https://opengameart.org/content/ticking-clock",
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fticking-clock",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_candidato",
+  "slug": "oga_water_drips_lamoot",
+  "url": "https://opengameart.org/content/ambient-water-drips",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_water_drips_lamoot.html",
+  "sha256": "a9220bc2934dac1f893abd9c7511143b3e25f6e2912dff4e8ce92e0db6c90f3d",
+  "recuperato_utc": "2026-12-04T03:19:31Z",
+  "wayback": "http://web.archive.org/web/20261024104809/https://opengameart.org/content/ambient-water-drips",
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fambient-water-drips",
+  "extra": null
+ },
+ {
+  "tipo": "pagina_commons_file_bloccato_429",
+  "slug": "gs_flick_glass",
+  "url": "https://commons.wikimedia.org/wiki/File:Flick_a_glass_(Gravity_Sound).wav",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_pagine_senza_file/gs_flick_glass.html",
+  "sha256": "5b8e03c5d45f1d99981789f9fa9e8addd54e348fccbd1d04d196add77d79ebfc",
+  "recuperato_utc": "2026-12-04T03:11:00Z",
+  "wayback": null,
+  "wayback_api": "https://archive.org/wayback/available?url=https%3A%2F%2Fcommons.wikimedia.org%2Fwiki%2FFile%3AFlick_a_glass_%28Gravity_Sound%29.wav"
+ },
+ {
+  "tipo": "pagina_commons_file_bloccato_429",
+  "slug": "gs_glass_breaking_2",
+  "url": "https://commons.wikimedia.org/wiki/File:Glass_breaking_2_(Gravity_Sound).wav",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_pagine_senza_file/gs_glass_breaking_2.html",
+  "sha256": "1520ac419158b7736bd9514585e8d22b3d1a978a169a44cba39e8a1aa04028f0",
+  "recuperato_utc": "2026-12-04T03:09:36Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "141225_MF_Klingl_solo_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3A141225_MF_Klingl_solo.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_141225_MF_Klingl_solo_ogg.txt",
+  "sha256": "6545fb2c0dd1661294db954154c89ec8688191b3161d9ddbe1ea240fd6106830",
+  "recuperato_utc": "2026-12-04T03:00:29Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "223959_klankbeeld_pendulum_slow_ten_o_clock_wav",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3A223959_klankbeeld_pendulum-slow-ten-o-clock.wav&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_223959_klankbeeld_pendulum_slow_ten_o_clock_wav.txt",
+  "sha256": "abd02b8e8b0e17beb65833a6d51c29a686b9180ceca964a39f93d88b48ab4feb",
+  "recuperato_utc": "2026-12-04T03:01:45Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Barbican_Conservatory_Sonic_Release_Part_A_hydrophone_in_pond_wav",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3ABarbican_Conservatory_Sonic_Release_%E2%80%93_Part_A_%E2%80%93_hydrophone_in_pond.wav&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Barbican_Conservatory_Sonic_Release_Part_A_hydrophone_in_pond_wav.txt",
+  "sha256": "204cd43ac40bb167b08bc97d013f234acc21d6878ec170ab9a94fd57f437a046",
+  "recuperato_utc": "2026-12-04T03:01:25Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Binaural_Cuencos_de_Cuarzo_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3ABinaural_Cuencos_de_Cuarzo.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Binaural_Cuencos_de_Cuarzo_ogg.txt",
+  "sha256": "184cb2d784eba4e534ced70e28963a50e3e9858949f938a2c67b9a8e3ef18dd8",
+  "recuperato_utc": "2026-12-04T03:00:49Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Campane_Dardine_Angelus_Mezzogiorno_wav",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3ACampane_Dardine_-_Angelus_Mezzogiorno.wav&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Campane_Dardine_Angelus_Mezzogiorno_wav.txt",
+  "sha256": "570ad09a3a47fcf90b2f64f66c5eb00136e16d8425b5cd5713ffb96cc33c4c50",
+  "recuperato_utc": "2026-12-04T03:00:21Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Campfire_sound_ambience_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3ACampfire_sound_ambience.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Campfire_sound_ambience_ogg.txt",
+  "sha256": "49d85cd4d78f73c1267f205f5a2f96a6b8ab869352adf18ac837d61470751a5a",
+  "recuperato_utc": "2026-12-04T03:01:05Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Church_bells_dying_away_of_St_Ursula_Cologne_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AChurch_bells_dying_away_of_St_Ursula_Cologne.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Church_bells_dying_away_of_St_Ursula_Cologne_ogg.txt",
+  "sha256": "55f40c0379b40de898fff4b18ed208d3f2af537f338586d9e518ccbed6fe3789",
+  "recuperato_utc": "2026-12-04T03:00:25Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Clockwork_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AClockwork.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Clockwork_ogg.txt",
+  "sha256": "0cadc227e1713dd8373fe3e77347820e43789036e58f71e532d390c7262ef464",
+  "recuperato_utc": "2026-12-04T03:01:41Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Electric_Shock_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AElectric_Shock.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Electric_Shock_ogg.txt",
+  "sha256": "4ba506030f94db598db81c972e1a72bbd413a7eda8ae45da5ae75b017dcf1a38",
+  "recuperato_utc": "2026-12-04T03:01:13Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Howling_wind_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AHowling_wind.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Howling_wind_ogg.txt",
+  "sha256": "b2a206ab98fdc4042561a5002cd42457a641a24957dd7d26b9a6aa23c91d57ab",
+  "recuperato_utc": "2026-12-04T03:01:29Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Japanese_rin_played_as_friction_idiophone_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AJapanese_rin_played_as_friction_idiophone.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Japanese_rin_played_as_friction_idiophone_ogg.txt",
+  "sha256": "12cd31771f111c11c57fdedbad75036838978dafb66c162c9b7272333bd5dce9",
+  "recuperato_utc": "2026-12-04T03:00:53Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Massie_Wireless_Station_PJ_Spark_Sound_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AMassie_Wireless_Station_%22PJ%22_Spark_Sound.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Massie_Wireless_Station_PJ_Spark_Sound_ogg.txt",
+  "sha256": "c56d80991d3c6acd304e1a53ff3ef848272fdd4eae98c9c146077353258dea59",
+  "recuperato_utc": "2026-12-04T03:01:17Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Metal_Clanging_Noises_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AMetal_Clanging_Noises.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Metal_Clanging_Noises_ogg.txt",
+  "sha256": "b855a94da8dc57465ca481f1c8eb9423170e54d856e97d0319dcdc02b3b3c8e2",
+  "recuperato_utc": "2026-12-04T03:00:57Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Music_box_notes_1_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AMusic_box_notes_1.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Music_box_notes_1_ogg.txt",
+  "sha256": "a1da5779952713536febaa108d0da918dce9ddd73154c4fac9179cae4bf27e75",
+  "recuperato_utc": "2026-12-04T03:00:41Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Pasos_en_escalera_de_caracol_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3APasos_en_escalera_de_caracol.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Pasos_en_escalera_de_caracol_ogg.txt",
+  "sha256": "2b94b166d06b569b5d34453d54f8442e371827c02126882ff5a704254e5a077e",
+  "recuperato_utc": "2026-12-04T03:01:33Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "R_hrenglocken_Windspiel_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AR%C3%B6hrenglocken_%28Windspiel%29.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_R_hrenglocken_Windspiel_ogg.txt",
+  "sha256": "8f9fa848737cdfa9bbea240888bfd377e7f84fbfa884a523abc68a38882e1ed7",
+  "recuperato_utc": "2026-12-04T03:00:33Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Samariter_Church_Bell_I_Es_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3ASamariter_Church_Bell_I_%28Es%29.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Samariter_Church_Bell_I_Es_ogg.txt",
+  "sha256": "6ac30b07f02f564327356989f2bae4838838ce769f0d05ce90a2fadfc88aedec",
+  "recuperato_utc": "2026-12-04T03:00:13Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Sound_effect_of_cleaning_broken_and_shattered_glass_wav",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3ASound_effect_of_cleaning_broken_and_shattered_glass.wav&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Sound_effect_of_cleaning_broken_and_shattered_glass_wav.txt",
+  "sha256": "301559eb6322a4a4f24a0d8d4b0e2382f9c623ca330c7dcb3ac28936e8249933",
+  "recuperato_utc": "2026-12-04T03:00:05Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Sound_of_cracking_ice_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3ASound_of_cracking_ice.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Sound_of_cracking_ice_ogg.txt",
+  "sha256": "06b4533ba96351b7e56953bdbe21ef127106a659794c1457626134d48199c3c0",
+  "recuperato_utc": "2026-12-04T03:01:49Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Sound_recording_of_a_hand_forged_Nepalese_Full_Moon_singing_bowl_346_3_Hz_F4_wav",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3ASound_recording_of_a_hand-forged_Nepalese_Full_Moon_singing_bowl_%28346.3_Hz%2C_F4%29.wav&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Sound_recording_of_a_hand_forged_Nepalese_Full_Moon_singing_bowl_346_3_Hz_F4_wav.txt",
+  "sha256": "49fd360e193d544a5a25253243f6b0fa0a9db5cb893d49618f9cda7ca66a76b5",
+  "recuperato_utc": "2026-12-04T03:02:01Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Strike_of_the_hour_of_St_Georgen_church_in_St_Gallen_SG_01_wav",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AStrike_of_the_hour_of_St._Georgen_church_in_St._Gallen_SG_01.wav&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Strike_of_the_hour_of_St_Georgen_church_in_St_Gallen_SG_01_wav.txt",
+  "sha256": "37ba530020df934c86c520dbac9c8da1f1e2e52dd9646f79a34ef2ea30a754bf",
+  "recuperato_utc": "2026-12-04T03:00:17Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Tools_Ratchet_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3ATools_Ratchet.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Tools_Ratchet_ogg.txt",
+  "sha256": "29ca34a9fc59f29c1b8a5495e3d29cb407336a38fbc6ce8759d2de3acc101113",
+  "recuperato_utc": "2026-12-04T03:01:53Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Underwater_sound_of_a_river_mp3",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AUnderwater_sound_of_a_river.mp3&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Underwater_sound_of_a_river_mp3.txt",
+  "sha256": "e1a77cb7490ef8a4403d6b75d9ec04e3a36421c56988f9b3b5f3eba74e8f5091",
+  "recuperato_utc": "2026-12-04T03:01:57Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "WWS_Blacksmith8217sanvil_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AWWS_Blacksmith8217sanvil.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_WWS_Blacksmith8217sanvil_ogg.txt",
+  "sha256": "de8449db24951010f3b4556c17d2a9f71e4bbe0edf0fec78bd7d3668f5388cb4",
+  "recuperato_utc": "2026-12-04T03:01:01Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "WWS_Fireoftheforge_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AWWS_Fireoftheforge.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_WWS_Fireoftheforge_ogg.txt",
+  "sha256": "6d6072e9ae7a1608b99fa84b7daefb661c3afef73e060de6e447c6f3efc25aa1",
+  "recuperato_utc": "2026-12-04T03:01:09Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "WWS_Wallclockwithweightticking_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AWWS_Wallclockwithweightticking.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_WWS_Wallclockwithweightticking_ogg.txt",
+  "sha256": "fd43d1572732b8b484e29d9c78b977f0fc88a562254c69d8237b4af27c14fa6b",
+  "recuperato_utc": "2026-12-04T03:01:37Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Water_drops_dripping_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AWater_drops_dripping.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Water_drops_dripping_ogg.txt",
+  "sha256": "298807afd963c9be743b95ba615e6e95f506649d3ff541e7bad912e15a989fc7",
+  "recuperato_utc": "2026-12-04T03:01:21Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Windglockenspiel_Koshi_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AWindglockenspiel.Koshi.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Windglockenspiel_Koshi_ogg.txt",
+  "sha256": "4f11290eeccb5a1c97c9b7aa945b8747c7339b93a514f701ef7d9aa603d9607e",
+  "recuperato_utc": "2026-12-04T03:00:37Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Winding_a_music_box_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AWinding_a_music_box.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Winding_a_music_box_ogg.txt",
+  "sha256": "28d369336fb709c20071bc98117071d344272c5f84a71662333840854de17aa4",
+  "recuperato_utc": "2026-12-04T03:00:45Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "Wine_glass_ogg",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File%3AWine_glass.ogg&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_Wine_glass_ogg.txt",
+  "sha256": "a37aecc151d7c6d54faae73849d7070d7153da5b3103ead7a69f8a8b824cc717",
+  "recuperato_utc": "2026-12-04T03:00:09Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "fs161691",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File:161691_felixblume_dolphin-screaming-underwater-in-caribbean-sea-mexico.wav&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_fs161691.txt",
+  "sha256": "86486a8f98a909f0f4899adc4ace6bf009afe66b944cde2bd3abc0ef6ae8c1d4",
+  "recuperato_utc": "2026-12-04T02:58:01Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "wikitext_commons",
+  "slug": "fs415061",
+  "url": "https://commons.wikimedia.org/w/index.php?title=File:415061_gsb1039_clock-chime-tubebells-handbells-vibes.wav&action=raw",
+  "evidenza": "docs/gate0/evidence/sfx/licenze/commons_wikitext/raw_fs415061.txt",
+  "sha256": "39b7818296d6af059819bf63152577012ad8666106c949b40bcbda4415798a08",
+  "recuperato_utc": "2026-12-04T02:57:58Z",
+  "wayback": null,
+  "wayback_api": null
+ },
+ {
+  "tipo": "file_licenza_nell_archivio",
+  "slug": "oga_footsteps_surfaces",
+  "url": null,
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_footsteps_surfaces.wood_license_dallo_zip.txt",
+  "sha256": "c1942e54d1b47535f60414577fa47d4af54ce3d6156e8d14db90f24fa6f1012b",
+  "recuperato_utc": null,
+  "nota": "estratto da original_footsteps_0.zip (vedi candidati_record.json)"
+ },
+ {
+  "tipo": "documento_aggiuntivo",
+  "slug": "oga_bamboo_swoosh.readme_dal_7z.txt",
+  "url": null,
+  "evidenza": "docs/gate0/evidence/sfx/licenze/oga_bamboo_swoosh.readme_dal_7z.txt",
+  "sha256": "35ae9715f58c6ff867c71ed80e36b568915915808f9b2cd660465d7039e008f6"
+ },
+ {
+  "tipo": "documento_aggiuntivo",
+  "slug": "ia_sse_PROVENIENZA_sound-effect-libraries-red-gold-sunset-editorial.metadata.json",
+  "url": null,
+  "evidenza": "docs/gate0/evidence/sfx/licenze/ia_sse_PROVENIENZA_sound-effect-libraries-red-gold-sunset-editorial.metadata.json",
+  "sha256": "d5a107938825e83e854e77952a41d5cf9dc45772726fef3c50e1d824c56a32de"
+ }
+]

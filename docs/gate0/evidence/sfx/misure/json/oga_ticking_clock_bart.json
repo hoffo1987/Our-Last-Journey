@@ -1,0 +1,42 @@
+{
+ "slug": "oga_ticking_clock_bart",
+ "label": "oga_ticking_clock_bart",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/oga_ticking_clock_bart/original_ticking_clock.wav",
+ "format": "wav",
+ "codec": "pcm_f32le",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": 32,
+ "sample_fmt": "flt",
+ "duration_s": 8.0,
+ "bit_rate": "2822588",
+ "size": "2822588",
+ "astats": {
+  "Peak level dB": "-5.382416",
+  "RMS level dB": "-33.383133",
+  "RMS trough dB": "-60.671475",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-51.632746",
+  "Bit depth": "31",
+  "DC offset": "-0.000718",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -28.7,
+  "LRA_LU": 1.2,
+  "TP_dBTP": -5.3
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -56.3,
+ "loudest_50ms_dBFS": -23.0,
+ "snr_proxy_dB": 33.4,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 22050.0,
+ "rolloff99_Hz": 9388,
+ "rolloff995_Hz": 11219,
+ "centroid_Hz": 898,
+ "spectral_peak_Hz": 640.6,
+ "energy_above_16k_dB": -31.7
+}

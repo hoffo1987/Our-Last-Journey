@@ -1,0 +1,18 @@
+=={{int:filedesc}}==
+{{Information
+|description=
+{{it|1=Suono della campana maggiore per l'Angelus di mezzogiorno. Chiesa San Marcello a Dardine, Predaia, Trentino-Alto Adige, Italia. }}
+{{en|1=Sound of ringing of the major church bell for the midday Angelus. Church San Marcello in Dardine, Predaia, Trentino-Alto Adige, Italy.}}
+|date=2022-01-22
+|source={{own}}
+|author=[[User:Cirolini P|Cirolini P]]
+|permission=
+|other versions=
+}}
+
+=={{int:license-header}}==
+{{self|cc-zero}}
+
+[[Category:San Marcello (Dardine, Predaia)]]
+[[Category:Audio files of church bells in Italy]]
+[[Category:Audio files of Angelus]]

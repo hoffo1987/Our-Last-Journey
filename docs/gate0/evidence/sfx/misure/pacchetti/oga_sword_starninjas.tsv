@@ -1,0 +1,12 @@
+file	codec	sr	ch	dur_s	peak_dBFS	samples_ge_0999	bw_-60dB_Hz
+sword_clash.1.ogg	vorbis	44100	2	1.033	6.03	825	16834
+sword_clash.10.ogg	vorbis	44100	2	0.848	3.62	92	18280
+sword_clash.2.ogg	vorbis	44100	2	0.801	4.25	318	18288
+sword_clash.3.ogg	vorbis	44100	2	0.929	4.44	182	18060
+sword_clash.4.ogg	vorbis	44100	2	0.917	5.66	80	16361
+sword_clash.5.ogg	vorbis	44100	2	0.662	4.88	308	17974
+sword_clash.6.ogg	vorbis	44100	2	1.324	4.23	188	18068
+sword_clash.7.ogg	vorbis	44100	2	1.173	3.19	25	17948
+sword_clash.8.ogg	vorbis	44100	2	1.022	5.11	176	18297
+sword_clash.9.ogg	vorbis	44100	2	1.091	0.66	2	17674
+# files 10 | clipping files 10 | min/max dur 0.662 1.324

@@ -1,0 +1,42 @@
+{
+ "slug": "oga_sword_starninjas",
+ "label": "sword_clash.1.ogg",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/oga_sword_starninjas/x/sword_clash.1.ogg",
+ "format": "ogg",
+ "codec": "vorbis",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": 0,
+ "sample_fmt": "fltp",
+ "duration_s": 1.033,
+ "bit_rate": "127677",
+ "size": "16491",
+ "astats": {
+  "Peak level dB": "6.028153",
+  "RMS level dB": "-15.017765",
+  "RMS trough dB": "-65.557304",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-53.104537",
+  "Bit depth": "32",
+  "DC offset": "-0.015656",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -6.1,
+  "LRA_LU": 0.0,
+  "TP_dBTP": 6.8
+ },
+ "samples_ge_0999": 825,
+ "longest_fullscale_run": 4,
+ "noise_floor_p10_dBFS_50ms": -57.6,
+ "loudest_50ms_dBFS": -3.1,
+ "snr_proxy_dB": 54.5,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 16849.7314453125,
+ "rolloff99_Hz": 15294,
+ "rolloff995_Hz": 15698,
+ "centroid_Hz": 8013,
+ "spectral_peak_Hz": 10545.9,
+ "energy_above_16k_dB": -25.1
+}

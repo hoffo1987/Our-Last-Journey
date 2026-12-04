@@ -1,0 +1,12 @@
+{{Information
+|Description    ={{en|1=Japanese rin played as [[:en:friction idiophone|friction idiophone]]}}
+|Source         ={{own}}
+|Author         =[[User:MichaelMaggs|MichaelMaggs]]
+|Date           =2017-11-20
+|Permission     ={{self|cc-by-sa-4.0}}
+|other_versions =
+}}
+[[Category:Audio files of bells]]
+[[Category:Standing bells]]
+[[Category:Musical instruments of Japan]]
+[[Category:Singing bowls]]

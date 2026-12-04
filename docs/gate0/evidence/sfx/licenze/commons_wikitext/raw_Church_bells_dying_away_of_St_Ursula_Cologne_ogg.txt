@@ -1,0 +1,15 @@
+== {{int:filedesc}} ==
+{{Information
+|Description={{en|1=Church bells dying away of St Ursula, Cologne.}}
+|Source={{own}}
+|Author=[[User:Teacoolish|T.Voekler]]
+|Date=2008-05-12
+|Permission=
+|other_versions=
+}}
+{{Object location|50|56|44.3|N|6|57|15.3|E}}
+== {{int:license-header}} ==
+{{cc-by-sa-3.0}}
+
+[[Category:St. Ursula (Köln)]]
+[[Category:Audio files of church bells in Cologne]]

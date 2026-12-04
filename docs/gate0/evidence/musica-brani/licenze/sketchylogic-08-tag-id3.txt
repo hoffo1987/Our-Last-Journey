@@ -1,0 +1,11 @@
+TAG:title=Taste My Blade
+TAG:artist=Sketchy Logic
+TAG:album=War of the Arcane
+TAG:date=2011
+TAG:ID3 v1 Comment=Attribution-Noncommercial-Shar
+TAG:genre=(255)
+TAG:publisher=Jamendo
+TAG:comment=http://www.jamendo.com Attribution-Noncommercial-Share Alike 3.0
+TAG:copyright=2011-02-01T21:22:56+01:00 Sketchy Logic. Licensed to the public under http://creativecommons.org/licenses/by-nc-sa/3.0/ verify at http://www.jamendo.comalbum/84575/
+TAG:encoded_by=Jamendo : http://www.jamendo.com | LAME
+TAG:TDTG=2012-01-19T08:35:27

@@ -1,0 +1,14 @@
+ULPC credits-metadata: 755 voci (file/cartelle di layer). Classe di licenza piu permissiva fra quelle ammesse dal produttore:
+   310  CC-BY-SA (share-alike)
+   217  SOLO OGA-BY (fuori lista)
+   134  CC-BY (nessun SA)
+    60  CC0
+    34  solo GPL/OGA-BY (fuori lista)
+
+Layer usati nei composti del contact sheet LPC (corrispondenza esatta del campo "file" nei metadati ULPC):
+  body/bodies/female, body/bodies/male | OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0 | Redshrike, wulax, makrohn, bluecarrot16, BenCreating, ElizaWy, ecc.
+  head/heads/human/female, head/heads/human/male | OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0 | bluecarrot16, BenCreating, Redshrike
+  torso/clothes/robe | CC-BY-SA 3.0, GPL 3.0 | Luke Mehl
+  hair/long | CC-BY-SA 3.0, GPL 3.0 | JaidynReiman, Manuel Riecke (MrBeast)
+  body/wings/feathered | SOLO OGA-BY 3.0 (fuori dalla lista ammessa) | ElizaWy, Redshrike, JaidynReiman
+  eyes/human/adult (occhi blu di Lyra) | NESSUNA voce "eyes/human" trovata nei metadati credits: provenienza da verificare (o sostituire con occhi della testa/ridipinti)

@@ -1,0 +1,13 @@
+gs_flick_glass|File:Flick a glass (Gravity Sound).wav
+cm_quartz_bowls|File:Binaural Cuencos de Cuarzo.ogg
+cm_dardine_angelus|File:Campane Dardine - Angelus Mezzogiorno.wav
+cm_massie_spark|File:Massie Wireless Station "PJ" Spark Sound.ogg
+wws_wallclock_winding|File:WWS Wallclockwithweightwinding.ogg
+cm_koshi|File:Windglockenspiel.Koshi.ogg
+cm_howling_wind|File:Howling wind.ogg
+gs_wooden_bridge|File:Walking on small wooden bridge (Gravity Sound).wav
+cm_barbican_hydro|File:Barbican Conservatory Sonic Release – Part A – hydrophone in pond.wav
+cm_campfire_glaneur|File:Campfire sound ambience.ogg
+wws_anvil|File:WWS Blacksmith8217sanvil.ogg
+cm_water_drops|File:Water drops dripping.ogg
+cm_stgeorgen_strike|File:Strike of the hour of St. Georgen church in St. Gallen SG 01.wav

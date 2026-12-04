@@ -1,0 +1,14 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=This is a recording made of recreation of the spark transmitter of the Massie Wireless Station "PJ" spark gap transmitter made by Dr. John S. Belrose, VE2CV. The Morse code messages is "CQ DE PJ" which means "calling all stations this is PJ." There is an image of the spark gap arcing at [[:File:Massie spark gap.jpg]]}}
+|date=2019-06-01
+|source={{own}}
+|author=[[User:Djringjr|Djringjr]]
+|permission=
+|other versions=
+}}
+
+=={{int:license-header}}==
+{{self|cc-by-4.0}}
+
+[[Category:Massie Wireless Station]]

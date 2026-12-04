@@ -1,0 +1,188 @@
+{
+ "https://commons.wikimedia.org/wiki/File:Glass_breaking_(Gravity_Sound).wav": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fcommons.wikimedia.org%2Fwiki%2FFile%3AGlass_breaking_%28Gravity_Sound%29.wav",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://archive.org/details/SSE_Library_CLOCKS": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_CLOCKS",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://archive.org/details/SSE_Library_ELECTRICITY": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_ELECTRICITY",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://archive.org/details/SSE_Library_FIRE": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_FIRE",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://archive.org/details/SSE_Library_BELLS": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_BELLS",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://archive.org/details/SSE_Library_GLASS": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_GLASS",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://archive.org/details/SSE_Library_METAL": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_METAL",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://archive.org/details/SSE_Library_WIND": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FSSE_Library_WIND",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fswish-bamboo-stick-weapon-swhoshes",
+  "api_status": 200,
+  "closest": "http://web.archive.org/web/20261120051226/https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes",
+  "timestamp": "20261120051226"
+ },
+ "https://opengameart.org/content/em-fields-pack-1": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fem-fields-pack-1",
+  "api_status": 200,
+  "closest": "http://web.archive.org/web/20260906020715/https://opengameart.org/content/em-fields-pack-1",
+  "timestamp": "20260906020715"
+ },
+ "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Ffantozzis-footsteps-grasssand-stone",
+  "api_status": 200,
+  "closest": "http://web.archive.org/web/20261128203537/https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "timestamp": "20261128203537"
+ },
+ "https://opengameart.org/content/glass-break": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fglass-break",
+  "api_status": 200,
+  "closest": "http://web.archive.org/web/20261002132812/https://opengameart.org/content/glass-break",
+  "timestamp": "20261002132812"
+ },
+ "https://opengameart.org/content/swishes-sound-pack": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fswishes-sound-pack",
+  "api_status": 200,
+  "closest": "http://web.archive.org/web/20261128194532/https://opengameart.org/content/swishes-sound-pack",
+  "timestamp": "20261128194532"
+ },
+ "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2F20-sword-sound-effects-attacks-and-clashes",
+  "api_status": 200,
+  "closest": "http://web.archive.org/web/20261128203950/https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "timestamp": "20261128203950"
+ },
+ "https://archive.org/details/sound-effect-libraries-red-gold-sunset-editorial": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2Fsound-effect-libraries-red-gold-sunset-editorial",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://opengameart.org/content/church-bell": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fchurch-bell",
+  "api_status": 200,
+  "closest": "http://web.archive.org/web/20260512203116/https://opengameart.org/content/church-bell",
+  "timestamp": "20260512203116"
+ },
+ "https://opengameart.org/content/fireplace-sound-loop": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Ffireplace-sound-loop",
+  "api_status": 200,
+  "closest": "http://web.archive.org/web/20261128225528/https://opengameart.org/content/fireplace-sound-loop",
+  "timestamp": "20261128225528"
+ },
+ "https://opengameart.org/content/footsteps-on-different-surfaces": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Ffootsteps-on-different-surfaces",
+  "api_status": 200,
+  "closest": "http://web.archive.org/web/20261020192211/https://opengameart.org/content/footsteps-on-different-surfaces",
+  "timestamp": "20261020192211"
+ },
+ "https://opengameart.org/content/metal-impact-sounds": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fmetal-impact-sounds",
+  "api_status": 200,
+  "closest": "http://web.archive.org/web/20261128225717/https://opengameart.org/content/metal-impact-sounds",
+  "timestamp": "20261128225717"
+ },
+ "https://opengameart.org/content/ticking-clock": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fticking-clock",
+  "api_status": 200,
+  "closest": "http://web.archive.org/web/20261120065102/https://opengameart.org/content/ticking-clock",
+  "timestamp": "20261120065102"
+ },
+ "https://opengameart.org/content/bell-dingschimes": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fbell-dingschimes",
+  "api_status": 200,
+  "closest": "http://web.archive.org/web/20261128193614/https://opengameart.org/content/bell-dingschimes",
+  "timestamp": "20261128193614"
+ },
+ "https://opengameart.org/content/ambient-water-drips": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fopengameart.org%2Fcontent%2Fambient-water-drips",
+  "api_status": 200,
+  "closest": "http://web.archive.org/web/20261024104809/https://opengameart.org/content/ambient-water-drips",
+  "timestamp": "20261024104809"
+ },
+ "https://archive.org/details/aporee_29034_33429": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2Faporee_29034_33429",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://archive.org/details/aporee_61134_70282": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2Faporee_61134_70282",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://archive.org/details/aporee_11526_13578": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2Faporee_11526_13578",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://archive.org/details/aporee_8134_9907": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2Faporee_8134_9907",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://archive.org/details/aporee_58995_67702": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2Faporee_58995_67702",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://archive.org/details/aporee_49442_56376": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2Faporee_49442_56376",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://archive.org/details/UnderwaterSounds-SollefteaSwedenExpedition-July2010": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Farchive.org%2Fdetails%2FUnderwaterSounds-SollefteaSwedenExpedition-July2010",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://commons.wikimedia.org/wiki/File:Flick_a_glass_(Gravity_Sound).wav": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fcommons.wikimedia.org%2Fwiki%2FFile%3AFlick_a_glass_%28Gravity_Sound%29.wav",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ },
+ "https://commons.wikimedia.org/wiki/File:Glass_breaking_%28Gravity_Sound%29.wav": {
+  "api_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fcommons.wikimedia.org%2Fwiki%2FFile%3AGlass_breaking_%2528Gravity_Sound%2529.wav",
+  "api_status": 200,
+  "closest": null,
+  "timestamp": null
+ }
+}

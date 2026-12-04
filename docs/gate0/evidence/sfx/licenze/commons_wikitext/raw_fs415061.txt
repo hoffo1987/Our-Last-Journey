@@ -1,0 +1,15 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=While creating an ambient haunted house track, I created 4 slightly different versions of a grandfather clock chime by layering tube bells, hand bells, and a vibraphone at varying dynamics and articulations in Musescore 2.0. The chime rings at a B2. I obviously had a clock in mind when creating these sounds, but you could also use this as a singing bowl, a bell or gong, or as any number of sound effects.}}
+|date=2018-01-09
+|source=
+https://freesound.org/people/gsb1039/sounds/415061/
+|author=gsb1039
+|permission=
+|other versions=
+}}
+
+=={{int:license-header}}==
+{{cc-zero}}
+
+[[Category:Chimes]]

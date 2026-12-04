@@ -1,0 +1,16 @@
+== {{int:filedesc}} ==
+{{Information
+|Description    ={{en|1=Sound of tubular bells.}}
+{{de|1=Röhrenglocken ials Windspiel.}}
+{{it|1=Suono delle campane tubolari.}}
+|Source         ={{own}}
+|Author         =[[w:de:Benutzer:Sleepytomcat|Sleepytomcat]]
+|Date           =2010
+|Permission     =
+|other_versions =
+}}
+
+== {{int:license-header}} ==
+{{self|cc-by-sa-3.0-de|cc-by-sa-3.0|GFDL|migration=redundant|author=[[w:de:Benutzer:Sleepytomcat|Sleepytomcat]]}}
+
+[[Category:Sounds of percussion instruments]]

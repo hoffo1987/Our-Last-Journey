@@ -1,0 +1,42 @@
+{
+ "slug": "ia_sse_fire_crackle",
+ "label": "ia_sse_fire_crackle",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/ia_sse_fire_crackle/original.flac",
+ "format": "flac",
+ "codec": "flac",
+ "sample_rate": 48000,
+ "channels": 1,
+ "bits": "24",
+ "sample_fmt": "s32",
+ "duration_s": 11.409,
+ "bit_rate": "724598",
+ "size": "1033362",
+ "astats": {
+  "Peak level dB": "-8.851874",
+  "RMS level dB": "-24.904617",
+  "RMS trough dB": "-29.591237",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-20.910902",
+  "Bit depth": "22",
+  "DC offset": "0.000001",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -23.7,
+  "LRA_LU": 1.5,
+  "TP_dBTP": -8.8
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -28.0,
+ "loudest_50ms_dBFS": -19.9,
+ "snr_proxy_dB": 8.1,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 10289.0625,
+ "rolloff99_Hz": 4635,
+ "rolloff995_Hz": 5033,
+ "centroid_Hz": 1461,
+ "spectral_peak_Hz": 105.5,
+ "energy_above_16k_dB": -62.3
+}

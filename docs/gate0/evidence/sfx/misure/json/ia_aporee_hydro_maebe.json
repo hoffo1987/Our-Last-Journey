@@ -1,0 +1,42 @@
+{
+ "slug": "ia_aporee_hydro_maebe",
+ "label": "ia_aporee_hydro_maebe",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/ia_aporee_hydro_maebe/original.flac",
+ "format": "flac",
+ "codec": "flac",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": "24",
+ "sample_fmt": "s32",
+ "duration_s": 220.719,
+ "bit_rate": "1296177",
+ "size": "35761448",
+ "astats": {
+  "Peak level dB": "0.000000",
+  "RMS level dB": "-37.149359",
+  "RMS trough dB": "-169.697649",
+  "Flat factor": "8.999380",
+  "Peak count": "5.500000",
+  "Noise floor dB": "-inf",
+  "Bit depth": "24",
+  "DC offset": "0.000000",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -34.5,
+  "LRA_LU": 8.7,
+  "TP_dBTP": 0.1
+ },
+ "samples_ge_0999": 9,
+ "longest_fullscale_run": 4,
+ "noise_floor_p10_dBFS_50ms": -47.3,
+ "loudest_50ms_dBFS": -18.3,
+ "snr_proxy_dB": 29.0,
+ "digital_silence_frac": 0.004,
+ "bw_minus60dB_Hz": 21597.802734375,
+ "rolloff99_Hz": 4005,
+ "rolloff995_Hz": 4985,
+ "centroid_Hz": 648,
+ "spectral_peak_Hz": 102.3,
+ "energy_above_16k_dB": -34.8
+}

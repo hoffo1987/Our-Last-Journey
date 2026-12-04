@@ -1,0 +1,42 @@
+{
+ "slug": "ia_sse_elec_arc",
+ "label": "ia_sse_elec_arc",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/ia_sse_elec_arc/original.flac",
+ "format": "flac",
+ "codec": "flac",
+ "sample_rate": 48000,
+ "channels": 1,
+ "bits": "24",
+ "sample_fmt": "s32",
+ "duration_s": 31.616,
+ "bit_rate": "763123",
+ "size": "3015898",
+ "astats": {
+  "Peak level dB": "-12.981466",
+  "RMS level dB": "-26.073695",
+  "RMS trough dB": "-64.414585",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-55.660495",
+  "Bit depth": "21",
+  "DC offset": "0.000000",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -22.8,
+  "LRA_LU": 6.1,
+  "TP_dBTP": -13.0
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -51.4,
+ "loudest_50ms_dBFS": -21.2,
+ "snr_proxy_dB": 30.2,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 17214.84375,
+ "rolloff99_Hz": 6410,
+ "rolloff995_Hz": 6621,
+ "centroid_Hz": 3998,
+ "spectral_peak_Hz": 117.2,
+ "energy_above_16k_dB": -53.2
+}

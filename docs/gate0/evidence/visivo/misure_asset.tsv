@@ -1,0 +1,47 @@
+famiglia	asset	dimensioni	modo	frame	bbox_max_HxW	colori_unici	livelli_alpha	px_semitrasp	scala_pixel	sha256_16	file
+LPC	base male_slash (Redshrike)	384x256	RGBA	64x64	47x39 (n=24)	10	2	0	1	a191beb7cf21dfb2	scratchpad/dl/visivo/lpc-base/x/LPC Base Assets/sprites/people/male_slash.png
+LPC	base female_spellcast	448x258	RGBA	64x64	47x44 (n=28)	10	2	0	1	7751de218673c47f	scratchpad/dl/visivo/lpc-base/x/LPC Base Assets/sprites/people/female_spellcast.png
+LPC	wulax TORSO_plate_armor_torso slash	384x256	RGBA	64x64	17x20 (n=24)	30	4	28	1	c0b9bc159d3e0784	scratchpad/dl/visivo/lpc-wulax/x/lpc_entry/png/slash/TORSO_plate_armor_torso.png
+LPC	wulax WEAPON_longsword 192	1152x768	RGBA	192x192	45x81 (n=24)	16	2	0	1	3f07f5b09df59fba	scratchpad/dl/visivo/lpc-wulax-exp/x/expansion_pack-0.04/png/192x192/slash/WEAPON_longsword.png
+LPC	ULPC body female spellcast	448x256	P	64x64	38x44 (n=28)	6	2	0	1	f02ad3ac5024d969	scratchpad/dl/visivo/ulpc-lyra/body_bodies_female_spellcast.png
+LPC	ULPC robe female blue spellcast	448x256	P	64x64	27x37 (n=28)	4	2	0	1	fb93c17c470bf46c	scratchpad/dl/visivo/ulpc-lyra/torso_clothes_robe_female_spellcast_blue.png
+LPC	ULPC wings feathered fg	448x256	P	64x64	43x52 (n=21)	6	2	0	1	d86f9dbe7652dd7e	scratchpad/dl/visivo/ulpc-wings/body_wings_feathered_adult_fg_spellcast_white.png
+LPC	ULPC body male combat_idle	128x256	P	64x64	31x27 (n=8)	6	2	0	1	b81626c7e1d4fb47	scratchpad/dl/visivo/ulpc-sheets/body_bodies_male_combat_idle.png
+LPC	composito Kaelen slash W	768x128	RGBA	128x128	49x76 (n=6)	142	2	0	1	ac62dda01f770e90	scratchpad/work/visivo/lpc_comp/kaelen_slash_W_128.png
+LPC	composito Lyra spellcast W	448x64	RGBA	64x64	49x32 (n=7)	20	2	0	1	7634930174c50e06	scratchpad/work/visivo/lpc_comp/lyra_spellcast_W.png
+LPC	composito Malakor F2 (ali)	448x64	RGBA	64x64	47x41 (n=7)	50	2	0	1	1a5dba755751cb1b	scratchpad/work/visivo/lpc_comp/malakor2_spellcast_W.png
+LPC	in-battle sprites (Redshrike) [RGB, fondo bianco]	254x426	RGB	-		114	1	0	1	09ffdf9be6617a2b	scratchpad/dl/visivo/lpc-inbattle/in_battle_sprites_1_1.png
+LPC	lpc-monsters ghost (attacchi)	384x256	RGBA	64x64	54x50 (n=24)	9	2	0	1	a4ee02cf6e798727	scratchpad/dl/visivo/lpc-monsters/x/lpc-monsters/ghost.png
+LPC	lpc-monsters bat	448x256	RGBA	64x64	25x31 (n=28)	8	2	0	1	009bd52b156b386e	scratchpad/dl/visivo/lpc-monsters/x/lpc-monsters/bat.png
+LPC	golem atk (Redshrike)	448x384	RGBA	64x64	64x53 (n=42)	8	2	0	1	eeceb64be7a4b70f	scratchpad/dl/visivo/lpc-golem/golem-atk.png
+LPC	tile castelli interni castle0a (Sharm)	576x384	RGBA	-		54	1	0	1	a093011d946e6fa2	scratchpad/dl/visivo/lpc-castle-int/castle0a.png
+LPC	tile base castlewalls	384x480	RGBA	-		20	3	2859	1	b832d6815ff9a860	scratchpad/dl/visivo/lpc-base/x/LPC Base Assets/tiles/castlewalls.png
+LPC	tile base water	96x192	RGBA	-		9	2	0	1	6107522405d8c27b	scratchpad/dl/visivo/lpc-base/x/LPC Base Assets/tiles/water.png
+LPC	tile base bridges	192x224	RGBA	-		6	2	0	1	18b92672f26cc46f	scratchpad/dl/visivo/lpc-base/x/LPC Base Assets/tiles/bridges.png
+LPC	ritratti remix preview 96px	384x192	P	96x96	96x96 (n=8)	62	1	0	1	74a3b321e14e9654	scratchpad/dl/visivo/lpc-portraits/preview_v0.1.png
+LPC	Skorpio scifi Preview4	722x593	RGB	-		4631	1	0	1	4d196e870a85c823	scratchpad/dl/visivo/lpc-skorpio/Preview4.png
+CT	warrior	320x320	RGBA	32x32	32x29 (n=100)	22	2	0	1	d316475a7f522e66	scratchpad/dl/visivo/ct-animated-warrior/warrior.png
+CT	wizard	320x320	RGBA	32x32	32x31 (n=100)	16	2	0	1	217ae8e328a0183c	scratchpad/dl/visivo/ct-animated-wizard/wizard.png
+CT	cleric	320x320	RGBA	32x32	32x24 (n=100)	20	7	22	1	d72becc6ab6cbddf	scratchpad/dl/visivo/ct-animated-cleric/cleric.png
+CT	skeleton	320x160	RGBA	32x32	32x23 (n=50)	7	2	0	1	9138a0cb9694c6b5	scratchpad/dl/visivo/ct-animated-skeleton/skeleton.png
+CT	statue	512x256	RGBA	64x64	62x47 (n=23)	10	2	0	1	ca6e7793ba886ba9	scratchpad/dl/visivo/ct-animated-statue/statue.png
+CT	slime	320x640	RGBA	32x32	15x21 (n=200)	18	2	0	1	bbfecd5f556d562a	scratchpad/dl/visivo/ct-animated-slime/slime.png
+CT	rat+bat	320x320	RGBA	32x32	15x21 (n=100)	8	2	0	1	251ce7c893b26d74	scratchpad/dl/visivo/ct-animated-rat-and-bat/ratbat.png
+CT	dungeon tileset 16px	480x560	RGBA	-		581	4	3	1	5f5d2c1ed8b44910	scratchpad/dl/visivo/ct-dungeon-tileset-1/dungeon.png
+AN	gothic hero idle	152x48	RGBA	38x48	41x29 (n=4)	15	2	0	1	a52c116bcab2990b	scratchpad/dl/visivo/an-gothicvania-patreons-collection/x/ gothicvania patreon collection/Gothic-hero-Files/PNG/gothic-hero-idle.png
+AN	gothic hero attack	576x48	RGBA	96x48	39x81 (n=6)	16	2	0	1	ed48908c1f2de7df	scratchpad/dl/visivo/an-gothicvania-patreons-collection/x/ gothicvania patreon collection/Gothic-hero-Files/PNG/gothic-hero-attack.png
+AN	gothic hero hurt	144x48	RGBA	48x48	39x32 (n=3)	15	2	0	1	699d262527bf85b2	scratchpad/dl/visivo/an-gothicvania-patreons-collection/x/ gothicvania patreon collection/Gothic-hero-p2-Files/PNG/spritesheets/gothic-hero-hurt.png
+AN	ghost idle	448x80	RGBA	64x80	44x28 (n=7)	8	2	0	1	aeb19f77d510ce6e	scratchpad/dl/visivo/an-gothicvania-patreons-collection/x/ gothicvania patreon collection/Ghost-Files/PNG/ghost-idle.png
+AN	demon idle	960x144	RGBA	160x144	124x156 (n=6)	9	2	0	1	52f465247069db5b	scratchpad/dl/visivo/an-gothicvania-patreons-collection/x/ gothicvania patreon collection/demon-Files/PNG/demon-idle.png
+AN	fire skull	768x112	RGBA	96x112	98x87 (n=8)	8	2	0	1	b3cd720ecd0e54c2	scratchpad/dl/visivo/an-gothicvania-patreons-collection/x/ gothicvania patreon collection/Fire-Skull-Files/PNG/fire-skull.png
+AN	angel (church)	1106x234	RGBA	-		10	2	0	1	39c9487c3cc36a1a	scratchpad/dl/visivo/an-gothicvania-church-pack/x/gothicvania church files/SPRITES/angel/spritesheet/angel.png
+AN	wizard (church)	1215x66	RGBA	81x66	53x55 (n=15)	15	2	0	1	5d1518d5f1547143	scratchpad/dl/visivo/an-gothicvania-church-pack/x/gothicvania church files/SPRITES/wizard/spritesheet/wizard.png
+AN	church tileset 16px	336x224	RGBA	-		29	2	0	1	1a5d5684c21eaeca	scratchpad/dl/visivo/an-gothicvania-church-pack/x/gothicvania church files/ENVIRONMENT/tileset.png
+AN	church backgrounds	624x192	RGBA	-		14	2	0	1	c044093de80c1cc6	scratchpad/dl/visivo/an-gothicvania-church-pack/x/gothicvania church files/ENVIRONMENT/backgrounds.png
+AN	old dark castle tileset	832x240	RGBA	-		33	2	0	1	774335e91c0ed2db	scratchpad/dl/visivo/an-gothicvania-patreons-collection/x/ gothicvania patreon collection/Old-dark-Castle-tileset-Files/PNG/old-dark-castle-interior-tileset.png
+LPC	Skorpio Armor2 walk (zip)	576x256	RGBA	64x64	49x30 (n=36)	11	2	0	1	1326dbb9c32e138a	scratchpad/dl/visivo/lpc-skorpio-zip/x/Skorpio's Pack/Characters/Armor2/Armor2Walk.png
+LPC	Skorpio Mech1 walk (zip)	512x256	RGBA	64x64	64x60 (n=32)	13	2	0	1	8d458da97eab380c	scratchpad/dl/visivo/lpc-skorpio-zip/x/Skorpio's Pack/Mechs/Mech1/Mech1Walk.png
+LPC	in-battle Robot (ritaglio, fondo rimosso)	56x55	P	-		6	2	0	1	0ca59afae4d032ad	scratchpad/work/visivo/remap/d_robot_redshrike.png
+LPC	LPC Cavern&Ruin preview2	1392x1032	RGBA	-		1770	1	0	1	d82304d66a582baf	scratchpad/dl/visivo/oga-lpc-cavern-and-ruin-tiles/preview2_18.png
+EXT	Campana CC0 (SomebodyLarr)	102x70	RGBA	-		57	2	0	1	d90f64912f302a39	scratchpad/dl/visivo/oga-bell/bell-3.png
+EXT	Cristalli rotanti (qubodup) [16 bit, render]	256x240	RGB	32x32	32x32 (n=56)	17778	1	0	1	1d6c3f29cd1ff338	scratchpad/dl/visivo/oga-crystal/crystals3216all.png

@@ -1,0 +1,36 @@
+34bda6381912109390c788d5f475f767d86941fbf8cfe29b1c2e4c0923b37961  scratchpad/dl/musica-brani/audio/jj-pack1-x/Exploration1 - Grasslands.ogg
+5c5ce87bdd741ff278bac442d56e14bd74c6d2cf831e6500141a349e7d0fa4a0  scratchpad/dl/musica-brani/audio/jj-pack1-x/Exploration2 - Military Base.ogg
+87fc1d74a526f41df865f9bd794e785e84208adb4ff7592507a34b5afd725fdd  scratchpad/dl/musica-brani/audio/jj-pack1-x/Exploration3 - Tha'el Mines.ogg
+c206948bb882dd9e88d98045efce0fdcef1c5dfe59f3b45ac470b566e78a30fe  scratchpad/dl/musica-brani/audio/jj-pack1-x/Exploration4 - Prairie Nights.ogg
+82bde37662c9f37d32f825248b067845ad4ed9a26c193031a78d70ebd1deb47c  scratchpad/dl/musica-brani/audio/jj-pack1-x/Exploration5 - Sneaking Around.ogg
+3535f6b60838ebab818dba1427e1e8699cd2efece0f6c0e0d829fa4a1586e0c4  scratchpad/dl/musica-brani/audio/jj-pack1-x/Exploration6 - Tropical Island.ogg
+5e43125b1f10a6ee311c47dfb84f5e75d8e2202bfbe4d6fefd6806b19b5a1c05  scratchpad/dl/musica-brani/audio/jj-pack3-x/Evil1 - Ancient Evil Awakens.ogg
+44d618737d133c62712411cec22e7d03cfb945da4910b829c6754efcd145973b  scratchpad/dl/musica-brani/audio/jj-pack3-x/Evil2 - Catacombs.ogg
+e0174e05bdab72559c4ed12e23632638dca4076a1ae4557e8311959dc5a94bd3  scratchpad/dl/musica-brani/audio/jj-pack3-x/Evil3 - Apocalypse.ogg
+75ac19e1386370975dbc5e3901619a6508a5f10fe52d75028e8f87a41ff043e7  scratchpad/dl/musica-brani/audio/jj-pack3-x/Evil4 - Witch's Lair.ogg
+82606350206f883598e6bc273e7ac6aa8d33b05f81513f8fef6abc8cd03f7194  scratchpad/dl/musica-brani/audio/jj-pack3-x/Evil5 - Whispers From Beyond.ogg
+f957434432f49f5cc0a4d81351304d7daa646af5bcbeaccc29d47224cd40fb8f  scratchpad/dl/musica-brani/audio/jj-pack5-x/Action1 - Encounter With The Witches.ogg
+f734b2c22a34888e4857ce7656bd7cd8c0e5b39c63d44aa7bd2bc03ab93e1c89  scratchpad/dl/musica-brani/audio/jj-pack5-x/Action2 - Army Approaching.ogg
+060a3768c2e2ba494ab753354d3c9a752923405ad6604da408058a4209bc24e1  scratchpad/dl/musica-brani/audio/jj-pack5-x/Action3 - Preparing For Battle.ogg
+7ae8c9197198a3fafc72cbefe7896c92bfef877e1b75c69370da832b07350608  scratchpad/dl/musica-brani/audio/sketchy-wota-x/01 - Sketchy Logic - Ride Onward.mp3
+eee734218fa6883aa5ea7a15a4539f326f29aecd46fb49d63c4d4da8193edf74  scratchpad/dl/musica-brani/audio/sketchy-wota-x/02 - Sketchy Logic - Homely Place.mp3
+2c31544f0d595cec5f5d45ebe77d86dd8608464516c64b5ea2f8085cb7a1f225  scratchpad/dl/musica-brani/audio/sketchy-wota-x/03 - Sketchy Logic - Golden-Green Hills.mp3
+4defbab7c6b48b94fa6edfc2bb8f0b69520d9c29a5611091526414495a10fdd6  scratchpad/dl/musica-brani/audio/sketchy-wota-x/04 - Sketchy Logic - On Silver Wings.mp3
+d2382d5edf1f2fab9e8b6a5f16af1b75d770f48f7404a32aa93adbf36e4ce6e6  scratchpad/dl/musica-brani/audio/sketchy-wota-x/05 - Sketchy Logic - Victory and Respite.mp3
+ea023aaa190e9ed9e8d3c2c14a138ef319ca91abc96fb7adb3e3a5754e084f4e  scratchpad/dl/musica-brani/audio/sketchy-wota-x/06 - Sketchy Logic - Bustling Streets.mp3
+08ee074f619661316e2577fac9d7a8cc9302ad64e23a3acbde992440fefacc39  scratchpad/dl/musica-brani/audio/sketchy-wota-x/07 - Sketchy Logic - Shop of the Arcane.mp3
+4a674da51f5e47f566859deacadcdb0e1132901ccf51f18fab3e83da33ed023d  scratchpad/dl/musica-brani/audio/sketchy-wota-x/08 - Sketchy Logic - Taste My Blade.mp3
+24abf5b68734f49b3b4ef579ad4218afb2ba91c2854f1288695e00fc7e2a7514  scratchpad/dl/musica-brani/audio/sketchy-wota-x/09 - Sketchy Logic - The Forgotten Land.mp3
+a13672c7191c881451c7bc0b887002dfc7a79a5119cf74620345856990ed621c  scratchpad/dl/musica-brani/audio/sketchy-wota-x/10 - Sketchy Logic - No man_s Desert.mp3
+d64e596736ece9bf499b5c06b258ab877f31e730e978490caa82411785fc7e46  scratchpad/dl/musica-brani/audio/sketchy-wota-x/11 - Sketchy Logic - Sacred Omen.mp3
+a67974aaea7c9ec5eb4b8fe2d3fff9d8dcb661a0f4434a6ae77a15862dcbf3aa  scratchpad/dl/musica-brani/audio/sketchy-wota-x/12 - Sketchy Logic - Duel with the Angel Slayer.mp3
+9e60bd73249b37a74c0cf9c7258bab580ab78878666b5f2c61e0e8f9d83de4b4  scratchpad/dl/musica-brani/audio/sketchy-wota-x/13 - Sketchy Logic - Shop of Steel.mp3
+e49c258f2005b7d3ed1a1d7d11784a2dd39a6dad96fa1bba805e00085f22c980  scratchpad/dl/musica-brani/audio/sketchy-wota-x/14 - Sketchy Logic - Heart of the Swamp.mp3
+9ce9437a9f5ecf7fc1a28bc7c9a4f5c7a8193134d96918a374089156d94f4e25  scratchpad/dl/musica-brani/audio/sketchy-wota-x/15 - Sketchy Logic - One True Path.mp3
+23226457b42570259989c31e9fd108b321938e609f95cf5446d606be946877a0  scratchpad/dl/musica-brani/audio/sketchy-wota-x/16 - Sketchy Logic - Destroy the Divine.mp3
+61b64d74390a980c7e388d25a88937073d7aee71a6ca3711967a93b2512f5d1f  scratchpad/dl/musica-brani/audio/sketchy-wota-x/17 - Sketchy Logic - Farewell.mp3
+8c7250fa9f135ab935fcdacb97afd2783b9a6274d90146105cd87b7e36870c23  scratchpad/dl/musica-brani/audio/sketchy-wota-x/18 - Sketchy Logic - Fireside Tales.mp3
+e672cc2dad308644869c3af95a2aac9f0bc30320dc1b5f709a2c51e4d6f3de12  scratchpad/dl/musica-brani/audio/pablo-last-encounter-x/The Last Encounter Collection/The Last Encounter Long Loop.wav
+3e786b9aaebf68c3ad6c47b2821189215b875d61398c6011a1c640b48f7e5482  scratchpad/dl/musica-brani/audio/pablo-last-encounter-orig-x/The Last Encounter Collection/The Last Encounter (Original Version).mp3
+9c1cc130b53fff98585682765ddd1ff95b7d18b2ea84468f6c1e6b7aa2ca74d7  scratchpad/dl/musica-brani/audio/pablo-colossal-x/Colossal Boss Battle Theme/Blackmoor Colossus Loop.wav
+cca0aafdc5079da2addbc606c7790cda91f6387bf384bf75074ef5b2ce5936c5  scratchpad/dl/musica-brani/audio/pablo-colossal-novox-x/Colossal Boss Battle Theme/Blackmoor Colossus Loop (No Vocals).wav

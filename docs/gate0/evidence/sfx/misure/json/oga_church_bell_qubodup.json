@@ -1,0 +1,42 @@
+{
+ "slug": "oga_church_bell_qubodup",
+ "label": "oga_church_bell_qubodup",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/oga_church_bell_qubodup/original_churchbell.flac",
+ "format": "flac",
+ "codec": "flac",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": "24",
+ "sample_fmt": "s32",
+ "duration_s": 4.576,
+ "bit_rate": "1126595",
+ "size": "644446",
+ "astats": {
+  "Peak level dB": "-5.728167",
+  "RMS level dB": "-25.697460",
+  "RMS trough dB": "-73.088646",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-65.698025",
+  "Bit depth": "23",
+  "DC offset": "-0.000012",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -20.5,
+  "LRA_LU": 9.6,
+  "TP_dBTP": -5.7
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -49.5,
+ "loudest_50ms_dBFS": -16.1,
+ "snr_proxy_dB": 33.4,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 9636.1083984375,
+ "rolloff99_Hz": 2929,
+ "rolloff995_Hz": 3467,
+ "centroid_Hz": 788,
+ "spectral_peak_Hz": 565.2,
+ "energy_above_16k_dB": -61.2
+}

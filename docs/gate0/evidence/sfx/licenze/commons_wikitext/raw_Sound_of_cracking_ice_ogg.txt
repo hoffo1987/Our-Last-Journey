@@ -1,0 +1,16 @@
+== {{int:filedesc}} ==
+{{Information
+|Description={{en|1=the sound of cracking ice on a small lake}}
+|Source={{own}}
+|Author=[[User:Amada44|Amada44]]
+|Date=2011-01-24
+|Permission=
+|other_versions=
+}}
+
+== {{int:license-header}} ==
+{{self|cc-by-sa-3.0|GFDL}}
+
+[[Category:Ice]]
+[[Category:Audio by Amada44]]
+[[Category:Audio files of sound effects]]

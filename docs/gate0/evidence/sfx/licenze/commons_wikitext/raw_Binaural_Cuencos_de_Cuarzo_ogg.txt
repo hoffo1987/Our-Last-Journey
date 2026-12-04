@@ -1,0 +1,14 @@
+=={{int:filedesc}}==
+{{Information
+|description={{es|1=Cuencos de cuarzo con notas la2 a 220 Hz y sol2 (3° armónico) a 198 Hz respectivamente, frotados cada uno por separado y luego al unisono, produciendo una eufónica}}
+|date=2016-02-29
+|source={{own}}
+|author=[[User:Lufke|Lufke]]
+|permission=
+|other versions=
+}}
+
+=={{int:license-header}}==
+{{self|cc-by-sa-4.0}}
+
+[[Category:Singing bowls]]

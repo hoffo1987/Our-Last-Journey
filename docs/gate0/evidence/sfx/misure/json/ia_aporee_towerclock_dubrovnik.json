@@ -1,0 +1,42 @@
+{
+ "slug": "ia_aporee_towerclock_dubrovnik",
+ "label": "ia_aporee_towerclock_dubrovnik",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/ia_aporee_towerclock_dubrovnik/original.mp3",
+ "format": "mp3",
+ "codec": "mp3",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": 0,
+ "sample_fmt": "fltp",
+ "duration_s": 85.033,
+ "bit_rate": "223999",
+ "size": "2380928",
+ "astats": {
+  "Peak level dB": "-5.463308",
+  "RMS level dB": "-28.070685",
+  "RMS trough dB": "-86.232575",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-80.048720",
+  "Bit depth": "31",
+  "DC offset": "-0.000000",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -21.5,
+  "LRA_LU": 11.1,
+  "TP_dBTP": -5.3
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -41.8,
+ "loudest_50ms_dBFS": -21.0,
+ "snr_proxy_dB": 20.8,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 20278.89404296875,
+ "rolloff99_Hz": 13652,
+ "rolloff995_Hz": 13733,
+ "centroid_Hz": 5786,
+ "spectral_peak_Hz": 7999.6,
+ "energy_above_16k_dB": -37.8
+}

@@ -1,0 +1,20 @@
+
+{{Information
+|Description={{en|The metal piece is now red and can be hammered, but no more than two minutes, otherwise it cools. The blacksmith usually works in the dim light so he could see well the colors of metal and act accordingly.<br />
+<br />
+The metal (known as the &quot;workpiece&quot;) is transported to and from the forge using tongs, which are also used to hold the workpiece on the smithy&#039;s anvil while the smith works it with a hammer. He hammered on the anvil table. It serves as a work bench to the blacksmith, where the metal to be forged is placed. Anvils are made of cast or wrought iron with a tool steel face welded on or of a single piece of cast or forged tool steel. The flat top has two holes; the square hole is called the hardy hole, where the square shank of the hardy fits. The smaller hole is called the punch hole, used as a bolster when punching holes in hot metal. They allow the metal piece to be rounded. The anvil is mounted on a wooden base, which reduces vibration by absorbing part of them.<br />
+<br />
+A blacksmith, Felix Dawlat has come to this job trough agriculture and the need to use appropriate tools which often have to be created by the farmer himself. He trained at the Farrier school of Anderlecht (Brussels) and as an Apprentice at a private blacksmith. Today, he is working in a collective workshop in Sint-Jans-Molenbeek which he shares with other artisans (two luthiers, two ceramists, a bookbinder,…). Felix sometimes creates some of their tools for them.}}
+
+''Tags:'' anvil/Blacksmith/handicraft/wrought iron
+|Source=[http://www.workwithsounds.eu/sound/blacksmiths-anvil/ Original at workwithsounds.eu]
+{{WWS cooperation project}}
+|Date=2015-02-03
+|Author=[[Commons:Work With Sounds|Work With Sounds]] / La Fonderie
+|Permission={{CC-BY 4.0}}
+{{PermissionTicket|id=2014082510012677}}
+|other_versions=
+}}
+
+[[Category:Sounds of machinery]]
+[[Category:Audio files from Work With Sounds]]

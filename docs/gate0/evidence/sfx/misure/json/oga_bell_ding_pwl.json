@@ -1,0 +1,42 @@
+{
+ "slug": "oga_bell_ding_pwl",
+ "label": "oga_bell_ding_pwl",
+ "file": "/tmp/claude-0/s/006553459578/scratchpad/dl/sfx/oga_bell_ding_pwl/original_bell_ding1.wav",
+ "format": "wav",
+ "codec": "pcm_s16le",
+ "sample_rate": 44100,
+ "channels": 2,
+ "bits": 16,
+ "sample_fmt": "s16",
+ "duration_s": 2.078,
+ "bit_rate": "1411461",
+ "size": "366660",
+ "astats": {
+  "Peak level dB": "-0.259645",
+  "RMS level dB": "-32.366912",
+  "RMS trough dB": "-84.127551",
+  "Flat factor": "0.000000",
+  "Peak count": "2.000000",
+  "Noise floor dB": "-inf",
+  "Bit depth": "15",
+  "DC offset": "-0.000003",
+  "Crest factor": null
+ },
+ "ebur128": {
+  "I_LUFS": -27.1,
+  "LRA_LU": 0.0,
+  "TP_dBTP": -0.2
+ },
+ "samples_ge_0999": 0,
+ "longest_fullscale_run": 0,
+ "noise_floor_p10_dBFS_50ms": -95.0,
+ "loudest_50ms_dBFS": -18.6,
+ "snr_proxy_dB": 76.4,
+ "digital_silence_frac": 0.0,
+ "bw_minus60dB_Hz": 15288.57421875,
+ "rolloff99_Hz": 6185,
+ "rolloff995_Hz": 6304,
+ "centroid_Hz": 1326,
+ "spectral_peak_Hz": 1055.1,
+ "energy_above_16k_dB": -60.7
+}
