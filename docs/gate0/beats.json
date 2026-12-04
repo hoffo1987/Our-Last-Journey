@@ -872,8 +872,8 @@
   "varianti": [
     {
       "id": "V.01",
-      "parole": 36,
-      "nota": "Avvisi di NOVE alle uscite d'atto (I.12 e II.08): uno per Frammento mancante, con il luogo, e uno se manca il patto."
+      "parole": 12,
+      "nota": "Avvisi di NOVE all'uscita dell'Atto I (I.12): uno per Frammento mancante (F2, F3), con il luogo. Divisa da V.14 il 2026-12-04, somma invariata (36)."
     },
     {
       "id": "V.02",
@@ -934,6 +934,11 @@
       "id": "V.13",
       "parole": 8,
       "nota": "Fase 2: la battuta di chi chiama per la prima volta, nelle varianti per gli altri due eroi."
+    },
+    {
+      "id": "V.14",
+      "parole": 24,
+      "nota": "Avvisi di NOVE all'uscita dell'Atto II (II.08): uno per Frammento mancante, con il luogo, e uno se manca il patto. Divisa da V.01 il 2026-12-04."
     }
   ]
 }

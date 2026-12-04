@@ -342,6 +342,16 @@
       "sha256": "fb4782dfe650f5d78ab66853affe5770d4af57d390664700d69cf4e4bc68696a"
     },
     {
+      "id": "storia-solaris",
+      "type": "json",
+      "url": "assets/story/solaris.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/story.json#storia-solaris",
+      "bytes": 10552,
+      "sha256": "f11c6be9cf9a162ce965b1cf59560ac34e39827d603f8c54de3d7a38166fe81c"
+    },
+    {
       "id": "tex-ponte-assi",
       "type": "image",
       "url": "assets/textures/ponte/assi.png",

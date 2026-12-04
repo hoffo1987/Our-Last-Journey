@@ -1,36 +1,30 @@
 {
-  "sorgenti": "test/fixtures/story/buona",
-  "beats": "test/fixtures/story/buona/beats.json",
+  "sorgenti": "story",
+  "beats": "docs/gate0/beats.json",
   "ok": true,
   "storie": [
     {
       "ok": true,
-      "storia": "prova",
+      "storia": "solaris",
       "atti": [
-        1,
-        2,
-        3
+        1
       ],
       "finali": [
-        "A",
-        "B",
-        "C"
+        "atto1"
       ],
-      "copertura": "tutto misurato sul copione",
+      "copertura": "atti 1 misurati sul copione, il resto dichiarato in beats.json",
       "esplorazione": {
-        "stati": 749,
-        "transizioni": 1053,
+        "stati": 395,
+        "transizioni": 565,
         "limite": 400000,
         "troncata": false,
         "finali": {
-          "B": 40,
-          "A": 40,
-          "C": 16
+          "atto1": 73
         },
-        "nodi": 22,
-        "nodi_raggiunti": 22,
-        "righe": 30,
-        "scelte": 11
+        "nodi": 27,
+        "nodi_raggiunti": 27,
+        "righe": 38,
+        "scelte": 4
       },
       "checks": [
         {
@@ -45,7 +39,7 @@
           "id": "P.intestazione",
           "name": "Tag globali del copione",
           "ok": true,
-          "value": "storia «prova», atti 1, 2, 3, finali A, B, C",
+          "value": "storia «solaris», atti 1, finali atto1",
           "bound": "validi",
           "details": []
         },
@@ -53,15 +47,15 @@
           "id": "N1.esplorazione",
           "name": "Esplorazione esaustiva conclusa",
           "ok": true,
-          "value": "749 stati, 1.053 transizioni",
-          "bound": "≤ 400.000 stati",
+          "value": "395 stati, 565 transizioni",
+          "bound": "≤ 400.000 stati, pila delle chiamate ≤ 32",
           "details": []
         },
         {
           "id": "N1.nodi",
           "name": "Knot, stitch e funzioni raggiunti",
           "ok": true,
-          "value": "22 su 22",
+          "value": "27 su 27",
           "bound": "100 %",
           "details": []
         },
@@ -85,7 +79,7 @@
           "id": "N1.finali",
           "name": "Finali dichiarati raggiunti",
           "ok": true,
-          "value": "3 su 3",
+          "value": "1 su 1",
           "bound": "tutti",
           "details": []
         },
@@ -117,7 +111,7 @@
           "id": "TAG.forma",
           "name": "Righe e scelte con i tag obbligatori e validi",
           "ok": true,
-          "value": "30 righe, 11 scelte",
+          "value": "38 righe, 4 scelte",
           "bound": "0 problemi",
           "details": []
         },
@@ -133,7 +127,7 @@
           "id": "N3.beat",
           "name": "Parole misurate uguali a quelle dichiarate in beats.json, beat per beat",
           "ok": true,
-          "value": "15 voci",
+          "value": "12 voci",
           "bound": "scostamento 0",
           "details": []
         },
@@ -141,41 +135,41 @@
           "id": "N3.riga1",
           "name": "N3 riga 1: obbligatorio sul minimo (finale A)",
           "ok": true,
-          "value": "80 parole",
+          "value": "534 parole",
           "bound": "≤ 750",
           "details": [
-            "tutto misurato sul copione"
+            "atti 1 misurati sul copione, il resto dichiarato in beats.json"
           ]
         },
         {
           "id": "N3.riga2",
-          "name": "N3 riga 2: letto sul completo (finale A)",
+          "name": "N3 riga 2: letto sul completo (finale C)",
           "ok": true,
-          "value": "103 parole",
+          "value": "733 parole",
           "bound": "≤ 1.200",
           "details": [
-            "tutto misurato sul copione"
+            "atti 1 misurati sul copione, il resto dichiarato in beats.json"
           ]
         },
         {
           "id": "N3.riga3",
-          "name": "N3 riga 3: totale scritto con tutte le varianti",
+          "name": "N3 riga 3: totale scritto con tutte le varianti e tutte le forme",
           "ok": true,
-          "value": "132 parole",
+          "value": "1.423 parole",
           "bound": "≤ 2.600",
           "details": [
-            "tutto misurato sul copione",
-            "di cui varianti 29, battute di battaglia 14"
+            "atti 1 misurati sul copione, il resto dichiarato in beats.json",
+            "di cui varianti 461, battute di battaglia 226"
           ]
         },
         {
           "id": "N3.riga4",
           "name": "N3 riga 4: interfaccia bloccante nel copione",
           "ok": true,
-          "value": "24 parole",
+          "value": "118 parole",
           "bound": "≤ 400",
           "details": [
-            "tutto misurato sul copione",
+            "atti 1 misurati sul copione, il resto dichiarato in beats.json",
             "Il tetto vale per tutta l'interfaccia: menu e battaglia non stanno nel copione e si misurano al Gate 3."
           ]
         },
@@ -183,10 +177,10 @@
           "id": "N3.battaglia",
           "name": "Battute di battaglia, totale",
           "ok": true,
-          "value": "14 parole in 4 battute misurate",
+          "value": "226 parole in 18 battute misurate",
           "bound": "≤ 250",
           "details": [
-            "tutto misurato sul copione"
+            "atti 1 misurati sul copione, il resto dichiarato in beats.json"
           ]
         },
         {
@@ -199,66 +193,66 @@
         },
         {
           "id": "T1.completo",
-          "name": "Percorso completo senza sconfitte (finale A)",
+          "name": "Percorso completo senza sconfitte (finale C)",
           "ok": true,
-          "value": "19:39",
+          "value": "21:50",
           "bound": "≤ 23:00",
           "details": [
-            "tutto misurato sul copione"
+            "atti 1 misurati sul copione, il resto dichiarato in beats.json"
           ]
         },
         {
           "id": "T1.ripresa",
           "name": "Percorso completo con un tentativo in più sulla fase più lunga del boss",
           "ok": true,
-          "value": "22:24",
+          "value": "24:35",
           "bound": "≤ 25:00",
           "details": [
-            "tutto misurato sul copione"
+            "atti 1 misurati sul copione, il resto dichiarato in beats.json"
           ]
         },
         {
           "id": "T1.minimo",
           "name": "Percorso minimo (finali A e B)",
           "ok": true,
-          "value": "A 19:17 · B 19:13",
+          "value": "A 19:56 · B 19:57",
           "bound": "17:00–21:00",
           "details": [
-            "tutto misurato sul copione"
+            "atti 1 misurati sul copione, il resto dichiarato in beats.json"
           ]
         },
         {
           "id": "T2.atto1",
           "name": "Atto I sul percorso completo",
           "ok": true,
-          "value": "4:46",
+          "value": "4:40",
           "bound": "4:30–6:00",
           "details": []
         },
         {
           "id": "T2.atto2",
-          "name": "Atto II sul percorso completo",
+          "name": "Atto II sul percorso completo (non coperto dal copione: valori dichiarati)",
           "ok": true,
-          "value": "7:29",
+          "value": "8:53",
           "bound": "7:00–9:00",
           "details": []
         },
         {
           "id": "T2.atto3",
-          "name": "Atto III sul percorso completo",
+          "name": "Atto III sul percorso completo (non coperto dal copione: valori dichiarati)",
           "ok": true,
-          "value": "7:24 · 7:21 · 7:19",
+          "value": "8:13 · 8:14 · 8:17",
           "bound": "7:00–8:30",
           "details": []
         },
         {
           "id": "T3.lettura",
-          "name": "Lettura sul percorso completo (caso peggiore: finale A)",
+          "name": "Lettura sul percorso completo (caso peggiore: finale C)",
           "ok": true,
-          "value": "2,9 % (0:34 su 19:39)",
+          "value": "18,6 % (4:04 su 21:50)",
           "bound": "≤ 40,0 %",
           "details": [
-            "tutto misurato sul copione"
+            "atti 1 misurati sul copione, il resto dichiarato in beats.json"
           ]
         },
         {
@@ -273,23 +267,15 @@
       "warnings": [],
       "beat": [
         {
-          "beat": "P1.01",
+          "beat": "I.02",
           "atto": 1,
           "cat": "obbligatoria",
-          "measured": 30,
-          "declared": 30,
+          "measured": 42,
+          "declared": 42,
           "delta": 0
         },
         {
-          "beat": "P1.01",
-          "atto": 1,
-          "cat": "interfaccia",
-          "measured": 8,
-          "declared": 8,
-          "delta": 0
-        },
-        {
-          "beat": "P1.01",
+          "beat": "I.03",
           "atto": 1,
           "cat": "battaglia",
           "measured": 6,
@@ -297,194 +283,243 @@
           "delta": 0
         },
         {
-          "beat": "P1.02",
+          "beat": "I.04",
+          "atto": 1,
+          "cat": "battaglia",
+          "measured": 10,
+          "declared": 10,
+          "delta": 0
+        },
+        {
+          "beat": "I.05",
+          "atto": 1,
+          "cat": "battaglia",
+          "measured": 22,
+          "declared": 22,
+          "delta": 0
+        },
+        {
+          "beat": "I.06",
+          "atto": 1,
+          "cat": "battaglia",
+          "measured": 18,
+          "declared": 18,
+          "delta": 0
+        },
+        {
+          "beat": "I.07",
+          "atto": 1,
+          "cat": "obbligatoria",
+          "measured": 20,
+          "declared": 20,
+          "delta": 0
+        },
+        {
+          "beat": "I.07",
+          "atto": 1,
+          "cat": "interfaccia",
+          "measured": 35,
+          "declared": 35,
+          "delta": 0
+        },
+        {
+          "beat": "I.07",
+          "atto": 1,
+          "cat": "battaglia",
+          "measured": 14,
+          "declared": 14,
+          "delta": 0
+        },
+        {
+          "beat": "I.08",
+          "atto": 1,
+          "cat": "obbligatoria",
+          "measured": 34,
+          "declared": 34,
+          "delta": 0
+        },
+        {
+          "beat": "I.09",
           "atto": 1,
           "cat": "opzionale",
-          "measured": 11,
-          "declared": 11,
+          "measured": 23,
+          "declared": 23,
           "delta": 0
         },
         {
-          "beat": "P2.01",
-          "atto": 2,
-          "cat": "obbligatoria",
-          "measured": 13,
-          "declared": 13,
-          "delta": 0
-        },
-        {
-          "beat": "P2.01",
-          "atto": 2,
-          "cat": "interfaccia",
-          "measured": 2,
-          "declared": 2,
-          "delta": 0
-        },
-        {
-          "beat": "P2.02",
-          "atto": 2,
+          "beat": "I.10",
+          "atto": 1,
           "cat": "opzionale",
-          "measured": 12,
-          "declared": 12,
+          "measured": 32,
+          "declared": 32,
           "delta": 0
         },
         {
-          "beat": "P3.01",
-          "atto": 3,
-          "cat": "battaglia",
-          "measured": 8,
-          "declared": 8,
-          "delta": 0
-        },
-        {
-          "beat": "P3.02",
-          "atto": 3,
-          "cat": "obbligatoria",
-          "measured": 4,
-          "declared": 4,
-          "delta": 0
-        },
-        {
-          "beat": "P3.04",
-          "atto": 3,
-          "cat": "obbligatoria",
-          "measured": 3,
-          "declared": 3,
-          "delta": 0
-        },
-        {
-          "beat": "P3.04",
-          "atto": 3,
-          "cat": "interfaccia",
-          "measured": 3,
-          "declared": 3,
-          "delta": 0
-        },
-        {
-          "beat": "P3.05A",
-          "atto": 3,
-          "cat": "obbligatoria",
-          "measured": 6,
-          "declared": 6,
-          "delta": 0
-        },
-        {
-          "beat": "P3.05A",
-          "atto": 3,
-          "cat": "interfaccia",
-          "measured": 11,
-          "declared": 11,
-          "delta": 0
-        },
-        {
-          "beat": "P3.05B",
-          "atto": 3,
-          "cat": "obbligatoria",
-          "measured": 7,
-          "declared": 7,
-          "delta": 0
-        },
-        {
-          "beat": "P3.05C",
-          "atto": 3,
-          "cat": "obbligatoria",
-          "measured": 3,
-          "declared": 3,
+          "beat": "I.11",
+          "atto": 1,
+          "cat": "opzionale",
+          "measured": 9,
+          "declared": 9,
           "delta": 0
         }
       ],
       "varianti": [
         {
           "id": "V.01",
-          "measured": 8,
-          "declared": 8,
+          "measured": 12,
+          "declared": 12,
           "delta": 0
         },
         {
           "id": "V.02",
-          "measured": 6,
-          "declared": 6,
-          "delta": 0
+          "measured": null,
+          "declared": 18,
+          "delta": null
         },
         {
           "id": "V.03",
-          "measured": 3,
-          "declared": 3,
-          "delta": 0
+          "measured": null,
+          "declared": 96,
+          "delta": null
         },
         {
           "id": "V.04",
-          "measured": 12,
+          "measured": null,
+          "declared": 24,
+          "delta": null
+        },
+        {
+          "id": "V.05",
+          "measured": null,
           "declared": 12,
-          "delta": 0
+          "delta": null
+        },
+        {
+          "id": "V.06",
+          "measured": null,
+          "declared": 35,
+          "delta": null
+        },
+        {
+          "id": "V.07",
+          "measured": null,
+          "declared": 20,
+          "delta": null
+        },
+        {
+          "id": "V.08",
+          "measured": null,
+          "declared": 10,
+          "delta": null
+        },
+        {
+          "id": "V.09",
+          "measured": null,
+          "declared": 98,
+          "delta": null
+        },
+        {
+          "id": "V.10",
+          "measured": null,
+          "declared": 8,
+          "delta": null
+        },
+        {
+          "id": "V.11",
+          "measured": null,
+          "declared": 24,
+          "delta": null
+        },
+        {
+          "id": "V.12",
+          "measured": null,
+          "declared": 72,
+          "delta": null
+        },
+        {
+          "id": "V.13",
+          "measured": null,
+          "declared": 8,
+          "delta": null
+        },
+        {
+          "id": "V.14",
+          "measured": null,
+          "declared": 24,
+          "delta": null
         }
       ],
       "atti_parole": [
         {
           "atto": 1,
           "misurato": true,
-          "obbligatoria": 30,
-          "opzionale": 11,
-          "interfaccia": 8,
-          "battaglia": 6
+          "obbligatoria": 96,
+          "opzionale": 64,
+          "interfaccia": 35,
+          "battaglia": 70
         },
         {
           "atto": 2,
-          "misurato": true,
-          "obbligatoria": 13,
-          "opzionale": 12,
-          "interfaccia": 2,
-          "battaglia": 0
+          "misurato": false,
+          "obbligatoria": 101,
+          "opzionale": 104,
+          "interfaccia": 0,
+          "battaglia": 82
         },
         {
           "atto": 3,
-          "misurato": true,
-          "obbligatoria": 23,
-          "opzionale": 0,
-          "interfaccia": 14,
-          "battaglia": 8
+          "misurato": false,
+          "obbligatoria": 352,
+          "opzionale": 19,
+          "interfaccia": 83,
+          "battaglia": 74
         }
       ],
       "percorsi": [
         {
           "percorso": "minimo",
           "finale": "A",
-          "parole": 80,
-          "dichiarate": 80,
-          "tempo": "19:17",
-          "lettura": "2,3 %"
+          "parole": 534,
+          "parole_minime": 534,
+          "dichiarate": 534,
+          "tempo": "19:56",
+          "lettura": "14,9 %"
         },
         {
           "percorso": "minimo",
           "finale": "B",
-          "parole": 70,
-          "dichiarate": 70,
-          "tempo": "19:13",
-          "lettura": "2,0 %"
+          "parole": 477,
+          "parole_minime": 477,
+          "dichiarate": 477,
+          "tempo": "19:57",
+          "lettura": "13,3 %"
         },
         {
           "percorso": "completo",
           "finale": "A",
-          "parole": 103,
-          "dichiarate": 103,
-          "tempo": "19:39",
-          "lettura": "2,9 %"
+          "parole": 721,
+          "parole_minime": 721,
+          "dichiarate": 721,
+          "tempo": "21:46",
+          "lettura": "18,4 %"
         },
         {
           "percorso": "completo",
           "finale": "B",
-          "parole": 93,
-          "dichiarate": 93,
-          "tempo": "19:36",
-          "lettura": "2,6 %"
+          "parole": 664,
+          "parole_minime": 664,
+          "dichiarate": 664,
+          "tempo": "21:47",
+          "lettura": "16,9 %"
         },
         {
           "percorso": "completo",
           "finale": "C",
-          "parole": 89,
-          "dichiarate": 89,
-          "tempo": "19:35",
-          "lettura": "2,5 %"
+          "parole": 733,
+          "parole_minime": 733,
+          "dichiarate": 733,
+          "tempo": "21:50",
+          "lettura": "18,6 %"
         }
       ],
       "lessico": [
@@ -493,7 +528,7 @@
           "si_impara": [
             "I.02"
           ],
-          "prima_comparsa": null,
+          "prima_comparsa": "I.02",
           "early": false
         },
         {
@@ -511,7 +546,7 @@
             "I.02",
             "I.07"
           ],
-          "prima_comparsa": "P1.01",
+          "prima_comparsa": "I.02",
           "early": false
         },
         {
@@ -591,7 +626,7 @@
           "si_impara": [
             "I.07"
           ],
-          "prima_comparsa": "P1.01",
+          "prima_comparsa": null,
           "early": false
         },
         {
@@ -599,7 +634,7 @@
           "si_impara": [
             "I.07"
           ],
-          "prima_comparsa": "P1.01",
+          "prima_comparsa": "I.07",
           "early": false
         },
         {

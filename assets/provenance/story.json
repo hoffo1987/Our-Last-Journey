@@ -1,0 +1,23 @@
+{
+ "voci": [
+  {
+   "id": "storia-solaris",
+   "opera": "Copione «solaris» (testo e struttura della storia)",
+   "autori": "Solaris Fracta",
+   "licenza": "PROPRIO",
+   "fonte": "story/solaris.ink",
+   "note": "Compilato da tools/story/build.mjs con il compilatore di inkjs (vendor/inkjs). Nessun materiale esterno.",
+   "files": [
+    {
+     "path": "assets/story/solaris.json",
+     "sha256": "f11c6be9cf9a162ce965b1cf59560ac34e39827d603f8c54de3d7a38166fe81c",
+     "derivato_da": [
+      "story/parti/atto1.ink",
+      "story/parti/comune.ink",
+      "story/solaris.ink"
+     ]
+    }
+   ]
+  }
+ ]
+}

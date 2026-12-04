@@ -1,0 +1,12 @@
+{
+  "assets": [
+    {
+      "id": "storia-solaris",
+      "type": "json",
+      "url": "assets/story/solaris.json",
+      "group": "atto1",
+      "license": "PROPRIO",
+      "provenance": "assets/provenance/story.json#storia-solaris"
+    }
+  ]
+}
