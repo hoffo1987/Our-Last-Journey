@@ -4,7 +4,7 @@
 // Ogni scenario gira due volte: con «Meno lampi» spento e acceso. Prima di ogni uso esegue i
 // sette vettori di prova di TARGET; se uno non dà l'esito atteso, si ferma.
 //
-// Uso: node e2e/p5.mjs [cartella] [--risoluzione=1280x720] [--solo=nome,nome]
+// Uso: node e2e/p5.mjs [cartella] [--risoluzione=1280x720] [--solo=nome,nome] [--mappe=cartella]
 // Scrive <cartella>/p5.json. Il tempo avanza a passi fissi di 1/60 s e il caso degli effetti ha
 // un seme: due esecuzioni danno gli stessi fotogrammi.
 
@@ -19,7 +19,9 @@ const args = process.argv.slice(2);
 const outDir = args.find((a) => !a.startsWith('--')) ?? 'docs/gate2/evidence/render';
 const [W, H] = (args.find((a) => a.startsWith('--risoluzione='))?.slice(14) ?? '1280x720').split('x').map(Number);
 const solo = args.find((a) => a.startsWith('--solo='))?.slice(7).split(',') ?? null;
+const mappe = args.find((a) => a.startsWith('--mappe='))?.slice(8) ?? null; // cartella dove salvare le mappe dei pixel marcati
 mkdirSync(outDir, { recursive: true });
+if (mappe) mkdirSync(mappe, { recursive: true });
 
 // — Vettori di prova —
 const vettori = provaVettori();
@@ -102,7 +104,7 @@ await page.evaluate(async () => {
   }
   window.__p5 = {
     /** Analizza `secondi` di gioco a 60 fps; con `eventi` a tempo. Il titolo e i luoghi fermi passano eventi vuoti. */
-    async scenario({ eventi = [], secondi, poi = [] }) {
+    async scenario({ eventi = [], secondi, poi = [], conMappa = false }) {
       R.pausa(true);
       R.seme(20261204);
       R.passo(1000 / 60);
@@ -125,7 +127,19 @@ await page.evaluate(async () => {
       for (const e of poi) esegui(e);
       for (let f = 0; f < 150; f++) { R.passo(1000 / 60, false); await null; await null; }
       await respiro();
-      return { ...a.esito(), pixel: [w, h], variazioniNegate: fx ? fx.variazioniNegate - negatePrima : null };
+      // Mappa dei pixel marcati sopra l'ultimo fotogramma (magenta), con il rettangolo peggiore.
+      let mappa = null;
+      if (conMappa) {
+        const img = c2.getImageData(0, 0, w, h); const m = a.mappa();
+        for (let p = 0, q = 0; p < m.length; p++, q += 4) {
+          if (m[p]) { img.data[q] = 255; img.data[q + 1] = 0; img.data[q + 2] = 255; } else { img.data[q] >>= 1; img.data[q + 1] >>= 1; img.data[q + 2] >>= 1; }
+        }
+        c2.putImageData(img, 0, 0);
+        const r = a.esito().generale.rettangolo;
+        if (r) { c2.strokeStyle = '#ffffff'; c2.lineWidth = 2; c2.strokeRect(r[0], r[1], r[2], r[3]); }
+        mappa = tela.toDataURL('image/png');
+      }
+      return { ...a.esito(), pixel: [w, h], variazioniNegate: fx ? fx.variazioniNegate - negatePrima : null, mappa };
     },
     async battaglia(nemici) {
       await api.loadArea('ponte');
@@ -146,7 +160,8 @@ await page.evaluate(async () => {
 const righe = [];
 async function giro(nome, spec, menoLampi) {
   const t0 = Date.now();
-  const e = await page.evaluate((s) => window.__p5.scenario(s), spec);
+  const e = await page.evaluate((s) => window.__p5.scenario(s), { ...spec, conMappa: !!mappe });
+  if (mappe && e.mappa) writeFileSync(`${mappe}/${menoLampi ? 'meno_' : ''}${nome.replace(/[^a-z0-9àèéìòù×]+/gi, '_').slice(0, 60)}.png`, Buffer.from(e.mappa.split(',')[1], 'base64'));
   const riga = {
     scenario: nome, menoLampi, fotogrammi: e.fotogrammi, pixel: e.pixel,
     violazione: e.violazione,

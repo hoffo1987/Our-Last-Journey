@@ -452,6 +452,154 @@ test('un valore che cresce a ogni giro: l\'esplorazione è troncata e il rapport
   assert.match(details(counter, 'N1.esplorazione'), /STORIA_CONVENZIONI §11/);
 });
 
+// ------------------------------------------------------------------ riga con testo condizionale
+
+/** I controlli falliti, senza i tempi: un copione di poche righe è per forza fuori dalle bande di T1–T3. */
+const failedText = (report) => failed(report).filter((id) => !/^T\d\./.test(id));
+
+const COND = (riga, tags) => `=== inizio ===
+Apertura. #chi: narratore #beat: X.01 #cat: obbligatoria
+* [Prometti #beat: X.01 #cat: interfaccia]
+  ~ x = true
+* [Taci #beat: X.01 #cat: interfaccia]
+- ${riga} #chi: narratore ${tags}
+~ ending("A")
+-> END
+`;
+
+test('una riga con testo condizionale è una riga sola: obbligatoria se nessun percorso evita tutte le sue forme', () => {
+  // Chi arriva alla fine legge una delle due forme: la riga è inevitabile, marcata bene.
+  for (const riga of [
+    'Lyra ti guarda {x: con fiducia|in silenzio}.',
+    '{x: Con fiducia|In silenzio} Lyra ti guarda.', // le due forme cominciano con testi diversi
+    '{x: Con fiducia Lyra|In silenzio Lyra} ti {x:guarda|osserva}.',
+  ]) {
+    const ok = run(inkOf(COND(riga, '#beat: X.01 #cat: obbligatoria')), beatsOf([['X.01', 'obbligatorio', 11, 0, 2]]));
+    assert.deepEqual(failedText(ok), [], riga);
+    // La stessa riga marcata «opzionale»: si legge sul minimo e non si conterebbe.
+    const bad = run(inkOf(COND(riga, '#beat: X.01 #cat: opzionale')), beatsOf([['X.01', 'obbligatorio', 1, 10, 2]]));
+    assert.deepEqual(failedText(bad), ['TAG.categorie'], riga);
+    assert.match(details(bad, 'TAG.categorie'), /\(riga con 2 forme\): marcata «opzionale», ma non c'è modo di arrivare al finale A senza leggerla/);
+    assert.equal(check(bad, 'TAG.categorie').details.length, 1);
+    // E in un beat opzionale: lo stesso.
+    const scope = run(inkOf(COND(riga, '#beat: X.02 #cat: interfaccia')), beatsOf([['X.01', 'obbligatorio', 1, 0, 2], ['X.02', 'opzionale', 0, 0, 10]]));
+    assert.deepEqual(failedText(scope), ['TAG.categorie'], riga);
+    assert.match(details(scope, 'TAG.categorie'), /\(riga con 2 forme\): sta nel beat opzionale X\.02, ma non c'è modo di arrivare al finale A senza leggerla/);
+  }
+  // Due righe diverse dentro un condizionale restano due righe: ognuna si può evitare.
+  const two = inkOf(COND(`Riga comune.`, '#beat: X.01 #cat: obbligatoria').replace('~ ending', `{ x:
+    Lyra ti guarda con fiducia. #chi: narratore #beat: X.01 #cat: obbligatoria
+- else:
+    Lyra ti guarda in silenzio. #chi: narratore #beat: X.01 #cat: obbligatoria
+}
+~ ending`));
+  const r = run(two, beatsOf([['X.01', 'obbligatorio', 13, 0, 2]]));
+  assert.deepEqual(failedText(r), ['TAG.categorie']);
+  assert.equal(check(r, 'TAG.categorie').details.length, 2);
+  assert.doesNotMatch(details(r, 'TAG.categorie'), /forme/);
+});
+
+test('il testo di una funzione usato da due righe non le fonde in una', () => {
+  // «Lyra parla.» la leggono tutti; «Lyra tace.» solo chi promette, ed è marcata obbligatoria per errore.
+  const json = inkOf(`=== function nome() ===
+Lyra
+=== inizio ===
+{nome()} parla. #chi: narratore #beat: X.01 #cat: obbligatoria
+* [Prometti #beat: X.01 #cat: interfaccia]
+  {nome()} tace. #chi: narratore #beat: X.01 #cat: obbligatoria
+* [Taci #beat: X.01 #cat: interfaccia]
+- 
+~ ending("A")
+-> END
+`);
+  const ex = exploreStory({ json, maxStates: 1000 });
+  assert.deepEqual(ex.lines.map((l) => l.text).sort(), ['Lyra parla.', 'Lyra tace.']);
+  assert.notEqual(ex.lines[0].row, ex.lines[1].row);
+  const r = run(json, beatsOf([['X.01', 'obbligatorio', 4, 0, 2]]));
+  assert.deepEqual(failedText(r), ['TAG.categorie']);
+  assert.match(details(r, 'TAG.categorie'), /«Lyra tace\.»: marcata «obbligatoria» nel beat X\.01, ma il finale A si raggiunge senza leggerla/);
+  assert.equal(check(r, 'TAG.categorie').details.length, 1);
+});
+
+test('le forme di una riga hanno gli stessi beat e cat; una scelta con testo condizionale è una scelta sola', () => {
+  const mixed = run(inkOf(COND('Lyra ti guarda {x: con fiducia #beat: X.01 #cat: obbligatoria|in silenzio #beat: X.01 #cat: opzionale}.', '')), beatsOf([['X.01', 'obbligatorio', 6, 5, 2]]));
+  assert.ok(failedText(mixed).includes('TAG.forma'));
+  assert.match(details(mixed, 'TAG.forma'), /le forme della stessa riga hanno «beat» o «cat» diversi/);
+  // La scelta «Resta/Rimani» è mostrata a tutti, in una forma o nell'altra: in un beat opzionale è fuori posto.
+  const choice = (beat) => inkOf(`=== inizio ===
+Apertura. #chi: narratore #beat: X.01 #cat: obbligatoria
+* [Prometti #beat: X.01 #cat: interfaccia]
+  ~ x = true
+* [Taci #beat: X.01 #cat: interfaccia]
+- Seconda riga. #chi: narratore #beat: X.01 #cat: obbligatoria
+* [{x: Resta|Rimani} #beat: ${beat} #cat: interfaccia]
+* [Vai #beat: X.01 #cat: interfaccia]
+- Fine. #chi: narratore #beat: X.01 #cat: obbligatoria
+~ ending("A")
+-> END
+`);
+  const ex = exploreStory({ json: choice('X.02'), maxStates: 1000 });
+  const forms = ex.choices.filter((c) => c.text === 'Resta' || c.text === 'Rimani');
+  assert.equal(forms.length, 2);
+  assert.equal(forms[0].row, forms[1].row);
+  // Chiesta forma per forma, ognuna sembra evitabile; la scelta intera no.
+  for (const f of forms) assert.equal(ex.avoidable(f.id, ex.endingStates.get('A'), 'choices'), true);
+  assert.equal(ex.avoidable(forms.map((f) => f.id), ex.endingStates.get('A'), 'choices'), false);
+  const bad = run(choice('X.02'), beatsOf([['X.01', 'obbligatorio', 4, 0, 3], ['X.02', 'opzionale', 0, 0, 2]]));
+  assert.deepEqual(failedText(bad), ['TAG.categorie']);
+  assert.match(details(bad, 'TAG.categorie'), /scelta «(Resta|Rimani)» \(riga con 2 forme\): sta nel beat opzionale X\.02/);
+  assert.deepEqual(failedText(run(choice('X.01'), beatsOf([['X.01', 'obbligatorio', 4, 0, 5]]))), []);
+});
+
+// ------------------------------------------------------------------ divert a variabile, READ_COUNT
+
+test('un divert a variabile verso un nodo di un giro ripetibile non rende infinita l\'esplorazione', () => {
+  // Ink conta visite e turni di «inizio.giro» perché è usato come valore: nessuno li legge.
+  const viaVar = (fuori = '') => inkOf(LOOP('La campana tace. #chi: narratore #beat: X.02 #cat: opzionale', fuori)
+    .replace('=== inizio ===', 'VAR ritorno = -> inizio.giro\n=== inizio ===').replace('${campana}', '').replace(/-> giro\n= fuori/, '-> ritorno\n= fuori'));
+  const plain = exploreStory({ json: inkOf(LOOP('La campana tace. #chi: narratore #beat: X.02 #cat: opzionale')), maxStates: 2000 });
+  const dt1 = exploreStory({ json: viaVar(), maxStates: 2000 });
+  assert.equal(dt1.truncated, false);
+  assert.equal(dt1.stateCount, plain.stateCount);
+  assert.deepEqual(dt1.growth, []);
+  // Con una soglia lecita sul nodo: si ferma alla soglia, come senza il divert a variabile.
+  const soglia = '{ giro > 1: Hai fatto almeno un giro. #chi: narratore #beat: X.02 #cat: opzionale }';
+  const withThreshold = exploreStory({ json: inkOf(LOOP('La campana tace. #chi: narratore #beat: X.02 #cat: opzionale', soglia)), maxStates: 2000 });
+  const dt2 = exploreStory({ json: viaVar(soglia), maxStates: 2000 });
+  assert.equal(dt2.truncated, false);
+  assert.equal(dt2.stateCount, withThreshold.stateCount);
+  assert.ok(dt2.lines.some((l) => l.text === 'Hai fatto almeno un giro.'));
+  const report = run(viaVar(soglia), LOOP_BEATS(8), { maxStates: 2000 });
+  assert.deepEqual(failedText(report), []);
+  // READ_COUNT con il bersaglio scritto vale come il nome del nodo: soglia.
+  const rc = exploreStory({ json: viaVar('{ READ_COUNT(-> inizio.campana) >= 2: Due volte almeno. #chi: narratore #beat: X.02 #cat: opzionale }'), maxStates: 2000 });
+  assert.equal(rc.truncated, false);
+  assert.ok(rc.stateCount < 40, `${rc.stateCount} stati`);
+  assert.ok(rc.lines.some((l) => l.text === 'Due volte almeno.'));
+});
+
+test('un contatore che nessuno legge non conta, ma «già presa?» di una scelta che si prende una volta sola sì', () => {
+  // La campana si guarda una volta sola: dopo, resta solo l'uscita. Lo stato «prima» e «dopo» sono diversi.
+  const json = inkOf(LOOP('La campana tace. #chi: narratore #beat: X.02 #cat: opzionale').replace('+ [campana', '* [campana'));
+  const ex = exploreStory({ json, maxStates: 2000 });
+  assert.equal(ex.truncated, false);
+  assert.deepEqual(ex.growth, []);
+  // inizio → giro (2 ispezioni) → campana → giro (1 ispezione) → fine; oppure giro → fine.
+  const rt = ex.stateCount;
+  const sticky = exploreStory({ json: inkOf(LOOP('La campana tace. #chi: narratore #beat: X.02 #cat: opzionale')), maxStates: 2000 });
+  assert.ok(rt > sticky.stateCount, `${rt} stati con la scelta che si consuma, ${sticky.stateCount} con quella che resta`);
+  assert.deepEqual(failedText(run(json, LOOP_BEATS(3), { maxStates: 2000 })), []);
+});
+
+test('READ_COUNT su una variabile: il contatore resta esatto e il rapporto dice perché non converge', () => {
+  const json = inkOf(LOOP('La campana tace. #chi: narratore #beat: X.02 #cat: opzionale', 'Giri: {READ_COUNT(ritorno)}. #chi: narratore #beat: X.02 #cat: opzionale')
+    .replace('=== inizio ===', 'VAR ritorno = -> inizio.giro\n=== inizio ===').replace(/-> giro\n= fuori/, '-> ritorno\n= fuori'));
+  const r = run(json, LOOP_BEATS(5), { maxStates: 300 });
+  assert.equal(r.esplorazione.troncata, true);
+  assert.match(details(r, 'N1.esplorazione'), /Non convergono: visite inizio\.giro \(READ_COUNT lo può leggere da una variabile\)/);
+  assert.doesNotMatch(details(r, 'N1.esplorazione'), /troppe variabili indipendenti/);
+});
+
 test('riga di comando: rapporto e codice d\'uscita', () => {
   const out = tempDir();
   const lines = [];

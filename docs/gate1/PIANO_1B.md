@@ -1,8 +1,8 @@
 # Gate 1b — Modifiche al motore di combattimento e al simulatore
 
-> Piano scritto il 4 dicembre 2026, dopo la revisione del Gate 0, e riallineato lo stesso giorno alla revisione 5 di TARGET (regola unica dell'ottava casella, Sordine di cristallo anche in E3, chiave unica della regola anti-ripetizione, annunci sulle sagome, ripresa dalla Fase 2, stato d'ingresso al boss, stime in §8). Elenca il lavoro, non lo esegue: il codice di `src/combat/`, `src/data/combat/`, `sim/` e `test/` non è ancora toccato.
+> Piano scritto il 4 dicembre 2026, dopo la revisione del Gate 0, e riallineato lo stesso giorno alla revisione 5 di TARGET (regola unica dell'ottava casella, Sordine di cristallo anche in E3, chiave unica della regola anti-ripetizione, annunci sulle sagome, ripresa dalla Fase 2, stato d'ingresso al boss, stime in §8). Ripreso ancora lo stesso giorno dopo la riverifica della revisione 5: Sordine di E3 anche in 1b-02, ristoro al montacarichi (D-33), misure con il testo precedente per C12 e M2 (b), conto di M2 (a) a k = 7, intervallo di M1, framework delle Cadenze (1b-22) e calendario in §8. Elenca il lavoro, non lo esegue: il codice di `src/combat/`, `src/data/combat/`, `sim/` e `test/` non è ancora toccato.
 >
-> **Fonti vincolanti:** decisioni D-17…D-32 in [`../DECISIONI.md`](../DECISIONI.md); target delle revisioni 4 e 5 in [`../gate0/TARGET.md`](../gate0/TARGET.md); regole di gioco in [`../gate0/NARRATIVA_STRUTTURA.md`](../gate0/NARRATIVA_STRUTTURA.md) (§4 Malakor, §5.8 kit, §6 sistema della memoria, §8.2 beat, §8.4 sconfitta); incontri, Frammenti e durate in [`../gate0/beats.json`](../gate0/beats.json). **Punto di partenza:** il motore consegnato al Gate 1 ([`COMBAT_SPEC.md`](COMBAT_SPEC.md)) e le misure della revisione 3 ([`BILANCIAMENTO.md`](BILANCIAMENTO.md)), che restano registrate con i loro FAIL.
+> **Fonti vincolanti:** decisioni D-17…D-33 in [`../DECISIONI.md`](../DECISIONI.md); target delle revisioni 4 e 5 in [`../gate0/TARGET.md`](../gate0/TARGET.md); regole di gioco in [`../gate0/NARRATIVA_STRUTTURA.md`](../gate0/NARRATIVA_STRUTTURA.md) (§4 Malakor, §5.8 kit, §6 sistema della memoria, §8.2 beat, §8.4 sconfitta); incontri, Frammenti e durate in [`../gate0/beats.json`](../gate0/beats.json). **Punto di partenza:** il motore consegnato al Gate 1 ([`COMBAT_SPEC.md`](COMBAT_SPEC.md)) e le misure della revisione 3 ([`BILANCIAMENTO.md`](BILANCIAMENTO.md)), che restano registrate con i loro FAIL.
 
 ## 0. Come leggere il piano
 
@@ -64,7 +64,7 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
 ### 1b-02 · Quattro incontri al posto di cinque
 
 - **Fonte:** D-23 (rivede D-04), T5.
-- **Che cosa cambia:** `ENCOUNTERS` ha `E1`–`E4` secondo §1. `fragmentsObtainable` (i Frammenti che si possono avere all'inizio dell'incontro) segue `beats.json`: E1 nessuno (F1 entra durante lo scontro, voce 1b-04); E2 `['F1', 'F2', 'F3']`; E3 `['F1', 'F2', 'F3', 'F4', 'F6']` (il falò viene prima del Corista); E4 tutti e sette. Il Corista diventa `kind: 'normal'`; le sue Sordine di cristallo sono accoliti e non oscurano l'Ordito (una regola nuova per scena: in E3 è la ripetizione).
+- **Che cosa cambia:** `ENCOUNTERS` ha `E1`–`E4` secondo §1. `fragmentsObtainable` (i Frammenti che si possono avere all'inizio dell'incontro) segue `beats.json`: E1 nessuno (F1 entra durante lo scontro, voce 1b-04); E2 `['F1', 'F2', 'F3']`; E3 `['F1', 'F2', 'F3', 'F4', 'F6']` (il falò viene prima del Corista); E4 tutti e sette. Il Corista diventa `kind: 'normal'`; le sue Sordine di cristallo sono accoliti e **oscurano l'Ordito come in E2**, con la stessa regola (voce 1b-07): stesso nemico, stessa regola, e dopo F4 è la seconda prova dell'Àncora (D-19, provvisoria; NARRATIVA §8.2, II.07). La regola nuova dello scontro è il Canone (1b-16).
 - **File e funzioni:** `src/data/combat/encounters.js`, `enemies.js` (via la Sordina Grave), `abilities.js` (via `g_toll`); `sim/runner.js` (`runChain` con `['E1', 'E2', 'E3', 'E4']`, dove `E4` ora è il boss), `sim/worker.js` (`'E5'` → `'E4'`), `sim/scenarios.js` (`CHAIN_FRAGMENT_PLAN`, vedi S1).
 - **Verifica:** `test/encounters.test.js` (nuovo): quattro incontri, un solo `kind: 'boss'`, `fragmentsObtainable` uguale ai Frammenti dei beat che precedono l'incontro in `beats.json`, facoltativi compresi (il test legge il file); la catena del simulatore attraversa E1→E4.
 - **Rischio:** C6 e C7 cambiano base (un incontro normale in meno). Si rimisurano da zero (S8, S9).
@@ -106,7 +106,7 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
   - **Nell'Eclissi** chi incastona vede leggibili le caselle **dalla prima alla settima** fino al suo prossimo turno (`clarity` da 2 turni a 1) e, se era senza volto, lo ritrova da solo; **l'ottava resta buia** (regola unica, C13). Anche l'eroe senza volto può incastonare.
 - **File e funzioni:** `actions.js` (`embed`, `getLegalActions`); `state.js` (`makeHero`: campo `vampataUsata`; `heroStats` non si chiama in battaglia); `rules.js` (`RULES.vampata`; via `registro.vampataNotes`, `eclipse.vampataAdvance`, `eclipse.vampataRage`, `eclipse.clarityTurns` → 1); `events.js` (via `REGISTRO_BURN`, `ECLIPSE_FED`).
 - **Verifica:** `test/vampata.test.js`: seconda Vampata dello stesso eroe illegale nello stesso scontro, anche fra Fase 1 e Fase 2; statistiche invariate fino alla fine dello scontro e aumentate nel successivo; nessun effetto su Note, stadi o accanimento; durante il rischiaramento le caselle 1–7 sono leggibili e l'ottava no. SIM: M6 (S15), M7 (S16), M8 «solo Vampata» (S17), C3 (S5).
-- **Rischio:** con la vita piena la Vampata può ancora dominare M8 o M6. Leve, in quest'ordine: `vampata.cura` (fino a 0,5), poi il recupero fra gli scontri (voce 1b-19). Se l'eroe senza volto che incastona sbilancia la Fase 2, cade questa possibilità e non il resto (NARRATIVA §14, punto 7).
+- **Rischio:** con la vita piena la Vampata può ancora dominare M8 o M6. La leva è `vampata.cura` (fino a 0,5); il recupero fra gli scontri non tocca il boss, che parte dallo stato d'ingresso di S1 (1b-19). Se l'eroe senza volto che incastona sbilancia la Fase 2, cade questa possibilità e non il resto (NARRATIVA §14, punto 7).
 
 ### 1b-06 · Ordito a otto caselle e Àncore al massimo sette
 
@@ -231,7 +231,7 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
 
 ### 1b-16 · Regola anti-ripetizione definita: Registro e Corista
 
-- **Fonte:** NARRATIVA §4 (Fase 1, desi-10) e §8.2 (II.07); C1 (e); beats.json (Registro insegnato in II.07, Rallentamento del Registro in III.04).
+- **Fonte:** NARRATIVA §4 (Fase 1, desi-10) e §8.2 (II.07); C1 (e); beats.json (il Segnalibro s'insegna in II.07, con il Corista, e si verifica in III.04; il Registro s'insegna in III.04, nella Fase 1 del boss).
 - **Che cosa cambia:**
   - **Riga.** Ogni azione del party diventa una riga: eroe, abilità o oggetto, bersaglio. **Non sono righe:** il cambio di postura, lo Sfiato forzato, i Tonici, le Cadenze, il Controcanto, la decisione su un Frammento e l'incastono in battaglia (punto fissato qui per l'incastono, §4).
   - **Registro di Malakor (Fase 1).** Le ultime **tre righe** sono visibili accanto al suo nome. È ripetizione solo la copia **identica** di una delle tre (stesso eroe, stessa abilità, stesso bersaglio); cambiare abilità o bersaglio è un'azione nuova. Nel menu il comando che ripeterebbe porta un **segnalibro** prima della conferma.
@@ -247,26 +247,28 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
 ### 1b-17 · Oggetti: due Tonici in tutto
 
 - **Fonte:** NARRATIVA §5.8 («Tonico, 2 in tutto, dati da Brenn») e §8.2 (I.08); D-11 (al massimo 2 consumabili).
-- **Che cosa cambia:** le scorte di partenza sono **2 Tonici per tutta la partita**, dati da Brenn dopo E1. Esce la **Scintilla d'Eco** (`ember`, effetto `revive`, `EV.REVIVE`). La Brace d'Eco rimette in forze ma **non ricarica le scorte** (oggi `restAtBrace` le rimette piene). In E1 nessun oggetto.
-- **File e funzioni:** `abilities.js` (`ITEMS`, `DEFAULT_ITEMS = { tonic: 0 }` all'avvio della catena; i 2 Tonici entrano dopo E1); `state.js` (`normalizeParty`, `restAtBrace`); `sim/runner.js` (`runChain` li aggiunge dopo E1); `sim/scenarios.js` (party del boss con le scorte che la catena lascia: per le configurazioni di riferimento, 2 Tonici).
+- **Che cosa cambia:** le scorte di partenza sono **2 Tonici per tutta la partita**, dati da Brenn dopo E1. Esce la **Scintilla d'Eco** (`ember`, effetto `revive`, `EV.REVIVE`). La Brace d'Eco rimette in forze ma **non ricarica le scorte** (oggi `restAtBrace` le rimette piene); lo stesso vale per il ristoro al montacarichi prima del boss (D-33, voce 1b-19). In E1 nessun oggetto.
+- **File e funzioni:** `abilities.js` (`ITEMS`, `DEFAULT_ITEMS = { tonic: 0 }` all'avvio della catena; i 2 Tonici entrano dopo E1); `state.js` (`normalizeParty`, `restAtBrace`, nuova `ristoro`); `sim/runner.js` (`runChain` li aggiunge dopo E1); `sim/scenarios.js` (party del boss: per le configurazioni di riferimento, 2 Tonici, che sono il caso migliore; vedi S1).
 - **Verifica:** `test/encounters.test.js`: in una catena il numero totale di Tonici usati non supera 2. SIM: C6 e C3 con le scorte vere.
-- **Rischio:** senza la rianimazione un eroe a terra resta a terra fino alla fine dello scontro. Lo dicono C3 e M8; la leva è la Cura di Lyra, poi il recupero fra gli scontri.
+- **Rischio:** senza la rianimazione un eroe a terra resta a terra fino alla fine dello scontro. Lo dicono C3 e M8; la leva è la Cura di Lyra, e solo per E2 ed E3 anche il recupero fra gli scontri (1b-19).
 
 ### 1b-18 · Riprova dopo una sconfitta
 
 - **Fonte:** D-26, T6, C10; NARRATIVA §8.4; PERSISTENZA §2–§3.
-- **Che cosa cambia:** il motore scrive un **punto di ripresa** all'inizio di ogni incontro, di ogni fase del boss e di ogni tempo di E1: lo stato serializzato (è già JSON), con Frammenti, scorte e vita degli eroi. `retry(punto)` restituisce quello stato: **lo stato all'inizio dello scontro o della fase in corso** (gli incastoni del tentativo perso si annullano, così le scorte e gli usi della Vampata). Per la Fase 2: al cambio di fase (`changePhase`, III.05) gli eroi a terra si rialzano con poca vita (`RULES.cambioFase.rialzo`, valore di partenza 0,2 della vita massima, «un quinto» di NARRATIVA §8.4) e solo dopo si scrive il punto; in più resta il punto dell'inizio del boss, e dopo una sconfitta in Fase 2 «Riprova» offre «Dalla Fase 2» e «Dall'inizio dello scontro» (D-26, NARRATIVA §8.4, PERSISTENZA §3). Per E1, l'inizio del tempo in corso. Il motore emette `ATTEMPT_LOST` con la durata del tentativo, che il gioco (Gate 2b) toglie dai «minuti di NOVE».
+- **Che cosa cambia:** il motore scrive un **punto di ripresa** all'inizio di ogni incontro, di ogni fase del boss e di ogni tempo di E1: lo stato serializzato (è già JSON), con Frammenti, scorte e vita degli eroi. `retry(punto)` restituisce quello stato: **lo stato all'inizio dello scontro o della fase in corso** (gli incastoni del tentativo perso si annullano, così le scorte e gli usi della Vampata). Per la Fase 2: al cambio di fase (`changePhase`, III.05) gli eroi a terra si rialzano con poca vita (`RULES.cambioFase.rialzo`, valore di partenza 0,2 della vita massima, «un quinto» di NARRATIVA §8.4) e solo dopo si scrive il punto; in più resta il punto dell'inizio del boss, scritto dopo il ristoro di II.08 (1b-19), e dopo una sconfitta in Fase 2 «Riprova» offre «Dalla Fase 2» e «Dall'inizio dello scontro» (D-26, NARRATIVA §8.4, PERSISTENZA §3). Per E1, l'inizio del tempo in corso. Il motore emette `ATTEMPT_LOST` con la durata del tentativo, che il gioco (Gate 2b) toglie dai «minuti di NOVE».
 - **File e funzioni:** `index.js` (nuove `retryPoint(state)` e `retry(point)`); `flow.js` (`changePhase`, inizio tempo in E1: scrittura del punto); `events.js` (`RETRY_POINT`, `ATTEMPT_LOST`).
 - **Verifica:** `test/retry.test.js`: dopo `retry` lo stato è uguale al punto, campo per campo, Frammenti e scorte compresi; un incastono fatto nel tentativo perso non sopravvive; il punto della Fase 2 ha sempre tre eroi in piedi; `retry` sul punto del boss riporta anche gli incastoni della Fase 1; con lo stesso seme e gli stessi input il nuovo tentativo è identico al primo (C2). T6 si misura al Gate 2b con il bot.
 - **Rischio:** il rialzo al cambio di fase aiuta l'esperta in M8 e M9. Leva: `cambioFase.rialzo`. Nel gioco, il punto di ripresa deve finire nelle chiavi `riprova` e `riprovaScontro` (PERSISTENZA §8).
 
-### 1b-19 · Recupero fra gli scontri come leva
+### 1b-19 · Recupero fra gli scontri come leva; il ristoro prima del boss
 
-- **Fonte:** D-18 («il recupero fra uno scontro e l'altro resta una leva di bilanciamento del Gate 1b»).
-- **Che cosa cambia:** niente di strutturale: `RULES.betweenFights.recoverRatio` (oggi 0,3) e `reviveRatio` restano i parametri di `recoverAfterFight`, e il piano li dichiara leve della taratura di M1, M6 e C6, da usare dopo la vita dei nemici e prima di toccare le regole.
-- **File e funzioni:** `rules.js`, `state.js` (`recoverAfterFight`).
-- **Verifica:** le misure che la leva sposta (S8, S13, S15) riportano il valore usato.
-- **Rischio:** alzarlo rende innocua la Vampata fuori dal boss. Ogni modifica si annota in BILANCIAMENTO con il motivo.
+- **Fonte:** D-18 («il recupero fra uno scontro e l'altro resta una leva di bilanciamento del Gate 1b»); D-33 (provvisoria: ristoro al montacarichi, II.08).
+- **Che cosa cambia:**
+  - **Fra E1, E2 ed E3** niente di strutturale: `RULES.betweenFights.recoverRatio` (oggi 0,3) e `reviveRatio` restano i parametri di `recoverAfterFight`, e il piano li dichiara leve della taratura di C6 (e, attraverso la catena, di C3 in catena), da usare dopo la vita dei nemici e prima di toccare le regole. L'unico ristoro pieno prima di E3 resta la Brace (II.05).
+  - **Prima del boss** il recupero non è una leva: è il **ristoro** di D-33. Al montacarichi (II.08), dopo E3, i tre eroi tornano a vita piena, anche chi è a terra; i Tonici restano quelli che erano (1b-17); Cadenze e calore di NOVE si azzerano comunque a ogni scontro. Nuova `ristoro(party)` in `state.js`, che `runChain` chiama fra E3 ed E4 e che il gioco (Gate 2b) chiama nella scena di II.08. È ciò che rende vero lo stato d'ingresso al boss di TARGET §0 (S1). Il punto di ripresa dell'inizio del boss (1b-18) si scrive **dopo** il ristoro: chi sceglie «Dall'inizio dello scontro» riparte a vita piena (NARRATIVA §8.4).
+- **File e funzioni:** `rules.js`, `state.js` (`recoverAfterFight`, nuova `ristoro`); `sim/runner.js` (`runChain`).
+- **Verifica:** le misure che la leva sposta (S8 e C3 in catena, S5) riportano il valore usato; `test/encounters.test.js`: dopo `ristoro` i tre eroi hanno la vita massima e le scorte non cambiano; nella catena, ogni boss parte dallo stato di `ristoro`; `test/retry.test.js`: il punto dell'inizio del boss ha i tre eroi a vita piena, anche se E3 li aveva lasciati a terra.
+- **Rischio:** alzare il recupero fra E1, E2 ed E3 rende innocua la Vampata fuori dal boss. Ogni modifica si annota in BILANCIAMENTO con il motivo. Se il cliente respinge D-33, il boss parte dalla vita lasciata da E3 e le misure del boss si rifanno su quello stato (costo in DECISIONI, D-33).
 
 ### 1b-20 · Che cosa vede il giocatore (`observe`)
 
@@ -284,6 +286,18 @@ Gli identificativi interni si allineano ai nomi a schermo (D-27) e ai quattro in
 - **Verifica:** `test/audio.map.test.js` e `test/render.pure.test.js`: ogni evento del motore ha una voce (anche «nessun suono») nella mappa; nessuna voce per eventi che non esistono più.
 - **Rischio:** come 1b-01.
 
+### 1b-22 · Le Cadenze su un unico framework
+
+- **Fonte:** D-21 («le Cadenze stanno su un unico framework, ciascuna ≤ 4 s»; nel budget del pacchetto «mosse speciali» il framework vale 2 giorni); NARRATIVA §5.8 (una Cadenza per eroe; il Controcanto riusa l'animazione di quella di NOVE); TARGET A5 (ducking per la durata della mossa); `beats.json` (la Cadenza s'insegna in II.07).
+- **Che cosa cambia:**
+  - Le tre Cadenze (Passo Avanti, Adesso, Cento per Cento) diventano voci di una sola tabella nei dati, con gli stessi campi: eroe, barra (`RULES.cadenza`), effetto, durata a schermo in millisecondi (al massimo 4.000) e tappe della sequenza (avvio, colpo, chiusura), a cui audio e renderer si agganciano. Oggi ogni Cadenza è un'abilità con `cadenza: true` e campi suoi (`forcedBreak`, `applyCracked`, `selfBrace`, `rimandoPower`, `heatAs`, `setHeat`).
+  - Il motore risolve le tre Cadenze con la stessa funzione: le differenze stanno nei dati. Escono i campi che le voci 1b-12 e 1b-13 tolgono dal kit (Incrinato, Saldo, `rimando`).
+  - L'evento `CADENZA` porta durata e tappe: il ducking di A5 e i VFX le leggono dall'evento, non da costanti proprie.
+  - Il Controcanto (1b-11) dichiara la sequenza che riusa, quella della Cadenza di NOVE.
+- **File e funzioni:** `src/data/combat/abilities.js` (o un file nuovo `cadenze.js`), `heroes.js` (il campo `cadenza` punta alla tabella), `rules.js` (`RULES.cadenza`); `actions.js` (`getLegalActions`, risoluzione unica); `events.js` (`CADENZA` con `durataMs` e `tappe`); consumatori in `src/audio/combat_map.js` e `src/render/fx.js`, concordati con la fase 2a come in 1b-01.
+- **Verifica:** `test/cadenze.test.js` (nuovo): tre Cadenze, una per eroe, tutte dalla stessa tabella; ogni `durataMs` ≤ 4.000; l'evento porta durata e tappe; una Cadenza non è una riga del Registro (1b-16). `test/audio.map.test.js`: il ducking usa la durata dell'evento. SIM: C7 e C11, dove le Cadenze entrano nel danno e nell'Infranto.
+- **Rischio:** il resto del budget di D-21 sta fuori da questo gate: i VFX delle Cadenze (1,5 giorni) fra i VFX della fase 2a e del Gate 3, il ducking (A5) e la misura P5 (0,5) con l'audio e il prototipo del Gate 2 (one-pager, «Piano»). Se una sequenza a schermo supera 4 s, si accorcia la sequenza, non la regola.
+
 ## 3. Simulatore e misure
 
 Le misure delle revisioni 4 e 5 sostituiscono quelle della revisione 3 in `sim/run.js` (`bossChecks` e righe del rapporto). Restano gli strumenti di oggi: intervalli di Wilson, mediane con intervallo, blocchi di semi disgiunti (`REPLICA_STRIDE`) e la regola di giudizio `judge` (PASS solido, PASS al limite, FAIL). Volume di partenza: 2.000 battaglie per scenario del boss, 1.000 catene per politica, 4 blocchi di replica sui target a soglia; la curva M2 ha un volume suo (S14).
@@ -295,9 +309,9 @@ Le misure delle revisioni 4 e 5 sostituiscono quelle della revisione 3 in `sim/r
   - **minima:** i Frammenti del percorso minimo come li elenca BEATS (oggi F1, F4, F5, F7), niente falò, niente Controcanto;
   - **completa:** tutti e sette, falò completo, Controcanto.
   La politica esperta incastona dal menu secondo una **ricetta scritta in `sim/policies.js` prima del congelamento**: 2 Frammenti nella minima, 3 nella completa; gli altri restano custoditi. **Media, cieca e casuale seguono la stessa ricetta**, tranne la cieca in C4 (7 incastonati).
-  - **Stato d'ingresso al boss** (TARGET §0, uno solo per C3, C4, C5, C11, C12, M1, M2, M6, M7, M8, M9): boss isolato; eroi a vita piena (il party è rimesso in forze prima del confronto, §4 punto 12); 2 Tonici; Cadenze e calore di NOVE a zero; nessuna Vampata usata; patto secondo la configurazione. Si scrive una volta in `sim/scenarios.js` (`bossEntryState`) e tutti gli scenari del boss lo usano; la catena E1 → E4 serve solo a C6. Regola di partenza: si incastonano i Frammenti con la sfumatura più utile all'eroe che li riceve, in un ordine fisso scritto nel codice. Le altre configurazioni (zero incastonati per M1, sette per C4, la griglia di M2) sono derivate e dichiarate negli scenari. `CHAIN_FRAGMENT_PLAN` segue `beats.json`: F1 da E1, F2 e F3 prima di E2, F4 e F6 prima di E3, F5 e F7 prima di E4.
-- **File e funzioni:** `sim/scenarios.js` (`FRAGMENT_SETS`, `bossParty`, `BOSS_SCENARIOS`, `CHAIN_FRAGMENT_PLAN`); `sim/policies.js` (ricetta); la lista dei Frammenti del minimo si legge da `beats.json`, non si copia a mano.
-- **Verifica:** un test che confronta la configurazione minima con i Frammenti dei beat obbligatori di `beats.json`; un test che fallisce se uno scenario del boss non parte da `bossEntryState`.
+  - **Stato d'ingresso al boss** (TARGET §0, uno solo per C3, C4, C5, C11, C12, M1, M2, M6, M7, M8, M9): boss isolato; eroi a vita piena, per il ristoro al montacarichi dopo E3 (D-33, provvisoria; §4 punto 12; 1b-19); 2 Tonici; Cadenze e calore di NOVE a zero; nessuna Vampata usata; patto secondo la configurazione. I 2 Tonici sono il caso migliore: né la Brace né il ristoro li ricaricano (1b-17), e chi li spende in E2 o E3 arriva al boss con meno. Per questo C3 giocato in catena (S5) si riporta accanto, con i Tonici che la catena lascia. Si scrive una volta in `sim/scenarios.js` (`bossEntryState`) e tutti gli scenari del boss lo usano; la catena E1 → E4 serve solo a C6 e a C3 in catena, e chiama `ristoro` fra E3 ed E4. Regola di partenza: si incastonano i Frammenti con la sfumatura più utile all'eroe che li riceve, in un ordine fisso scritto nel codice. Le altre configurazioni (zero incastonati per M1, sette per C4, la griglia di M2) sono derivate e dichiarate negli scenari. `CHAIN_FRAGMENT_PLAN` segue `beats.json`: F1 da E1, F2 e F3 prima di E2, F4 e F6 prima di E3, F5 e F7 prima di E4.
+- **File e funzioni:** `sim/scenarios.js` (`FRAGMENT_SETS`, `bossParty`, `BOSS_SCENARIOS`, `CHAIN_FRAGMENT_PLAN`); `sim/policies.js` (ricetta); `sim/runner.js` (`runChain`: `ristoro` fra E3 ed E4); la lista dei Frammenti del minimo si legge da `beats.json`, non si copia a mano.
+- **Verifica:** un test che confronta la configurazione minima con i Frammenti dei beat obbligatori di `beats.json`; un test che fallisce se uno scenario del boss non parte da `bossEntryState`; un test che, nella catena, confronta lo stato d'ingresso al boss con `bossEntryState` e trova diversi al più i Tonici e i Frammenti bruciati in battaglia prima del boss.
 - **Rischio:** se `beats.json` cambia, cambia la configurazione minima e le misure vanno ripetute: è voluto (D-32, una sola fonte).
 
 ### S2 · Politiche e congelamento
@@ -305,13 +319,14 @@ Le misure delle revisioni 4 e 5 sostituiscono quelle della revisione 3 in `sim/r
 - **Fonte:** TARGET §0 (politiche, congelamento); C12; M6.
 - **Che cosa cambia:**
   - **esperta** (`expertPolicy`): aggiornata a tutte le voci di §2 (Indugio a caselle e lucchetto, Registro a tre righe, Canone del Corista, Eclissi a soglie, comandi senza nome per posizione, Controcanto in una casella, decisione su F1 secondo la ricetta);
-  - **media** (nuova, `averagePolicy`): orizzonte di una mossa, legge solo le prime 3 caselle dell'Ordito, non incastona mai a caso (segue la ricetta). Sostituisce l'esperta imperfetta con ε = 0,2 per C12;
+  - **media** (nuova, `averagePolicy`): orizzonte di una mossa, legge solo le prime 3 caselle dell'Ordito, non incastona mai a caso (segue la ricetta). È la politica di C12 dalla revisione 4;
+  - **esperta imperfetta** (`imperfect`, già nel simulatore: l'esperta con una mossa casuale su cinque, ε = 0,2): era la politica di C12 prima della revisione 4. Resta, segue la stessa ricetta e si congela con le altre, perché la riga di C12 in TARGET §9.2 è una «misura cambiata» senza firma: finché la firma manca, C12 si misura con tutte e due le politiche sugli stessi semi (S11);
   - **cieca** (`greedyPolicy`): ignora Ordito, Infranto e segnalibri; attacca e cura;
   - **casuale** (`randomPolicy`): fra le azioni lecite;
   - **rinvio** (opzione dell'esperta): custodisce tutto e incastona in battaglia sotto il 30 % di vita (M6);
   - **risposte limitate** per M8 (opzioni dell'esperta e del simulatore): «solo Àncore» (nessuna Vampata, niente patto), «solo Vampata» (Àncore ignorate dalla vista per la durata della misura, niente patto), «solo Controcanto» (Àncore ignorate, nessuna Vampata). Chiama resta sempre.
   - **Congelamento:** finite le politiche, e **prima di toccare qualunque numero del boss**, si aggiunge al registro di TARGET (§9) la riga «congelamento politiche» con lo sha256 di `sim/policies.js` e l'hash del commit. Il simulatore stampa lo sha256 corrente in testa al rapporto e segnala se differisce dall'ultima riga del registro. Dopo, ogni modifica alle politiche vuole una riga nuova con la motivazione, e tutte le misure SIM si ripetono.
-- **File e funzioni:** `sim/policies.js` (`POLICIES`, `expertPolicy`, nuova `averagePolicy`, `greedyPolicy`, `randomPolicy`); `sim/run.js` (sha256 nel rapporto, con `node:crypto`).
+- **File e funzioni:** `sim/policies.js` (`POLICIES`, `expertPolicy` con l'opzione `eps`, nuova `averagePolicy`, `greedyPolicy`, `randomPolicy`); `sim/run.js` (sha256 nel rapporto, con `node:crypto`).
 - **Verifica:** `test/bots.honesty.test.js` per ogni politica; un test che fallisce se lo sha256 di `sim/policies.js` non compare nel registro di TARGET dopo la data di congelamento.
 - **Rischio:** il più serio del 1b: tarare le politiche invece del gioco. La riga nel registro rende visibile ogni ritocco.
 
@@ -334,7 +349,7 @@ Le misure delle revisioni 4 e 5 sostituiscono quelle della revisione 3 in `sim/r
 ### S5 · C3: boss, politica esperta, due configurazioni
 
 - **Fonte:** C3 (rev. 4).
-- **Che cosa cambia:** due scenari primari (minima, completa), esperta congelata con la ricetta, dallo **stato d'ingresso** di S1; vince ≥ 97 % con margine di vita mediano nelle vittorie 15–35 %, in ciascuna. Il margine è la vita residua del party sulla vita massima, nelle sole vittorie. Accanto, senza soglia: la configurazione minima a k = 0 (nessun incastono) e C3 giocato nella catena di C6 dallo stato lasciato da E3. Il rapporto controlla anche la **coerenza delle soglie** di TARGET §0 (C3 completa − M1 ≤ 3 × 6 punti) sulle misure, e se il conto non torna lo scrive in BILANCIAMENTO senza cambiare i target.
+- **Che cosa cambia:** due scenari primari (minima, completa), esperta congelata con la ricetta, dallo **stato d'ingresso** di S1; vince ≥ 97 % con margine di vita mediano nelle vittorie 15–35 %, in ciascuna. Il margine è la vita residua del party sulla vita massima, nelle sole vittorie. Accanto, senza soglia: la configurazione minima a k = 0 (nessun incastono) e C3 giocato nella catena di C6, dallo stato che E3 lascia dopo il ristoro del montacarichi (D-33: vita piena, i Tonici rimasti). Il rapporto controlla anche la **coerenza delle soglie** di TARGET §0 sulle misure, con due righe: C3 completa − M1 ≤ 3 × 6 punti (M7), e il conto di M2 (a) a k = 7 (S14). Se un conto non torna, lo scrive in BILANCIAMENTO senza cambiare i target.
 - **File e funzioni:** `sim/scenarios.js` (`bossEntryState`), `sim/run.js` (`bossChecks`, riga di coerenza).
 - **Verifica:** SIM, con replica sui blocchi di semi. Se la soglia passa a 95 % (riserva chiesta al cliente, REVISIONE_CLIENTE §2), la riga del registro di TARGET si scrive prima del congelamento.
 - **Rischio:** ≥ 97 % e margine ≤ 35 % insieme sono stretti: la leva è la vita dei due boss di fase, poi i danni di Malakor.
@@ -356,7 +371,7 @@ Le misure delle revisioni 4 e 5 sostituiscono quelle della revisione 3 in `sim/r
 ### S8 · C6: scala della difficoltà
 
 - **Fonte:** C6 (rev. 4), desi-7.
-- **Che cosa cambia:** politica cieca, configurazione minima, nella catena E1 → E4 (ogni incontro parte dallo stato lasciato dal precedente, con il recupero fra gli scontri e la Brace prima di E3). Vittorie per incontro, sui tentativi che lo raggiungono: E1 ≥ 95 %, E2 60–80 %, E3 25–40 %, boss ≤ 30 %. Si riporta anche la misura con ogni incontro a vita piena, per separare l'effetto della catena.
+- **Che cosa cambia:** politica cieca, configurazione minima, nella catena E1 → E4 (ogni incontro parte dallo stato lasciato dal precedente, con il recupero fra gli scontri, la Brace prima di E3 e il ristoro al montacarichi prima del boss, D-33). Vittorie per incontro, sui tentativi che lo raggiungono: E1 ≥ 95 %, E2 60–80 %, E3 25–40 %, boss ≤ 30 %. Si riporta anche la misura con ogni incontro a vita piena, per separare l'effetto della catena.
 - **File e funzioni:** `sim/runner.js` (`runChain` con statistiche per incontro); `sim/run.js`.
 - **Verifica:** SIM con replica.
 - **Rischio:** la banda di E3 (25–40 %) è stretta e dipende dalla punizione del Canone sulla cieca e, ora, dall'oscuramento delle Sordine anche in E3 (1b-07). Leve: vita del Corista e degli accoliti.
@@ -380,9 +395,9 @@ Le misure delle revisioni 4 e 5 sostituiscono quelle della revisione 3 in `sim/r
 ### S11 · C12: proxy di difficoltà con la politica media
 
 - **Fonte:** C12 (rev. 4).
-- **Che cosa cambia:** politica media, configurazione minima con la ricetta, stato d'ingresso di S1, primo tentativo: vince il boss nel 45–70 %.
-- **Verifica:** SIM con replica.
-- **Rischio:** la politica media è nuova: va scritta prima del congelamento, e non si ritocca per far rientrare C12.
+- **Che cosa cambia:** politica media, configurazione minima con la ricetta, stato d'ingresso di S1, primo tentativo: vince il boss nel 45–70 %. **Misura con il testo precedente:** finché il cliente non firma la riga di C12 in TARGET §9.2 («misura cambiata»), accanto si misura l'esperta imperfetta (ε = 0,2, S2) sugli stessi semi, con la stessa configurazione e lo stesso stato d'ingresso. Il rapporto riporta le due vittorie con il loro intervallo e la loro differenza (`diffProportions`); l'esito di C12 è quello della politica media, ed è provvisorio finché la firma manca (D-00).
+- **Verifica:** SIM con replica, per tutte e due le politiche.
+- **Rischio:** la politica media è nuova: va scritta prima del congelamento, e non si ritocca per far rientrare C12. Se le due politiche danno esiti diversi rispetto alla banda, lo si scrive in BILANCIAMENTO e lo si porta al cliente con la firma di C12; non si sceglie la politica che passa.
 
 ### S12 · C13: Ordito e Àncore (INV)
 
@@ -397,14 +412,16 @@ Le misure delle revisioni 4 e 5 sostituiscono quelle della revisione 3 in `sim/r
 - **Fonte:** M1 (rev. 4).
 - **Che cosa cambia:** esperta, configurazione completa, nessun Frammento incastonato dal menu, stato d'ingresso di S1: vince il boss nel **79–85 %** (revisione 5: il minimo viene dalla coerenza delle soglie di TARGET §0).
 - **Verifica:** SIM con replica; la riga di coerenza di S5 usa questo valore.
-- **Rischio:** la banda è larga 6 punti, quanto l'intervallo di una misura a 2.000 battaglie: il giudizio è `judge` sull'intervallo, e un PASS al limite si ripete con più battaglie. Leve: l'intervallo della cancellazione e la vita della Fase 2.
+- **Rischio:** la banda è larga 6 punti. Con p ≈ 0,82 e 2.000 battaglie l'intervallo di Wilson al 95 % è di circa ±1,7 punti (80,3–83,6 %), cioè largo circa 3,4: la metà della banda, non quanto la banda. Il giudizio è `judge` sull'intervallo: un PASS solido vuole un valore misurato fra circa 80,8 e 83,4 %; più vicino a 79 o a 85 l'esito è «al limite» e si ripete con più battaglie (a 8.000 l'intervallo scende a circa ±0,8 punti). Il rischio statistico è quindi piccolo; quello vero è di bilanciamento, cioè tenere M1 dentro 6 punti mentre C3 chiede ≥ 97 % (coerenza delle soglie, TARGET §0). Leve: l'intervallo della cancellazione e la vita della Fase 2.
 
 ### S14 · M2: la curva per k = 0…7
 
 - **Fonte:** M2 (rev. 4), desi-1.
 - **Che cosa cambia:** esperta, configurazione completa; per ogni k, la vittoria è la media su **tutti** gli insiemi di k Frammenti incastonati dal menu (128 insiemi in tutto), con un'assegnazione fissa Frammento → eroe scritta negli scenari. Si riportano per ogni k vittorie, durata della Fase 1 e quota di sconfitte in Fase 2. Condizioni: (a) fra il punto più alto e il più basso della curva al massimo 12 punti; (b) a k = 7 la Fase 1 dura il 15–30 % in meno che a k = 0; (c) la quota di sconfitte in Fase 2 non cala al crescere di k (pendenza della regressione non negativa entro l'intervallo).
-- **File e funzioni:** `sim/scenarios.js` (griglia generata); `sim/run.js` (curva e tre condizioni); volume: 400 battaglie per insieme (51.200 in tutto), con i worker già presenti.
-- **Verifica:** SIM; la curva si scrive anche come tabella in BILANCIAMENTO.
+  - **Misura con il testo precedente.** Finché il cliente non firma la riga di M2 in TARGET §9.2 (la condizione (b) allenta), il rapporto riporta accanto a (b) anche la condizione come era scritta prima: la **durata totale del boss** (Fase 1 più Fase 2, nei tentativi vinti) a k = 7 contro k = 0, con la banda −15/−25 %, sugli stessi semi. L'esito di (b) è quello nuovo, provvisorio finché la firma manca (D-00).
+  - **Controllo di coerenza a k = 7** (TARGET §0). A k = 0 e a k = 7 la curva ha un solo insieme: k = 0 è la misura di M1 (S13); l'insieme di k = 7 contiene la ricetta di C3 (S5) più gli altri quattro Frammenti incastonati. La condizione (a) vuole k = 7 ≤ M1 + 12; C3 vuole la ricetta ≥ 97 %. Il rapporto stampa quanto tolgono i quattro Frammenti fuori ricetta (C3 completa meno k = 7) accanto al minimo che i due target insieme chiedono, 97 − (M1 + 12): 6 punti con M1 = 79, zero con M1 = 85 (4 e −2 con la riserva di C3 a 95 %). In taratura il controllo si fa sulla griglia ridotta, che contiene sempre k = 0 e k = 7. Se non torna, lo si scrive in BILANCIAMENTO e le leve sono ciò che colpisce chi ha incastonato tutto in Fase 2 (il peso delle Àncore, il criterio e l'intervallo della cancellazione, 1b-09) e le sfumature dei Frammenti entro il tetto di M7 (1b-15); mai la ricetta né le politiche.
+- **File e funzioni:** `sim/scenarios.js` (griglia generata); `sim/run.js` (curva, tre condizioni, durata totale del boss per la (b) precedente, riga di coerenza a k = 7); volume: 400 battaglie per insieme (51.200 in tutto), con i worker già presenti.
+- **Verifica:** SIM; la curva si scrive anche come tabella in BILANCIAMENTO, con la durata della Fase 1 e la durata totale del boss per ogni k.
 - **Rischio:** tempo di calcolo. **In taratura** si usa una griglia ridotta (gli 8 insiemi «primi k Frammenti» più 24 insiemi estratti con un seme fisso, 200 battaglie ciascuno); la griglia completa a 400 battaglie per insieme si lancia **solo per la misura finale** (§8).
 
 ### S15 · M6: la strategia del rinvio non domina
@@ -437,9 +454,9 @@ Le misure delle revisioni 4 e 5 sostituiscono quelle della revisione 3 in `sim/r
 
 ### S19 · Rapporto e documenti
 
-- **Fonte:** TARGET («Quale revisione si misura dove»); D-32.
-- **Che cosa cambia:** `BILANCIAMENTO.md` passa alla revisione 4, con una sezione per misura, lo sha256 delle politiche, i semi, le leve usate e il loro valore; i risultati della revisione 3 restano in un'appendice, con i loro FAIL. `COMBAT_SPEC.md` si aggiorna voce per voce (Ordito, kit, Registro, Eclissi, Controcanto, Vampata, eventi); la sua §12 «aggiunte da confermare» si svuota delle voci decise qui.
-- **Verifica:** ogni target della colonna «1b» di TARGET ha una riga nel rapporto con esito.
+- **Fonte:** TARGET («Quale revisione si misura dove», regola dei cambiamenti); D-32.
+- **Che cosa cambia:** `BILANCIAMENTO.md` passa alla revisione 4, con una sezione per misura, lo sha256 delle politiche, i semi, le leve usate e il loro valore; i risultati della revisione 3 restano in un'appendice, con i loro FAIL. **Righe senza firma:** per ogni riga di TARGET §9 che allenta o cambia la misura e che il cliente non ha ancora firmato, il rapporto scrive l'esito come provvisorio (D-00) e, se cambia la quantità, riporta accanto la misura con il testo precedente sugli stessi semi. Al Gate 1b sono C12 (S11) e M2 (b) (S14); per la riserva di C3 a 95 %, se non è firmata prima del congelamento, vale ≥ 97 %. `COMBAT_SPEC.md` si aggiorna voce per voce (Ordito, kit, Registro, Eclissi, Controcanto, Vampata, eventi); la sua §12 «aggiunte da confermare» si svuota delle voci decise qui.
+- **Verifica:** ogni target della colonna «1b» di TARGET ha una riga nel rapporto con esito; C12 e M2 (b) hanno anche la riga con il testo precedente finché la firma manca.
 - **Rischio:** basso.
 
 ## 4. Punti che il piano fissa
@@ -450,14 +467,14 @@ I documenti di progetto non li decidono; il motore deve. Il piano adotta questi 
 2. **Che cosa fa il Canone del Corista** («la seconda gli torna indietro»): reazione immediata senza casella, che dimezza l'effetto e ferisce chi ripete, come la Confutazione; **la chiave è la stessa del Registro** (eroe, abilità, bersaglio), così E3 insegna la regola che il boss applica (1b-16).
 3. **L'incastono in battaglia non è una riga del Registro**, come le altre azioni che non spendono un turno (1b-16).
 4. **Dopo il Controcanto** lo stadio sciolto torna al secondo turno di Malakor, annunciato sull'Ordito (1b-11).
-5. **Le Sordine di cristallo oscurano in E2 e in E3,** con la stessa regola (caselle 1 e 2 dal loro primo turno, leggibili le prime *n*): stesso nemico, stessa regola (1b-02, 1b-07).
+5. **Le Sordine di cristallo oscurano in E2 e in E3,** con la stessa regola (caselle 1 e 2 dal loro primo turno, leggibili le prime *n*): stesso nemico, stessa regola (1b-02, 1b-07; D-19, provvisoria).
 6. **Il Controcanto non costa Cadenza** e non cambia la postura di Kaelen (1b-11).
 7. **L'Indugio si misura in caselle**, non in tempo (1b-13).
 8. **La Vampata non cambia il calore di NOVE** (1b-05).
 9. **Il tetto della Vampata** è per scontro, quindi per tutto il boss (1b-05, D-08).
 10. **Nell'Eclissi le debolezze restano visibili:** la tabella di NARRATIVA §6.5 non le elenca fra ciò che si toglie (1b-08). Oggi il motore le nasconde dal secondo stadio.
 11. **Il Controcanto richiede i tre eroi in vita**, perché la sua casella contiene un'azione di ciascuno (1b-11).
-12. **Il party è rimesso in forze prima del confronto con Malakor:** vita piena per i tre eroi all'ingresso del boss, qualunque cosa sia successa in E3 e nella discesa. È lo stato d'ingresso di TARGET §0 e toglie l'effetto della catena dalle misure del boss. Da segnalare alla narrativa (una riga nella scena prima del confronto).
+12. **Ristoro prima del boss, al montacarichi (D-33, provvisoria):** in II.08, dopo E3 e prima dell'Atto III, i tre eroi tornano a vita piena; i Tonici non si ricaricano (1b-17); Cadenze e calore di NOVE si azzerano comunque a ogni scontro. Rende vero lo stato d'ingresso di TARGET §0 e toglie dalle misure del boss la vita persa in E3; la catena lo applica fra E3 ed E4 (1b-19, S1). Nella storia è un'immagine senza parole nuove (NARRATIVA §8.2, II.08). Il piano l'aveva fissato come punto da segnalare alla narrativa; ora è una decisione registrata, provvisoria come le altre (D-00), e va alla firma del cliente.
 13. **Rialzo al cambio di fase:** in III.05 gli eroi a terra si rialzano con un quinto della vita (valore di partenza 0,2, leva dichiarata), come la narrativa ha scritto in §8.4; il punto di ripresa della Fase 2 si scrive dopo il rialzo (1b-18).
 14. **Regola unica dell'ottava casella:** buia dall'Ombra alla caduta di Malakor, in ogni stato, Vampata e tregua comprese (1b-06, C13).
 15. **La scelta su un Frammento si fa solo al ritrovamento:** in battaglia per F1, fuori dalla battaglia per F2–F7 con i tre nomi; dopo, un Frammento custodito si brucia solo in battaglia (1b-04, D-18).
@@ -467,14 +484,16 @@ I documenti di progetto non li decidono; il motore deve. Il piano adotta questi 
 Ogni passo chiude con `npm test` verde; le misure SIM si lanciano solo dal passo 7.
 
 1. **Rinomine e mappa degli incontri** (1b-01, 1b-02, la parte di 1b-21 sui nomi). Nessun cambio di comportamento; misure della rev. 3 identiche. Concordato con la fase 2a per audio e renderer.
-2. **Kit e dati** (1b-12, 1b-13, 1b-14, 1b-15, 1b-17), con `test/kit.test.js` e `test/nozioni.test.js`.
+2. **Kit e dati** (1b-12, 1b-13, 1b-14, 1b-15, 1b-17, 1b-22), con `test/kit.test.js`, `test/nozioni.test.js` e `test/cadenze.test.js`; il ristoro di 1b-19.
 3. **Ordito e Àncore** (1b-06, 1b-07), con C13 (S12).
 4. **Regola anti-ripetizione** (1b-16), con l'estensione dell'oracolo di C1 alla condizione (e).
 5. **E1, F1 e ripresa** (1b-03, 1b-04, 1b-18).
 6. **Vampata, Eclissi, chiamata, Controcanto** (1b-05, 1b-08, 1b-09, 1b-10, 1b-11), poi la vista completa (1b-20) e gli eventi (1b-21).
 7. **Invarianti** C1, C2, C13 a 10.000 battaglie (S3, S4, S12). Da qui il motore non cambia regole senza rifare questo passo.
 8. **Simulatore:** configurazioni e ricetta (S1), politiche (S2), poi **congelamento** con la riga nel registro di TARGET.
-9. **Taratura, in quest'ordine:** incontri normali (C6, C7: vita e Risonanza dei nemici di E1–E3, recupero fra gli scontri); boss Fase 1 (C3, C12: vita e danni, finestra del Registro mai); boss Fase 2 (M8 per le tre risposte, poi M9, M1); curva e Frammenti (M2, M6, M7: sfumature e `vampata.cura`); infine C4, C5, C11 come controllo. Ogni leva toccata si annota con il valore e la misura che l'ha mossa.
+
+Il codice dei passi 7 e 8 (oracolo, invarianti, configurazioni, politiche, righe del rapporto) si scrive in parallelo ai passi 1–6, sul filone C; sul motore finito si lancia, si corregge e si congela (§8, «Calendario»). Dal passo 9 il lavoro è in fila.
+9. **Taratura, in quest'ordine:** incontri normali (C6, C7: vita e Risonanza dei nemici di E1–E3, recupero fra gli scontri); boss Fase 1 (C3, C12: vita e danni, finestra del Registro mai); boss Fase 2 (M8 per le tre risposte, poi M9, M1); curva e Frammenti (M2, M6, M7: sfumature e `vampata.cura`), con i due controlli di coerenza di TARGET §0 (S5, S14); infine C4, C5, C11 come controllo. Ogni leva toccata si annota con il valore e la misura che l'ha mossa.
 10. **Rapporto e documenti** (S19): BILANCIAMENTO rev. 4 e COMBAT_SPEC.
 
 ## 6. Rischi principali
@@ -484,11 +503,11 @@ Ogni passo chiude con `npm test` verde; le misure SIM si lanciano solo dal passo
 | Tarare le politiche invece del gioco | Misure che passano per costruzione | Congelamento con sha256 e commit nel registro di TARGET prima di ogni numero del boss (S2) |
 | Le tre risposte all'Eclissi si inseguono | M8 non converge | Una leva per risposta, ordine fisso di taratura (§5, passo 9) |
 | Rinomina e nuovi eventi rompono audio e renderer della fase 2a | Regressioni fuori dal motore | Un commit concordato, test di audio e render nello stesso commit (1b-01, 1b-21) |
-| Lyra senza barriere, niente Scintilla, due Tonici in tutto | Il party regge meno; C3 al 97 % difficile | Cura e recupero fra gli scontri come leve dichiarate (1b-19) |
+| Lyra senza barriere, niente Scintilla, due Tonici in tutto | Il party regge meno; C3 al 97 % difficile | Cura di Lyra come leva dichiarata; negli incontri normali anche il recupero fra gli scontri (1b-19) |
 | Controcanto senza costo | Accorcia la Fase 1 e aiuta la cieca (C4) | Potenza dei colpi, poi un costo in Cadenza (1b-11) |
 | Tempo di calcolo della griglia M2 | Misure lente durante la taratura | Volume ridotto in taratura, pieno nella misura finale (S14) |
 | I margini di tempo del beat sheet: pochi secondi sul tetto di 25:00 con un tentativo in più, ai centri delle bande; lo scenario prudente di `beats.py` lo supera (blocco generato del one-pager) | Una Fase 2 più lunga in turni, o un rialzo che allunga il boss, fa sforare T1 | La durata del boss in turni si riporta accanto a C9; la Fase 2 resta al centro della banda di C9 (2:45); ogni leva che allunga il boss si annota e si rifà `beats.py`; la regola di D-10 decide al Gate 2b |
-| Stato d'ingresso al boss diverso da quello giocato | C3 e M1 passano in laboratorio ma non in partita | C3 in catena riportato accanto (S5); rimessa in forze prima del confronto (§4 punto 12) |
+| Stato d'ingresso al boss diverso da quello giocato | C3 e M1 passano in laboratorio ma non in partita | Ristoro al montacarichi (D-33, §4 punto 12), che il gioco e la catena applicano davvero; restano diversi i Tonici, e C3 in catena li riporta (S5) |
 
 ## 7. Fuori dal Gate 1b
 
@@ -509,21 +528,25 @@ Stime in giorni-persona di una persona che conosce il motore, per ogni voce, scr
 | 1b-05 Vampata | 0,5 | 1b-16 Registro e Corista | 1,5 |
 | 1b-06 Ordito a otto caselle | 0,5 | 1b-17 oggetti | 0,25 |
 | 1b-07 Ordito oscurato in E2 ed E3 | 0,5 | 1b-18 riprova e rialzo | 0,75 |
-| 1b-08 Eclissi a soglie | 1,5 | 1b-19 recupero (solo leva) | 0 |
+| 1b-08 Eclissi a soglie | 1,5 | 1b-19 recupero (leva); il ristoro di D-33 è in S1 | 0 |
 | 1b-09 eroe cancellato | 1 | 1b-20 vista `observe` | 1 |
 | 1b-10 Chiamare | 0,5 | 1b-21 eventi | 0,5 |
-| 1b-11 Controcanto | 1,5 | **Motore, totale** | **16** |
+| 1b-11 Controcanto | 1,5 | 1b-22 framework delle Cadenze (D-21) | 2 |
+| | | **Motore, totale** | **18** |
 
 | Simulatore | Giorni |
 |---|---|
-| S1 configurazioni, ricetta, stato d'ingresso | 0,5 |
-| S2 politiche (media nuova) e congelamento | 2 |
+| S1 configurazioni, ricetta, stato d'ingresso, ristoro nella catena (D-33) | 0,75 |
+| S2 politiche (media nuova, imperfetta tenuta per C12) e congelamento | 2 |
 | S3 oracolo di C1 riscritto | 1 |
 | S4 determinismo | 0,25 |
-| S5–S18 misure e righe del rapporto | 2 |
+| S5–S18 misure e righe del rapporto, con le misure con il testo precedente (C12, M2 b) e i due controlli di coerenza | 2,25 |
 | S12 invarianti di C13 | 0,5 |
+| Invarianti a 10.000 battaglie sul motore finito, correzioni e congelamento (§5, passi 7 e 8) | 1 |
 | Taratura (§5, passo 9), con la griglia ridotta di M2 | 4–6 |
 | S19 rapporto e documenti | 1 |
-| **Simulatore, totale** | **circa 12** |
+| **Simulatore, totale** | **12,75–14,75 (centro 13,75)** |
 
-**Totale del Gate 1b: circa 28 giorni-persona.** La parte incerta è la taratura: se M8 non converge in sei giorni, la decisione passa al cliente con i numeri (quale risposta all'Eclissi indebolire), non si allunga la taratura in silenzio.
+**Totale del Gate 1b: circa 32 giorni-persona** (31,75 al centro; da 30,75 a 32,75 con la taratura a 4–6 giorni). La parte incerta è la taratura: se M8 non converge in sei giorni, la decisione passa al cliente con i numeri (quale risposta all'Eclissi indebolire), non si allunga la taratura in silenzio.
+
+**Calendario** (giorni lavorativi dal 2026-12-07, esclusi i giorni dal 24 dicembre al 1º gennaio, come nel one-pager). Il filone A fa la verifica del Gate 1 (2 giorni) e poi il motore (18), dal 2026-12-09 al 2027-01-12. Intanto il filone C scrive il codice del simulatore che non aspetta il motore finito: S1–S4, S12 e il codice delle misure S5–S18, circa 7 giorni (§5, nota dopo il passo 8). Da lì la catena è in fila: invarianti a 10.000 battaglie, correzioni e congelamento sul motore finito (1 giorno, la riga apposita della tabella), taratura (4–6), rapporto (1). Il Gate 1b chiude quindi il **2027-01-21** al centro della stima (taratura di 5 giorni), con una forchetta dal 2027-01-20 (taratura di 4) al 2027-01-22 (taratura di 6). La data scritta prima, 2027-01-15, reggeva solo con la taratura al minimo, senza il giorno di invarianti e congelamento e senza il framework delle Cadenze. Oltre il 22 gennaio non si va in silenzio: se M8 non converge in sei giorni, decide il cliente.

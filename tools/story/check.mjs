@@ -5,7 +5,8 @@
 //           senza uscita, finali; se l'esplorazione supera il limite di stati lo dice, nomina ciò
 //           che non converge e fa fallire OGNI controllo che dipende dal grafo (numeri parziali);
 //   Tag     ogni forma di ogni riga e di ogni scelta con i tag di docs/gate2/STORIA_CONVENZIONI.md;
-//           le categorie verificate sul grafo: una riga obbligatoria non si può evitare, una
+//           le categorie verificate sul grafo, riga per riga (una riga con testo condizionale è
+//           una riga sola, con tutte le sue forme): una riga obbligatoria non si può evitare, una
 //           opzionale sì, il testo di un beat opzionale o di un finale non è imposto a chi non
 //           passa di lì;
 //   N3      parole per categoria, beat, atto e percorso con le regole di BRIEF_REVISIONE §2
@@ -160,8 +161,8 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
     ex.truncated ? [
       `L'esplorazione si è fermata al limite di ${num(ex.maxStates)} stati: il grafo NON è stato visto tutto. Ogni controllo che dipende dal grafo è FAIL e i suoi numeri sono parziali.`,
       ...(ex.growth.length
-        ? [`Non convergono: ${ex.growth.slice(0, 12).join(' · ')}. Un valore che cresce a ogni passaggio in un giro ripetibile rende ogni stato diverso dal precedente (STORIA_CONVENZIONI §11): un contatore di visite va letto solo come «ci sono stato?» o confrontato con un numero scritto, una variabile non deve contare i giri.`]
-        : ['Nessun contatore e nessuna variabile cresce senza limite: gli stati sono troppi per il limite (troppe variabili indipendenti, STORIA_CONVENZIONI §11).']),
+        ? [`Non convergono: ${ex.growth.slice(0, 12).join(' · ')}. Un valore che cresce a ogni passaggio in un giro ripetibile rende ogni stato diverso dal precedente (STORIA_CONVENZIONI §11): un contatore di visite va letto solo come «ci sono stato?» o confrontato con un numero scritto (fra parentesi il modo in cui il copione lo legge adesso), una variabile non deve contare i giri, un tunnel deve tornare.`]
+        : ['Fra i valori che il checker sorveglia (contatori di visite che il copione legge, variabili, pila delle chiamate) nessuno cresce senza limite: con ogni probabilità gli stati sono davvero troppi per il limite (troppe variabili indipendenti, STORIA_CONVENZIONI §11).']),
     ] : []);
   const unreached = ex.nodes.filter((n) => !ex.visited.has(n));
   add('N1.nodi', 'Knot, stitch e funzioni raggiunti', !ex.truncated && unreached.length === 0, `${ex.nodes.length - unreached.length} su ${ex.nodes.length}`, '100 %', unreached.map((n) => `mai raggiunto: ${n}`));
@@ -267,6 +268,21 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
     const fresh = once(c);
     if (checkBeatCat(c.meta, at) && fresh) addWords(c.meta.beat, c.meta.cat, c.words);
   }
+  // Una riga con testo condizionale ha più forme e un solo posto nei conti: stessi beat e cat (§2).
+  const groupRows = (items) => {
+    const rows = new Map();
+    for (const x of items) { if (!rows.has(x.row)) rows.set(x.row, []); rows.get(x.row).push(x); }
+    return [...rows.values()];
+  };
+  const lineRows = groupRows(ex.lines);
+  const choiceRows = groupRows(ex.choices.filter((c) => !('ispezione' in c.meta)));
+  const atChoice = (c) => `${c.node || '(inizio)'}: scelta «${snippet(c.text)}»`;
+  for (const [rows, at] of [[lineRows, where], [choiceRows, atChoice]]) {
+    for (const forms of rows) {
+      const kinds = new Set(forms.map((f) => `${f.meta.beat} / ${f.meta.cat}`));
+      if (kinds.size > 1) tagProblems.push(`${at(forms[0])}: le forme della stessa riga hanno «beat» o «cat» diversi (${[...kinds].join(' · ')}): una riga sta in un solo beat e in una sola categoria`);
+    }
+  }
   for (const p of byCode('scelte_miste')) tagProblems.push(fmt(p));
   add('TAG.forma', 'Righe e scelte con i tag obbligatori e validi', tagProblems.length === 0, tagProblems.length ? `${tagProblems.length} problemi` : `${ex.lines.length} righe, ${ex.choices.length} scelte`, '0 problemi', tagProblems.slice(0, 60));
 
@@ -282,8 +298,8 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
      * deve stare dove il beat dice: se è imposto a chi non passa di lì, quelle parole si leggono
      * ma non si contano. Vale per le righe e per il testo delle scelte di dialogo.
      */
-    const beatScope = (b, id, kind, at) => {
-      const forcedOn = (list) => list.filter((e) => !ex.avoidable(id, ex.endingStates.get(e), kind));
+    const beatScope = (b, ids, kind, at) => {
+      const forcedOn = (list) => list.filter((e) => !ex.avoidable(ids, ex.endingStates.get(e), kind));
       if (b.percorso === 'opzionale') {
         const forced = forcedOn(minimalEndings);
         if (forced.length) catProblems.push(`${at}: sta nel beat opzionale ${b.id}, ma non c'è modo di arrivare al finale ${forced.join(', ')} senza leggerla: sul percorso minimo si legge e non si conta`);
@@ -295,24 +311,35 @@ export function checkStory({ json, beats, limits, lexicon, maxStates = limits.to
         if (forced.length) catProblems.push(`${at}: sta nel beat ${b.id} (${b.percorso}), ma la legge per forza anche chi arriva al finale ${forced.join(', ')}: lì si legge e non si conta`);
       }
     };
-    for (const l of ex.lines) {
+    // Si giudica la riga, non la forma: una riga con testo condizionale si evita solo se si
+    // evitano tutte le sue forme. Se le forme hanno tag diversi (già un FAIL di TAG.forma), ogni
+    // gruppo di tag si giudica con le sue forme.
+    const byTags = (forms) => {
+      const groups = new Map();
+      for (const f of forms) { const k = `${f.meta.beat}::${f.meta.cat}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); }
+      return [...groups.values()];
+    };
+    const named = (forms, at) => `${at(forms[0])}${forms.length > 1 ? ` (riga con ${forms.length} forme)` : ''}`;
+    for (const forms of lineRows.flatMap(byTags)) {
+      const l = forms[0];
       if (l.aside) continue;
       const b = beatById.get(l.meta.beat);
       if (!b) continue;
+      const ids = forms.map((f) => f.id);
+      const at = named(forms, where);
       if (l.meta.cat === 'obbligatoria' || l.meta.cat === 'interfaccia') {
         const targets = b.percorso === 'obbligatorio' ? reached : b.percorso.startsWith('finale:') ? reached.filter((e) => e === b.percorso.slice(7)) : [];
-        const escapes = targets.filter((e) => ex.avoidable(l.id, ex.endingStates.get(e)));
-        if (escapes.length) catProblems.push(`${where(l)}: marcata «${l.meta.cat}» nel beat ${b.id}, ma il finale ${escapes.join(', ')} si raggiunge senza leggerla`);
+        const escapes = targets.filter((e) => ex.avoidable(ids, ex.endingStates.get(e)));
+        if (escapes.length) catProblems.push(`${at}: marcata «${l.meta.cat}» nel beat ${b.id}, ma il finale ${escapes.join(', ')} si raggiunge senza leggerla`);
       } else if (l.meta.cat === 'opzionale' && b.percorso !== 'opzionale') {
-        const forced = minimalEndings.filter((e) => !ex.avoidable(l.id, ex.endingStates.get(e)));
-        if (forced.length) catProblems.push(`${where(l)}: marcata «opzionale», ma non c'è modo di arrivare al finale ${forced.join(', ')} senza leggerla`);
+        const forced = minimalEndings.filter((e) => !ex.avoidable(ids, ex.endingStates.get(e)));
+        if (forced.length) catProblems.push(`${at}: marcata «opzionale», ma non c'è modo di arrivare al finale ${forced.join(', ')} senza leggerla`);
       }
-      beatScope(b, l.id, 'lines', where(l));
+      beatScope(b, ids, 'lines', at);
     }
-    for (const c of ex.choices) {
-      if ('ispezione' in c.meta) continue;
-      const b = beatById.get(c.meta.beat);
-      if (b) beatScope(b, c.id, 'choices', `${c.node || '(inizio)'}: scelta «${snippet(c.text)}»`);
+    for (const forms of choiceRows.flatMap(byTags)) {
+      const b = beatById.get(forms[0].meta.beat);
+      if (b) beatScope(b, forms.map((f) => f.id), 'choices', named(forms, atChoice));
     }
   }
   add('TAG.categorie', 'Categorie verificate sul grafo (obbligatoria = inevitabile, opzionale = evitabile, testo di un beat opzionale o di un finale solo sui suoi percorsi)', !ex.truncated && catProblems.length === 0,

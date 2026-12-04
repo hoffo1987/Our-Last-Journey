@@ -34,7 +34,7 @@
     {
       "name": "A: «normale» scrive a circa 48 caratteri al secondo",
       "ok": true,
-      "detail": "644 ms misurati, 667 attesi per 32 caratteri"
+      "detail": "632 ms misurati, 667 attesi per 32 caratteri"
     },
     {
       "name": "A: a testo completo, Invio va alla battuta successiva",
@@ -84,7 +84,7 @@
     {
       "name": "A: «lenta» scrive a circa 24 caratteri al secondo",
       "ok": true,
-      "detail": "1743 ms misurati, 1750 attesi per 42 caratteri"
+      "detail": "1741 ms misurati, 1750 attesi per 42 caratteri"
     },
     {
       "name": "A: Z tenuto premuto avanza una volta sola (la storia aspetta il Frammento)",
@@ -204,7 +204,7 @@
     {
       "name": "B: la schermata è presa a metà battuta (velocità «lenta»)",
       "ok": true,
-      "detail": "14/32 caratteri"
+      "detail": "13/32 caratteri"
     },
     {
       "name": "B: il primo clic su «Avanti» completa il testo",
@@ -410,12 +410,102 @@
       "name": "D (fixture buona): nessun errore in console né richiesta fallita",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "D5 (tastiera): la battuta arriva con le sue due scelte",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"height\":239,\"text\":\"Vuoi guardarti intorno?\",\"live\":\"Lyra: Vuoi guardarti intorno?\",\"open\":true,\"story\":\"choice\",\"pending\":null,\"line\":\"Vuoi guardarti intorno?\",\"advances\":0,\"focusIn\":true,\"focus\":\"Guardiamo\",\"dismissed\":0,\"ended\":0,\"choices\":[{\"index\":0,\"text\":\"Guardiamo\",\"disabled\":false},{\"index\":1,\"text\":\"Basta così\",\"disabled\":false}]}"
+    },
+    {
+      "name": "D5 (tastiera): presa la scelta che porta a un giro di sole ispezioni, la finestra si chiude da sola e il focus torna al mondo",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "D5 (tastiera): la conferma successiva non è spesa per chiudere un pannello (un giro di sole ispezioni)",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "D5 (tastiera): e il giro funziona: l'ispezione apre la sua battuta, non quella vecchia",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"height\":187,\"text\":\"La porta è chiusa.\",\"live\":\"Lyra: La porta è chiusa.\",\"open\":true,\"story\":\"choice\",\"pending\":null,\"line\":\"La porta è chiusa.\",\"advances\":0,\"focusIn\":true,\"focus\":\"Avanti\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "D5 (tastiera, un giro di sole ispezioni): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D5 (tastiera): la battuta arriva con le sue due scelte",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"height\":239,\"text\":\"Vuoi guardarti intorno?\",\"live\":\"Lyra: Vuoi guardarti intorno?\",\"open\":true,\"story\":\"choice\",\"pending\":null,\"line\":\"Vuoi guardarti intorno?\",\"advances\":0,\"focusIn\":true,\"focus\":\"Guardiamo\",\"dismissed\":0,\"ended\":0,\"choices\":[{\"index\":0,\"text\":\"Guardiamo\",\"disabled\":false},{\"index\":1,\"text\":\"Basta così\",\"disabled\":false}]}"
+    },
+    {
+      "name": "D5 (tastiera): presa la scelta che porta a la fine della storia, la finestra si chiude da sola e il focus torna al mondo",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":1}"
+    },
+    {
+      "name": "D5 (tastiera): la conferma successiva non è spesa per chiudere un pannello (la fine della storia)",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":1}"
+    },
+    {
+      "name": "D5 (tastiera, la fine della storia): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D5 (mouse): la battuta arriva con le sue due scelte",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"height\":239,\"text\":\"Vuoi guardarti intorno?\",\"live\":\"Lyra: Vuoi guardarti intorno?\",\"open\":true,\"story\":\"choice\",\"pending\":null,\"line\":\"Vuoi guardarti intorno?\",\"advances\":0,\"focusIn\":true,\"focus\":\"Guardiamo\",\"dismissed\":0,\"ended\":0,\"choices\":[{\"index\":0,\"text\":\"Guardiamo\",\"disabled\":false},{\"index\":1,\"text\":\"Basta così\",\"disabled\":false}]}"
+    },
+    {
+      "name": "D5 (mouse): presa la scelta che porta a un giro di sole ispezioni, la finestra si chiude da sola e il focus torna al mondo",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "D5 (mouse): la conferma successiva non è spesa per chiudere un pannello (un giro di sole ispezioni)",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"choice\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "D5 (mouse): e il giro funziona: l'ispezione apre la sua battuta, non quella vecchia",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"height\":187,\"text\":\"La porta è chiusa.\",\"live\":\"Lyra: La porta è chiusa.\",\"open\":true,\"story\":\"choice\",\"pending\":null,\"line\":\"La porta è chiusa.\",\"advances\":0,\"focusIn\":true,\"focus\":\"Avanti\",\"dismissed\":1,\"ended\":0}"
+    },
+    {
+      "name": "D5 (mouse, un giro di sole ispezioni): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D5 (mouse): la battuta arriva con le sue due scelte",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"height\":239,\"text\":\"Vuoi guardarti intorno?\",\"live\":\"Lyra: Vuoi guardarti intorno?\",\"open\":true,\"story\":\"choice\",\"pending\":null,\"line\":\"Vuoi guardarti intorno?\",\"advances\":0,\"focusIn\":true,\"focus\":\"Guardiamo\",\"dismissed\":0,\"ended\":0,\"choices\":[{\"index\":0,\"text\":\"Guardiamo\",\"disabled\":false},{\"index\":1,\"text\":\"Basta così\",\"disabled\":false}]}"
+    },
+    {
+      "name": "D5 (mouse): presa la scelta che porta a la fine della storia, la finestra si chiude da sola e il focus torna al mondo",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":1}"
+    },
+    {
+      "name": "D5 (mouse): la conferma successiva non è spesa per chiudere un pannello (la fine della storia)",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"height\":0,\"text\":\"\",\"live\":\"\",\"open\":false,\"story\":\"done\",\"pending\":null,\"line\":null,\"advances\":0,\"focusIn\":false,\"focus\":\"mondo\",\"dismissed\":1,\"ended\":1}"
+    },
+    {
+      "name": "D5 (mouse, la fine della storia): nessun errore in console né richiesta fallita",
+      "ok": true,
+      "detail": ""
     }
   ],
   "numeri": {
-    "normale_ms": 644,
+    "normale_ms": 632,
     "normale_attesi_ms": 667,
-    "lenta_ms": 1743,
+    "lenta_ms": 1741,
     "lenta_attesi_ms": 1750,
     "schermata_tastiera": "docs/gate2/evidence/storia/dialogo-tastiera.png",
     "schermata_mouse": "docs/gate2/evidence/storia/dialogo-mouse.png",

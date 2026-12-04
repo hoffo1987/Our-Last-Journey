@@ -10,6 +10,9 @@
 //  - la finestra è aperta solo se ha qualcosa da far leggere o scegliere: con sole interazioni
 //    nel mondo e nessuna battuta nuova non si apre (e non mostra mai una battuta già letta), e
 //    quando la storia finisce una sola conferma chiude l'ultima battuta;
+//  - una battuta è letta quando il giocatore la conferma con «Avanti» oppure prende una delle
+//    scelte arrivate con lei: in tutti e due i casi, se dopo non c'è niente da leggere né da
+//    scegliere la finestra si chiude da sola e il focus torna al mondo;
 //  - un tasto tenuto premuto non fa mai due cose, e il tasto che ha completato o fatto
 //    avanzare non può attivare il pulsante che riceve il focus subito dopo;
 //  - il testo visibile è nascosto ai lettori di schermo mentre si scrive: la battuta intera
@@ -73,7 +76,8 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
   let open = null; // scelte sullo schermo: [{ index, text, disabled }]
   let worldOnly = false; // le scelte aperte sono tutte interazioni nel mondo
   let ended = false; // la storia è finita: la battuta sullo schermo è l'ultima
-  let advancing = false; // la battuta sullo schermo è già stata confermata: si aspetta ciò che segue
+  let advancing = false; // la battuta sullo schermo è già stata letta (confermata, o presa una sua scelta): si aspetta ciò che segue
+  let focusOwed = false; // il focus era su una scelta appena tolta: alla chiusura va restituito
   let nav = null;
   let returnFocus = null;
   let choiceEpoch = 0; // cresce quando delle scelte compaiono o una viene presa
@@ -109,6 +113,7 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
   }
 
   function focusInside(el) {
+    focusOwed = false;
     const active = doc.activeElement;
     if (!box.contains(active) && active && active !== doc.body) returnFocus = active;
     el.focus({ preventScroll: true });
@@ -209,7 +214,10 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
 
   function hide() {
     if (frame) { win.cancelAnimationFrame(frame); frame = 0; }
-    const hadFocus = box.contains(doc.activeElement);
+    const active = doc.activeElement;
+    // Il pulsante della scelta presa non c'è più e il focus è caduto sul documento: è ancora del dialogo.
+    const hadFocus = box.contains(active) || (focusOwed && (active === null || active === doc.body));
+    focusOwed = false;
     line = null;
     chars = 0;
     ended = false;
@@ -232,7 +240,12 @@ export function createDialogue({ root, bus, settings = () => ({}), onAdvance, on
     if (!c || c.disabled) return false;
     counts.chosen += 1;
     choiceEpoch += 1;
+    focusOwed = box.contains(doc.activeElement);
     clearChoices();
+    // Chi sceglie ha letto la battuta: se la scelta non porta a un'altra battuta né ad altre
+    // scelte di dialogo (solo interazioni nel mondo, o la fine), la finestra si chiude da sola,
+    // come dopo «Avanti».
+    advancing = true;
     onChoose?.(index);
     return true;
   }

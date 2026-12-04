@@ -6,7 +6,7 @@
 //     tenuto premuto, Invio / Spazio / Z, scelte con le frecce, scelta spenta, aria-live, focus.
 //  B. Solo mouse: lo stesso percorso con i clic, fino a un altro finale.
 //  C. Meno movimento: dall'impostazione e dalla preferenza del sistema.
-//  D. Fine della storia e giri di sole ispezioni (test/fixtures/story/finestra/giro.ink e la
+//  D. Fine della storia e giri di sole ispezioni (test/fixtures/story/finestra/giro.ink, scelta.ink e la
 //     fixture buona): l'ultima battuta si chiude con una sola conferma, e la finestra non si apre
 //     mai vuota né con una battuta già letta.
 // Scrive due schermate e e2e-dialogue.json. Non misura la resa con un lettore di schermo vero:
@@ -31,6 +31,11 @@ if (!compiled.ok) {
 }
 const story = JSON.parse(compiled.json);
 const compiledLoop = compileInk(fileURLToPath(new URL('../test/fixtures/story/finestra/giro.ink', import.meta.url)));
+const compiledChoice = compileInk(fileURLToPath(new URL('../test/fixtures/story/finestra/scelta.ink', import.meta.url)));
+if (!compiledChoice.ok) {
+  console.error('La fixture scelta.ink non compila:', compiledChoice.problems);
+  process.exit(1);
+}
 if (!compiledLoop.ok) {
   console.error(`Il copione di prova del giro non compila:\n${compiledLoop.problems.join('\n')}`);
   process.exit(1);
@@ -466,6 +471,34 @@ const closed = (p) => p.hidden && !p.open && p.height === 0 && p.text === '' && 
   check('D: e il giro continua a funzionare (uscita → sequenza in attesa)', p.pending === 'sequence', JSON.stringify(p));
   check('D (fixture buona): nessun errore in console né richiesta fallita', problems.length === 0, problems.join(' | '));
   await context.close();
+}
+// D5. Una battuta arrivata con le sue scelte: prendere la scelta è averla letta. Se la scelta porta
+// a un giro di sole ispezioni o alla fine, senza un'altra battuta, la finestra si chiude con quel
+// gesto: non resta aperta con la domanda già letta, e il focus torna al mondo.
+for (const [how, pick] of [
+  ['tastiera', async (page, n) => { for (let i = 0; i < n; i++) await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); }],
+  ['mouse', async (page, n) => { await page.locator('.dialogo-scelta').nth(n).click(); }],
+]) {
+  for (const [target, n, story] of [['un giro di sole ispezioni', 0, 'choice'], ['la fine della storia', 1, 'done']]) {
+    const { context, page, problems } = await open({ textSpeed: 'istantanea', reduceMotion: false }, {}, JSON.parse(compiledChoice.json));
+    let p = await panel(page);
+    const s = await page.evaluate(() => window.__DLG__.state());
+    check(`D5 (${how}): la battuta arriva con le sue due scelte`, p.open && p.line === 'Vuoi guardarti intorno?' && s.choices?.length === 2 && p.focusIn, JSON.stringify({ ...p, choices: s.choices }));
+    await pick(page, n);
+    p = await panel(page);
+    check(`D5 (${how}): presa la scelta che porta a ${target}, la finestra si chiude da sola e il focus torna al mondo`,
+      closed(p) && p.story === story && p.dismissed === 1 && p.focus === 'mondo' && p.ended === (story === 'done' ? 1 : 0), JSON.stringify(p));
+    await page.keyboard.press('Enter');
+    p = await panel(page);
+    check(`D5 (${how}): la conferma successiva non è spesa per chiudere un pannello (${target})`, closed(p) && p.dismissed === 1 && p.advances === 0, JSON.stringify(p));
+    if (story === 'choice') {
+      await page.evaluate(() => window.__DLG__.interact('porta'));
+      p = await panel(page);
+      check(`D5 (${how}): e il giro funziona: l'ispezione apre la sua battuta, non quella vecchia`, p.open && p.line === 'La porta è chiusa.' && p.live === 'Lyra: La porta è chiusa.', JSON.stringify(p));
+    }
+    check(`D5 (${how}, ${target}): nessun errore in console né richiesta fallita`, problems.length === 0, problems.join(' | '));
+    await context.close();
+  }
 }
 
 await browser.close();

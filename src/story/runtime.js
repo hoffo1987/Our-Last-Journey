@@ -152,25 +152,31 @@ export function createStoryRuntime({ Story, json, emit = () => {}, queries = {},
   }
 
   /**
-   * Posizione nel grafo compilato del primo testo della riga appena prodotta (per gli strumenti).
-   * Si saltano i tag e gli spazi: così la stessa riga del sorgente ha la stessa chiave da qualunque
-   * strada ci si arrivi.
+   * Da dove viene la riga appena prodotta (per gli strumenti). `key` è la posizione nel grafo
+   * compilato del suo primo testo: si saltano i tag e gli spazi, così la stessa riga del sorgente
+   * ha la stessa chiave da qualunque strada ci si arrivi. `parts` sono le posizioni di tutti i
+   * pezzi scritti nel sorgente che la compongono (testi e tag): due forme della stessa riga
+   * (testo condizionale) ne hanno almeno uno in comune, due righe diverse nessuno.
    */
   function lineOrigin() {
     let inTag = false;
+    let first = null;
+    const parts = [];
+    const pathOf = (o) => { try { return o.path?.toString?.() ?? ''; } catch { return ''; } };
     for (const o of story.state.outputStream) {
-      if (o.commandType === BEGIN_TAG) inTag = true;
+      if (o.commandType === BEGIN_TAG) { inTag = true; const p = pathOf(o); if (p) parts.push(p); }
       else if (o.commandType === END_TAG) inTag = false;
       else if (!inTag && typeof o.value === 'string' && o.value.trim()) {
-        let p = '';
-        try { p = o.path?.toString?.() ?? ''; } catch { p = ''; }
+        const p = pathOf(o);
         if (!p) continue; // testo calcolato (una variabile, il ritorno di una funzione): non ha un posto nel grafo
-        const c = p.split('.');
-        const node = /^\d+$/.test(c[0]) ? '' : (c.length > 1 && !/^\d+$/.test(c[1]) ? `${c[0]}.${c[1]}` : c[0]);
-        return { key: p, node };
+        parts.push(p);
+        if (first === null) {
+          const c = p.split('.');
+          first = { key: p, node: /^\d+$/.test(c[0]) ? '' : (c.length > 1 && !/^\d+$/.test(c[1]) ? `${c[0]}.${c[1]}` : c[0]) };
+        }
       }
     }
-    return { key: '', node: '' };
+    return { ...(first ?? { key: '', node: '' }), parts };
   }
 
   /** Un Continue di Ink, con il registro delle risposte. Non conferma né scarta: lo fa chi chiama. */

@@ -13,8 +13,9 @@
 //  - le schegge hanno facce quasi dello stesso tono e girano piano: un pixel le vede passare,
 //    non lampeggiare. Con «Meno lampi» sono meno, non girano, non si sommano alla luce e non
 //    parte nessun lampo a tutto schermo; la luce degli effetti sale piano e resta bassa;
-//  - la scossa della telecamera sposta i bordi di tutto il fotogramma: è un solo andare e tornare
-//    ed entra nello stesso bilancio; con «Meno movimento» non c'è.
+//  - la scossa della telecamera sposta i bordi di tutto il fotogramma e fa passare ogni linea
+//    sottile due volte sugli stessi pixel: è un solo andare e tornare, corto (pochi pixel), al
+//    massimo una al secondo, ed entra nello stesso bilancio; con «Meno movimento» non c'è.
 // Gli effetti ripetuti a raffica si diradano da sé (meno schegge, niente anelli forti).
 //
 // Le particelle sono una sola mesh a istanze con memoria fissa: nessuna allocazione per frame.
@@ -108,8 +109,11 @@ const SCARTI = Object.freeze({
   eclissi: Object.freeze([300]),
 });
 const DURATA_SCOSSA = 0.2;
-/** Alfa sotto la quale un anello o un alone del colore più chiaro non fa 0,1 di luminanza. */
-const LIEVE = 0.12;
+/**
+ * Alfa con cui un anello o un alone del colore più chiaro resta ben sotto 0,1 di luminanza.
+ * Gli strati lievi si sommano fra loro: per questo ogni effetto ne mette uno solo per punto.
+ */
+const LIEVE = 0.1;
 
 /**
  * @param opzioni.aria    gruppo fuori dalla profondità di campo
@@ -199,6 +203,8 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
   // — Regia —
   const bilancio = creaBilancio({ max: 4, finestraMs: 1100 });
   const raffiche = { grande: creaLimitatore({ max: 1, finestraMs: 1000 }), colpo: creaLimitatore({ max: 2, finestraMs: 1000 }) };
+  // Una scossa fa passare ogni linea sottile due volte sugli stessi pixel (andata e ritorno): una al secondo.
+  const scosse = creaLimitatore({ max: 1, finestraMs: 1100 });
   let orologio = 0; // secondi, avanza con aggiorna()
   let lampoAttuale = 0;
   let caloLampo = 8;
@@ -275,7 +281,10 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
 
   function scuoti(forza) {
     if (impostazioni().reduceMotion) return;
-    if (scossaT < DURATA_SCOSSA || !prenota(SCARTI.scossa)) return; // una alla volta, e solo se il bilancio la concede
+    if (scossaT < DURATA_SCOSSA) return;
+    // Una al secondo, e solo se il bilancio la concede (prima il bilancio: se nega, la scossa non è spesa).
+    if (!prenota(SCARTI.scossa)) return;
+    if (!scosse.consenti(orologio * 1000)) return;
     scossaAmpiezza = forza;
     scossaT = 0;
     const ang = casuale(0.9, 2.2) * (caso() < 0.5 ? 1 : -1); // soprattutto in verticale
@@ -305,10 +314,12 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
           const v = casuale(2.5, 5.5);
           nasce({ x: p[0], y: p[1], z: p[2] + 0.1, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, attrito: 5, sx: casuale(0.3, 0.55), sy: 0.07, rot: ang, forma: FORMA.scia, colore: t[k % t.length], durata: casuale(0.16, 0.3) });
         }
-        const ridotto = meno();
-        nasce({ x: p[0], y: p[1], z: p[2] + 0.1, sx: 0.3, cresce: 5.5, forma: FORMA.anello, colore: t[0], durata: 0.22, alfa: pieno && !ridotto ? 0.9 : LIEVE });
-        nasce({ x: p[0], y: p[1], z: p[2] + 0.1, sx: 0.9, cresce: -2, colore: t[2 % t.length], durata: 0.14, alfa: pieno && !ridotto ? 0.7 : LIEVE });
-        if (o.forte) scuoti(0.1); // solo i colpi forti scuotono la telecamera
+        if (pieno) {
+          const ridotto = meno();
+          nasce({ x: p[0], y: p[1], z: p[2] + 0.1, sx: 0.3, cresce: 5.5, forma: FORMA.anello, colore: t[0], durata: 0.22, alfa: ridotto ? LIEVE : 0.9 });
+          if (!ridotto) nasce({ x: p[0], y: p[1], z: p[2] + 0.1, sx: 0.9, cresce: -2, colore: t[2 % t.length], durata: 0.14, alfa: 0.7 });
+        }
+        if (o.forte) scuoti(0.06); // solo i colpi forti scuotono la telecamera
       });
     },
 
@@ -316,29 +327,29 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
       const t = TINTE.cristallo;
       return avvia(1.1, () => {
         const ridotto = meno();
-        // Il primo Infranto del secondo è pieno; quelli che lo seguono a raffica hanno un terzo delle schegge.
+        // Il primo Infranto del secondo è pieno; quelli che lo seguono a raffica hanno un quarto delle schegge.
         const pieno = raffiche.grande.consenti(orologio * 1000);
-        const n = Math.round((ridotto ? 16 : 30) * (pieno ? 1 : 0.35));
+        const n = Math.round((ridotto ? 16 : 26) * (pieno ? 1 : 0.25));
         for (let k = 0; k < n; k++) {
           // Direzioni distribuite: le schegge si aprono a ventaglio invece di passare l'una sull'altra.
           const ang = ((k + casuale(0.15, 0.85)) / n) * Math.PI * 2;
           const su = Math.sin(ang) * 0.6 + 0.4;
           const v = casuale(2.2, 6.5);
           nasce({
-            x: p[0] + Math.cos(ang) * 0.25, y: p[1] + Math.sin(ang) * 0.25, z: p[2] + 0.15 + casuale(0, 0.3),
+            x: p[0] + Math.cos(ang) * 0.4, y: p[1] + Math.sin(ang) * 0.4, z: p[2] + 0.15 + casuale(0, 0.3),
             vx: Math.cos(ang) * v, vy: su * v * 0.9 + 1.5, vz: casuale(-0.6, 1.4), gravita: -11, attrito: 0.6,
             sx: casuale(0.09, 0.22), sy: casuale(0.22, 0.5), rot: ang + Math.PI / 2, giro: ridotto ? 0 : casuale(-2.5, 2.5),
-            forma: FORMA.scheggia, colore: t[k % t.length], durata: casuale(0.7, 1.05),
+            forma: FORMA.scheggia, colore: t[k % t.length], durata: casuale(0.55, 0.9),
             additivo: !ridotto && k % 3 === 0, alfa: ridotto ? 0.8 : 1,
           });
         }
         const luceOk = impulso(0xd5dee9, 0.5, 7, t[0], 60, p[0], p[1] + 0.4, p[2] + 1.2, 3.2);
-        scuoti(0.16);
+        scuoti(0.08);
+        // Un anello solo: forte se il bilancio lo concede, altrimenti lieve.
         anello(p[0], p[1], p[2] + 0.2, 0.5, 11, 0.34, t[0], 0.7);
-        anello(p[0], p[1], p[2] + 0.2, 0.4, 6, 0.5, t[0], LIEVE, 0.08);
-        // Alone al centro: sale e cala con l'impulso, altrimenti resta sotto soglia.
-        nasce({ x: p[0], y: p[1], z: p[2] + 0.2, sx: 2.2, cresce: -4, colore: t[0], durata: 0.35, alfa: luceOk && !ridotto ? 0.45 : LIEVE });
-        const brilli = ridotto ? 5 : 10;
+        // Alone al centro: c'è solo con l'impulso, con cui sale e cala (per un pixel è lo stesso lampo).
+        if (luceOk && !ridotto) nasce({ x: p[0], y: p[1], z: p[2] + 0.2, sx: 2.2, cresce: -4, colore: t[0], durata: 0.35, alfa: 0.45 });
+        const brilli = Math.round((ridotto ? 5 : 10) * (pieno ? 1 : 0.4));
         for (let k = 0; k < brilli; k++) {
           nasce({ x: p[0] + casuale(-1.1, 1.1), y: p[1] + casuale(-0.7, 1.1), z: p[2] + 0.3, sx: 0.12, cresce: 0.5, colore: 0xffffff, durata: casuale(0.3, 0.6), ritardo: casuale(0.1, 0.5) });
         }
@@ -359,7 +370,7 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
       // Tre battiti lievi: faville, un anello e un velo d'oro sotto la soglia di un lampo.
       const battito = () => {
         faville(12);
-        anello(p[0], p[1], p[2] + 0.2, 0.6, 7, 0.5, t[0], LIEVE);
+        anello(p[0], p[1], p[2] + 0.2, 0.6, 7, 0.5, t[0], 0.07); // col velo sopra resta sotto soglia
         velo(0xf3e08e, 6);
       };
       return avvia(2.3, () => {
@@ -377,7 +388,7 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
           buioBersaglio = 0;
           const luceOk = impulso(0xf3e08e, 0.5, 6, t[0], 70, p[0], p[1] + 0.6, p[2] + 1.5, 2.6);
           if (alBuio && !luceOk) bilancio.registra(orologio * 1000, SCARTI.risalita); // il buio risale comunque
-          scuoti(0.14);
+          scuoti(0.08);
           anello(p[0], p[1], p[2] + 0.2, 0.6, 16, 0.5, t[0], 0.8);
           const raggi = ridotto ? 8 : 16;
           for (let k = 0; k < raggi; k++) {
@@ -545,7 +556,7 @@ export function creaFx({ aria, luci, regia, passoRegia, impostazioni }) {
         const ang = casuale(0, Math.PI * 2);
         nasce({ x, y: 0.15, z: z + 0.1, vx: Math.cos(ang) * casuale(1.5, 4), vy: casuale(0.3, 1.4), vz: Math.sin(ang) * 0.8, attrito: 2.6, sx: casuale(0.3, 0.6), cresce: 1.3, colore: 0xa5b3c7, durata: casuale(0.5, 0.9), alfa: 0.4, additivo: false });
       }
-      scuoti(0.22);
+      scuoti(0.12);
       anello(x, 0.2, z + 0.1, 0.5, 8, 0.35, 0xd5dee9, 0.7);
     },
     stato() {

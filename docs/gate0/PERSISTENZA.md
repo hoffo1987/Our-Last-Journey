@@ -33,6 +33,7 @@ Dopo un finale la partita resta conclusa: il titolo offre «Nuova partita» e «
 
 - All'**ingresso di ogni scena** (i beat con `salvataggio: true` in `beats.json`) il gioco scrive la partita con il checkpoint di quella scena.
 - All'**inizio di ogni incontro, di ogni fase del boss e di ognuno dei quattro tempi di E1** scrive il punto `riprova` (in E1 la ripresa riparte dal tempo in corso, NARRATIVA §8.4). Se la scheda si chiude durante uno scontro, alla riapertura si riparte dall'ultimo punto `riprova`.
+- **Al montacarichi (II.08)** il party torna a vita piena durante la salita (D-33, provvisoria); i Tonici restano quelli che erano. I salvataggi da III.01 in poi e il punto `riprovaScontro` dell'inizio del boss hanno quindi il party già rimesso in forze; chi ricarica il salvataggio di II.08, scritto all'ingresso, rivede la salita e il ristoro.
 - **Al cambio di fase del boss (III.05)** gli eroi a terra si rialzano con poca vita (il valore si fissa al Gate 1b, PIANO_1B 1b-18); solo dopo si scrive il punto `riprova` della Fase 2. All'inizio della Fase 1 il gioco conserva in `riprovaScontro` lo stato d'inizio del boss, che resta finché il boss non cade.
 - «Riprova» salta i dialoghi già visti: tra la sconfitta e il primo comando passano al massimo 10 s (T6).
 
@@ -47,7 +48,7 @@ Dopo un finale la partita resta conclusa: il titolo offre «Nuova partita» e «
 3. **Scrittura atomica**, subito dopo «Continua», prima della scena: una sola scrittura della chiave della partita, con `concluso: A`, il Cantario svuotato e il checkpoint `finale:A`. In `localStorage` la scrittura di una chiave è tutta o niente. Poi si riscrive la riserva, si toglie la quarantena e si aggiorna l'archivio. Se la scheda si chiude fra un passo e l'altro, al caricamento successivo la **riconciliazione** (§6) completa i passi mancanti.
 4. **La scena:** la cancellazione si vede riga per riga mentre la donna dà il nome al bambino, con la conferma pronunciata da Lyra. La scena mostra ciò che è già accaduto: chiudere la scheda a metà non lascia lo stato a metà (gioc-6).
 
-Antecedenti dichiarati: NieR:Automata (finale E) e Undertale.
+Antecedenti dichiarati: NieR:Automata (finale E), Undertale e OneShot (qualcosa che resta sul dispositivo dopo la fine); le divergenze sono nel one-pager, «Antecedenti noti».
 
 ### 4.1 Il finale C
 

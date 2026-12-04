@@ -7,15 +7,22 @@
 // attesa, le etichette, il finale dichiarato e il modello dei Frammenti, con cinque normalizzazioni che
 // non cambiano il comportamento futuro:
 //   - il testo dell'ultima riga prodotta (outputStream) si toglie: il passo successivo lo azzera;
-//   - l'indice dei turni si azzera: il copione non può leggerlo (TURNS e TURNS_SINCE sono vietati,
-//     e il checker lo verifica), e senza questo un luogo in cui si torna non convergerebbe mai;
+//   - l'indice dei turni si azzera, e con lui il turno dell'ultima visita di ogni contenitore
+//     (turnIndices, che Ink tiene per i nodi usati come bersaglio di un divert a variabile): il
+//     copione non può leggerli (TURNS e TURNS_SINCE sono vietati, e il checker lo verifica), e
+//     senza questo un luogo in cui si torna non convergerebbe mai;
 //   - di un Frammento di cui il copione non chiede mai lo stato resta solo «trovato o no»;
 //   - gli indici dei thread di Ink si rinumerano (renumberThreads);
 //   - un contatore di visite che il copione legge solo come soglia («ci sono stato?», `nodo > 2`)
 //     si ferma alla soglia (scanCounts): oltre, nessuna lettura può distinguere due valori, e un
-//     giro ripetibile converge. Un contatore letto in altro modo (stampato, sommato, copiato in una
-//     variabile) resta esatto: se cresce in un giro l'esplorazione non converge, e il rapporto lo
-//     nomina (`growth`).
+//     giro ripetibile converge. Un contatore che nessuno può leggere (Ink conta anche le visite dei
+//     nodi usati come valore, `VAR ritorno = -> nodo`, senza che il copione le chieda) si toglie.
+//     Un contatore letto in altro modo (stampato, sommato, copiato in una variabile, chiesto con
+//     READ_COUNT a un bersaglio non scritto) resta esatto: se cresce in un giro l'esplorazione non
+//     converge, e il rapporto lo nomina con il motivo (`growth`).
+//
+// Una riga con testo condizionale ha più forme. Ogni forma è una voce (`lines`, `choices`), e le
+// forme della stessa riga hanno lo stesso `row`: l'evitabilità si chiede per la riga intera.
 
 import { createHash } from 'node:crypto';
 import { Story } from '../../vendor/inkjs/dist/ink.mjs';
@@ -72,7 +79,9 @@ export function scanCompiled(json) {
 
 // Comandi di controllo di Ink (ControlCommand.CommandType) che servono a leggere il grafo compilato.
 const EVAL_END = 2;
+const READ_COUNT = 13;
 const VISIT_INDEX = 16;
+const FUNCTION_CALL = 1; // PushPopType.Function
 const COMPARISONS = new Set(['>', '>=', '<', '<=', '==', '!=']);
 
 /** Knot o stitch a cui appartiene un percorso del grafo compilato («inizio.campana.0.s1» → «inizio.campana»). */
@@ -88,15 +97,36 @@ export function nodeOfPath(path) {
  *   - letto solo come verità (`{nodo: …}`, `{not nodo: …}`, `* {nodo} […]`) o confrontato con un
  *     numero scritto (`nodo > 2`): oltre la soglia i valori sono indistinguibili → { clamp: n };
  *   - indice di una sequenza che si ferma (`{a|b}`, `{!a|b}`) → { clamp }, o che gira (`{&a|b}`) → { mod };
- *   - letto in qualunque altro modo → nessuna regola: il valore resta esatto.
+ *   - bersaglio di una scelta che si prende una volta sola (`*`): Ink stesso chiede «già presa?» → { clamp: 1 };
+ *   - letto in qualunque altro modo (stampato, in un conto, o con READ_COUNT su un bersaglio che
+ *     non è scritto lì: allora ogni nodo usato come valore `-> nodo` può essere quello letto)
+ *     → { exact: motivo }: il valore resta com'è;
+ *   - mai letto da nessuno → nessuna regola: il valore non conta e si toglie dalla chiave.
  * `sequences` elenca le sequenze trovate (vietate da STORIA_CONVENZIONI §2), con il nodo che le ospita.
+ * `functions` sono i knot chiamati come funzioni: il loro testo entra in più righe.
  */
 export function scanCounts(ink) {
   const need = new Map(); // percorso → { clamp, mod, exact }
   const sequences = [];
+  const functions = new Set();
+  const asValue = new Set(); // contenitori usati come valore «-> nodo»
+  let readsUnknown = false;
   const rule = (path) => {
-    if (!need.has(path)) need.set(path, { clamp: 0, mod: 0, exact: false });
+    if (!need.has(path)) need.set(path, { clamp: 0, mod: 0, exact: null });
     return need.get(path);
+  };
+  const containerPath = (path) => {
+    try { return ink.ContentAtPath(path)?.container?.path?.toString?.() ?? null; } catch { return null; }
+  };
+  const targetValue = (o) => (o != null && o.commandType === undefined && o.value != null && typeof o.value === 'object' && typeof o.value.componentsString === 'string' ? containerPath(o.value) : null);
+  /** Come è usato il conteggio lasciato sulla pila dall'oggetto in posizione i. */
+  const readAs = (r, items, i) => {
+    const v = number(items[i + 1]);
+    let j = i + 1;
+    if (isNative(items[j]) === '!') j++;
+    if (v !== null && COMPARISONS.has(isNative(items[i + 2]))) r.clamp = Math.max(r.clamp, Math.floor(v) + 1, 1);
+    else if (isCommand(items[j], EVAL_END) && takesTruth(items[j + 1])) r.clamp = Math.max(r.clamp, 1);
+    else r.exact = 'letto come numero';
   };
   const isCommand = (o, type) => o != null && o.commandType === type;
   const isNative = (o) => (o != null && typeof o.name === 'string' && typeof o.numberOfParameters === 'number' ? o.name : null);
@@ -110,17 +140,23 @@ export function scanCounts(ink) {
   const walk = (container) => {
     const items = container.content ?? [];
     items.forEach((o, i) => {
+      const value = targetValue(o);
+      if (value !== null) asValue.add(value);
+      if (o.pushesToStack === true && o.stackPushType === FUNCTION_CALL && !o.isExternal && typeof o.targetPathString === 'string') {
+        functions.add(nodeOfPath(containerPath(o.targetPath) ?? o.targetPathString).split('.')[0]);
+      }
+      if (o.pathOnChoice !== undefined && o.onceOnly === true) {
+        const target = o.choiceTarget?.path?.toString?.();
+        if (typeof target === 'string') { const r = rule(target); r.clamp = Math.max(r.clamp, 1); }
+      }
       if (o.pathForCount != null) {
         const target = o.containerForCount?.path?.toString?.();
-        if (typeof target === 'string') {
-          const r = rule(target);
-          const v = number(items[i + 1]);
-          let j = i + 1;
-          if (isNative(items[j]) === '!') j++;
-          if (v !== null && COMPARISONS.has(isNative(items[i + 2]))) r.clamp = Math.max(r.clamp, Math.floor(v) + 1, 1);
-          else if (isCommand(items[j], EVAL_END) && takesTruth(items[j + 1])) r.clamp = Math.max(r.clamp, 1);
-          else r.exact = true;
-        }
+        if (typeof target === 'string') readAs(rule(target), items, i);
+      } else if (isCommand(o, READ_COUNT)) {
+        // READ_COUNT(-> nodo): il bersaglio è scritto subito prima. Altrimenti arriva da una variabile.
+        const target = targetValue(items[i - 1]);
+        if (target !== null) readAs(rule(target), items, i);
+        else readsUnknown = true;
       } else if (isCommand(o, VISIT_INDEX)) {
         const path = container.path.toString();
         const r = rule(path);
@@ -128,19 +164,20 @@ export function scanCounts(ink) {
         const op = isNative(items[i + 2]);
         if (n !== null && op === 'MIN') { r.clamp = Math.max(r.clamp, n + 1); sequences.push({ path, node: nodeOfPath(path) }); }
         else if (n !== null && op === '%' && n > 0) { r.mod = n; sequences.push({ path, node: nodeOfPath(path) }); }
-        else r.exact = true; // {~…}: l'estrazione dipende dal numero del giro
+        else r.exact = 'indice di un\'estrazione {~…}'; // l'estrazione dipende dal numero del giro
       }
       if (Array.isArray(o?.content)) walk(o);
     });
     for (const sub of container.namedOnlyContent?.values?.() ?? []) walk(sub);
   };
   walk(ink.mainContentContainer);
+  if (readsUnknown) for (const path of asValue) rule(path).exact ??= 'READ_COUNT lo può leggere da una variabile';
   const rules = new Map();
   for (const [path, r] of need) {
-    if (r.exact || (r.clamp && r.mod)) continue;
-    rules.set(path, r.mod ? { mod: r.mod } : { clamp: r.clamp });
+    if (r.exact || (r.clamp && r.mod)) rules.set(path, { exact: r.exact ?? 'letto in più modi' });
+    else rules.set(path, r.mod ? { mod: r.mod } : { clamp: r.clamp });
   }
-  return { rules, sequences };
+  return { rules, sequences, functions };
 }
 
 /** Knot, stitch e funzioni del copione: i nodi che N1 vuole raggiunti. */
@@ -158,8 +195,13 @@ export function exploreStory({ json, maxStates }) {
   const scan = scanCompiled(json);
   // Una voce per ogni forma che va a schermo: stessa posizione nel sorgente, testo o tag diversi
   // (una scelta o una riga con testo condizionale) sono voci diverse, tutte contate e tutte lette dal Lessico.
-  const lines = new Map(); // chiave → { id, source, text, tags, meta, node, aside, label }
-  const choices = new Map(); // chiave → { id, source, text, tags, meta, node }
+  // Le forme della stessa riga del sorgente hanno lo stesso `row` (vedi `rowOf`).
+  const lines = new Map(); // chiave → { id, row, source, text, tags, meta, node, aside, label }
+  const choices = new Map(); // chiave → { id, row, source, text, tags, meta, node }
+  const partRow = new Map(); // pezzo del sorgente → riga (insieme di forme) a cui appartiene
+  const rowParent = []; // union-find sulle forme delle righe
+  const rowFind = (i) => { while (rowParent[i] !== i) { rowParent[i] = rowParent[rowParent[i]]; i = rowParent[i]; } return i; };
+  const choiceRow = new Map(); // punto di scelta nel sorgente → riga
   const problems = [];
   const visited = new Set();
   let pendingVisits = [];
@@ -194,7 +236,16 @@ export function exploreStory({ json, maxStates }) {
       if (!step.line) return;
       const key = `${step.line.key}::${step.line.text}::${step.line.tags.join(' # ')}`;
       if (!lines.has(key)) {
-        lines.set(key, { id: lines.size, source: step.line.key, text: step.line.text, tags: step.line.tags, meta: step.line.meta, node: step.line.node, aside: step.aside ?? null, label: step.label });
+        const id = lines.size;
+        lines.set(key, { id, row: id, source: step.line.key, text: step.line.text, tags: step.line.tags, meta: step.line.meta, node: step.line.node, aside: step.aside ?? null, label: step.label });
+        rowParent.push(id);
+        // Due forme sono la stessa riga se hanno in comune un pezzo scritto nel sorgente (un testo
+        // o un tag). Il testo di una funzione non conta: lo stampano righe diverse.
+        for (const part of step.line.parts ?? []) {
+          if (counts.functions.has(part.split('.')[0])) continue;
+          if (partRow.has(part)) rowParent[rowFind(id)] = rowFind(partRow.get(part));
+          else partRow.set(part, id);
+        }
       }
       stepLines.push(lines.get(key).id);
     },
@@ -217,7 +268,11 @@ export function exploreStory({ json, maxStates }) {
     const shown = [];
     for (const c of open) {
       const key = `${c.key}::${c.text}::${c.tags.join(' # ')}`;
-      if (!choices.has(key)) choices.set(key, { id: choices.size, source: c.key, text: c.text, tags: c.tags, meta: c.meta, node: nodeOfPath(c.key) });
+      if (!choices.has(key)) {
+        // Le forme di una scelta nascono dallo stesso punto di scelta del sorgente.
+        if (!choiceRow.has(c.key)) choiceRow.set(c.key, choices.size);
+        choices.set(key, { id: choices.size, row: choiceRow.get(c.key), source: c.key, text: c.text, tags: c.tags, meta: c.meta, node: nodeOfPath(c.key) });
+      }
       if (c.inspect === null) shown.push(choices.get(key).id);
     }
     return shown;
@@ -237,12 +292,17 @@ export function exploreStory({ json, maxStates }) {
       renumberThreads(flow);
     }
     ink.turnIdx = 0;
+    ink.turnIndices = {};
     for (const [path, n] of Object.entries(ink.visitCounts ?? {})) {
       const r = counts.rules.get(path);
-      if (r) ink.visitCounts[path] = r.mod ? (n > 0 ? ((n - 1) % r.mod) + 1 : 0) : Math.min(n, r.clamp);
-      noteValue(`visite ${path}`, ink.visitCounts[path]);
+      if (!r) { delete ink.visitCounts[path]; continue; } // nessuno lo legge
+      if (r.exact) { noteValue(`visite ${path} (${r.exact})`, n); continue; }
+      ink.visitCounts[path] = r.mod ? (n > 0 ? ((n - 1) % r.mod) + 1 : 0) : Math.min(n, r.clamp);
     }
     for (const [name, value] of Object.entries(ink.variablesState ?? {})) noteValue(`variabile ${name}`, JSON.stringify(value));
+    for (const [name, flow] of Object.entries(ink.flows ?? {})) {
+      for (const t of flow.callstack?.threads ?? []) noteValue(`pila delle chiamate (${name}: tunnel o funzioni che non tornano)`, t.callstack?.length ?? 0);
+    }
     const frag = FRAGMENT_IDS.map((id) => (scan.queried.has(id) ? s.fragments[id] : (s.fragments[id] === 'missing' ? 'missing' : 'found')));
     return createHash('sha1').update(JSON.stringify([ink, s.log, s.waiting, s.labels, frag, s.ended])).digest('base64');
   }
@@ -385,10 +445,15 @@ export function exploreStory({ json, maxStates }) {
   for (let i = 0; i < n; i++) if (!reaches[i] && !terminalStates.has(i)) stuck.push(i);
 
   /**
-   * Esiste un cammino dall'inizio a uno stato di `targets` che non mostra la riga `lineId`?
-   * Con `kind = 'choices'` l'id è quello di una scelta di dialogo, mostrata all'arrivo nello stato.
+   * Esiste un cammino dall'inizio a uno stato di `targets` che non mostra nessuna delle forme
+   * `ids` (un id, o tutti gli id delle forme di una riga)? Una riga con testo condizionale si
+   * evita solo evitando ogni sua forma: chiederlo forma per forma direbbe «evitabile» di una riga
+   * che tutti leggono, in una forma o nell'altra.
+   * Con `kind = 'choices'` gli id sono quelli di una scelta di dialogo, mostrata all'arrivo nello stato.
    */
-  function avoidable(lineId, targets, kind = 'lines') {
+  function avoidable(ids, targets, kind = 'lines') {
+    const list = Array.isArray(ids) ? ids : [ids];
+    const hit = list.length === 1 ? (shown) => shown.includes(list[0]) : (shown) => shown.some((x) => list.includes(x));
     const seen = new Uint8Array(n);
     const todo = [0];
     seen[0] = 1;
@@ -396,7 +461,7 @@ export function exploreStory({ json, maxStates }) {
       const s = todo.pop();
       if (targets.has(s)) return true;
       for (const e of succ[s]) {
-        if (seen[e.to] || e[kind].includes(lineId)) continue;
+        if (seen[e.to] || hit(e[kind])) continue;
         seen[e.to] = 1;
         todo.push(e.to);
       }
@@ -416,7 +481,7 @@ export function exploreStory({ json, maxStates }) {
     scan,
     nodes,
     visited,
-    lines: [...lines.values()],
+    lines: [...lines.values()].map((l) => ({ ...l, row: rowFind(l.id) })),
     choices: [...choices.values()],
     problems,
     truncated,

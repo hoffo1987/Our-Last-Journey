@@ -5,6 +5,7 @@
 //   const a = creaAnalisi(larghezza, altezza);        // 60 fotogrammi = un secondo
 //   a.fotogramma(rgba);                               // Uint8ClampedArray RGBA, uno per fotogramma
 //   a.esito();                                        // { violazione, generale, rosso, … }
+//   a.mappa();                                        // dove sono i pixel marcati
 //
 // Definizioni applicate:
 //  - luminanza relativa L = 0,2126 R + 0,7152 G + 0,0722 B con R, G, B linearizzati da sRGB;
@@ -70,6 +71,8 @@ export function creaAnalisi(larghezza, altezza, { fps = 60 } = {}) {
   const tempiR = new Int32Array(n * TRANSIZIONI).fill(MAI);
   const capoR = new Uint8Array(n);
   let rossiVisti = false;
+  // Pixel marcati almeno una volta (lampi generali): per vedere dove un effetto lampeggia.
+  const maiMarcato = new Uint8Array(n);
   // Area: immagine integrale dei pixel marcati, riusata.
   const integrale = new Uint32Array((larghezza + 1) * (altezza + 1));
   const rw = Math.max(1, Math.round(larghezza / 3));
@@ -87,7 +90,7 @@ export function creaAnalisi(larghezza, altezza, { fps = 60 } = {}) {
 
   // Copertura massima del rettangolo scorrevole per i pixel con almeno 8 transizioni nella
   // finestra che finisce al fotogramma corrente.
-  function area(tempi, capo, dove) {
+  function area(tempi, capo, dove, mappa = null) {
     const limite = f - finestra + 1;
     let marcati = 0;
     const W = larghezza + 1;
@@ -97,7 +100,7 @@ export function creaAnalisi(larghezza, altezza, { fps = 60 } = {}) {
       for (let x = 0; x < larghezza; x++) {
         const p = y * larghezza + x;
         // capo[p] è la casella della transizione più vecchia fra le ultime otto.
-        if (tempi[p * TRANSIZIONI + capo[p]] >= limite) { riga++; marcati++; }
+        if (tempi[p * TRANSIZIONI + capo[p]] >= limite) { riga++; marcati++; if (mappa) mappa[p] = 1; }
         integrale[base + x + 1] = integrale[base - W + x + 1] + riga;
       }
     }
@@ -204,13 +207,15 @@ export function creaAnalisi(larghezza, altezza, { fps = 60 } = {}) {
     }
     // L'insieme dei pixel marcati cresce solo quando arriva una transizione nuova: basta
     // rifare il conto dell'area in quei fotogrammi.
-    if (nuoveL) area(tempiL, capoL, esito.generale);
+    if (nuoveL) area(tempiL, capoL, esito.generale, maiMarcato);
     if (nuoveR && rossiVisti) area(tempiR, capoR, esito.rosso);
     esito.fotogrammi = f + 1;
   }
 
   return {
     fotogramma,
+    /** Mappa (1 byte per pixel) dei pixel che in almeno una finestra hanno avuto più di 3 lampi generali. */
+    mappa: () => maiMarcato,
     /** Esito fin qui. `violazione` è vera se lo è quella generale o quella rossa. */
     esito() {
       return {

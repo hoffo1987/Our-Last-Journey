@@ -69,7 +69,12 @@ giocatore la conferma prima della successiva. Ne segue:
   tag, dentro un condizionale.
 - **Testo condizionale dentro una riga o una scelta** (`{patto: così|cosà}`): ammesso. Ogni forma
   che va a schermo è una voce a sé: tutte sono contate (nella categoria e nel beat dei tag, che
-  sono gli stessi), tutte passano dal Lessico, e beats.json dichiara la somma.
+  sono gli stessi), tutte passano dal Lessico, e beats.json dichiara la somma. Per la categoria
+  (§3) resta **una riga sola**: è inevitabile se ogni percorso ne mostra una forma, evitabile se
+  un percorso le evita tutte. Le forme devono avere gli stessi `beat` e `cat` (`TAG.forma`); se
+  una forma deve stare in un'altra categoria, sono due righe dentro un condizionale. Il checker
+  riconosce le forme della stessa riga dai pezzi scritti che hanno in comune (un testo o un tag);
+  il testo stampato da una funzione non le unisce.
 - **Il caso** (`{~a|b}`, `RANDOM`, `SEED_RANDOM`) non è un errore ma produce un avviso nel
   rapporto: il seme di Ink è fisso (9), ogni partita estrae lo stesso, e il testo delle alternative
   mai estratte non è né mostrato né contato. Non usarlo per il testo.
@@ -307,13 +312,19 @@ uguali quando variabili, posizione, contatori di visita e Frammenti interrogati 
 limite dichiarato è `max_stati` in `tools/story/limiti.json` (400.000): oltre, l'esplorazione si
 dichiara troncata e **ogni controllo che dipende dal grafo è FAIL** (N1, TAG, N3, T, LES: il loro
 valore porta scritto «PARZIALE»), mai un PASS su un grafo visto a metà. `N1.esplorazione` nomina
-ciò che non converge (il contatore o la variabile che cresce). Per restare sotto:
+ciò che non converge (il contatore, con il modo in cui il copione lo legge, la variabile o la pila
+delle chiamate che cresce). Per restare sotto:
 
 - **contatori di visita in un giro ripetibile**: leggi il conteggio di un nodo solo come «ci sono
   stato?» (`{campana: …}`, `{not campana: …}`, `* {campana} […]`) o confrontato con un numero
   scritto (`{campana >= 3: …}`): oltre la soglia il checker tratta i valori come uguali, e il giro
   converge. Un conteggio stampato (`{campana}`), sommato o copiato in una variabile resta esatto:
   se il nodo sta in un giro `+`, ogni passaggio è uno stato nuovo e l'esplorazione non finisce;
+- un divert a variabile (`VAR ritorno = -> luogo.giro`, poi `-> ritorno`) è ammesso anche in un
+  giro: Ink conta da sé le visite e i turni del nodo usato come valore, ma se il copione non li
+  legge il checker non li guarda. `READ_COUNT(-> nodo)` con il nodo scritto vale come il nome del
+  nodo (soglia). `READ_COUNT(variabile)` no: il checker non sa quale nodo è, tiene esatti i
+  conteggi di tutti i nodi usati come valore, e in un giro non converge (`N1.esplorazione` lo dice);
 - una `VAR` non deve contare i giri (`~ n = n + 1` dentro un giro `+`) per la stessa ragione;
 - poche `VAR`, e solo per ciò che decide davvero del testo più avanti;
 - chiedi lo stato di un Frammento solo dove una riga ne dipende: i Frammenti mai interrogati con
@@ -329,7 +340,7 @@ ciò che non converge (il contatore o la variabile che cresce). Per restare sott
 | `N1.esplorazione` | esplorazione conclusa entro il limite di stati; se è troncata, che cosa non converge, e tutti i controlli sul grafo diventano FAIL |
 | `N1.nodi` · `N1.vicoli` · `N1.uscita` · `N1.finali` | nodi raggiunti; vicoli ciechi; stati da cui nessun finale è raggiungibile; finali dichiarati raggiunti |
 | `N1.errori` · `N1.turni` · `N1.sequenze` | errori di esecuzione (argomenti, esiti, a-parte); uso dell'indice dei turni; testo che cambia da solo a ogni visita |
-| `TAG.forma` · `TAG.categorie` | tag presenti e validi su ogni forma di ogni riga e scelta; categorie confermate dal grafo, e testo dei beat opzionali e dei finali solo sui loro percorsi |
+| `TAG.forma` · `TAG.categorie` | tag presenti e validi su ogni forma di ogni riga e scelta, uguali fra le forme della stessa riga; categorie confermate dal grafo riga per riga, e testo dei beat opzionali e dei finali solo sui loro percorsi |
 | `N3.beat` | parole per beat e categoria uguali a beats.json |
 | `N3.riga1`…`riga4` · `N3.battaglia` · `N3.lunghezza` | le quattro righe di N3, il totale e la lunghezza delle battute |
 | `T1.*` · `T2.*` · `T3.lettura` | tempi per percorso e per atto e quota di lettura, con il modello di `tools/gate0/beats.py` e le parole misurate |
