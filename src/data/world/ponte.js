@@ -187,7 +187,7 @@ export const PONTE = Object.freeze({
    */
   interazioni: Object.freeze([
     Object.freeze({ id: 'campana-senza-batacchio', x: -12, z: -1.0, raggio: 1.3, etichetta: 'La campana muta', guarda: 'n' }),
-    Object.freeze({ id: 'brenn', x: 8.2, z: -1.3, raggio: 1.5, etichetta: 'Brenn, il campanaro', guarda: 'n' }),
+    Object.freeze({ id: 'brenn', x: 8.2, z: -1.3, raggio: 1.5, etichetta: 'Brenn, mercante di tavole', guarda: 'n' }),
     Object.freeze({ id: 'parapetto-f2', x: 13.4, z: -1.9, raggio: 1.1, etichetta: 'Il parapetto', guarda: 'n' }),
     Object.freeze({ id: 'uscita-cattedrale', x: 24.5, z: 0, raggio: 1.6, etichetta: 'Verso la Cattedrale', guarda: 'e' }),
   ]),

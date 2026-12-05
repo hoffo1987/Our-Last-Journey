@@ -59,9 +59,9 @@
    "generale": {
     "violazione": false,
     "coperturaMax": 0.02,
-    "pixelMarcatiMax": 22,
+    "pixelMarcatiMax": 24,
     "rettangolo": [
-     595,
+     665,
      300,
      427,
      240
@@ -183,8 +183,8 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 2.39,
-    "pixelMarcatiMax": 2548,
+    "coperturaMax": 2.41,
+    "pixelMarcatiMax": 2572,
     "rettangolo": [
      735,
      320,
@@ -237,8 +237,8 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 0.88,
-    "pixelMarcatiMax": 897,
+    "coperturaMax": 0.87,
+    "pixelMarcatiMax": 896,
     "rettangolo": [
      0,
      120,
@@ -318,8 +318,8 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 0.75,
-    "pixelMarcatiMax": 1083,
+    "coperturaMax": 0.76,
+    "pixelMarcatiMax": 1090,
     "rettangolo": [
      0,
      360,
@@ -353,7 +353,7 @@
     "violazione": false,
     "coperturaMax": 0
    },
-   "transizioniMaxInUnSecondoSuUnPixel": 7,
+   "transizioniMaxInUnSecondoSuUnPixel": 6,
    "variazioniNegateDalBilancio": 0
   },
   {
@@ -367,8 +367,8 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 8.1,
-    "pixelMarcatiMax": 8908,
+    "coperturaMax": 8.08,
+    "pixelMarcatiMax": 8859,
     "rettangolo": [
      665,
      300,
@@ -395,7 +395,7 @@
    "generale": {
     "violazione": false,
     "coperturaMax": 4.18,
-    "pixelMarcatiMax": 4340,
+    "pixelMarcatiMax": 4346,
     "rettangolo": [
      665,
      260,
@@ -421,8 +421,8 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 1.72,
-    "pixelMarcatiMax": 1764,
+    "coperturaMax": 0.77,
+    "pixelMarcatiMax": 796,
     "rettangolo": [
      665,
      180,
@@ -435,7 +435,7 @@
     "coperturaMax": 0
    },
    "transizioniMaxInUnSecondoSuUnPixel": 8,
-   "variazioniNegateDalBilancio": 0
+   "variazioniNegateDalBilancio": 7
   },
   {
    "scenario": "attacco ad area: colpo e infranto su tre nemici insieme",
@@ -448,11 +448,11 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 3.04,
-    "pixelMarcatiMax": 3418,
+    "coperturaMax": 2.78,
+    "pixelMarcatiMax": 2859,
     "rettangolo": [
-     630,
-     280,
+     665,
+     260,
      427,
      240
     ]
@@ -462,7 +462,7 @@
     "coperturaMax": 0
    },
    "transizioniMaxInUnSecondoSuUnPixel": 8,
-   "variazioniNegateDalBilancio": 5
+   "variazioniNegateDalBilancio": 6
   },
   {
    "scenario": "turno pieno dal motore: critico, infranto, cadenza, sfiato, eclissi, tre colpi",
@@ -475,8 +475,8 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 3.85,
-    "pixelMarcatiMax": 4030,
+    "coperturaMax": 1.02,
+    "pixelMarcatiMax": 1048,
     "rettangolo": [
      805,
      240,
@@ -489,7 +489,7 @@
     "coperturaMax": 0
    },
    "transizioniMaxInUnSecondoSuUnPixel": 8,
-   "variazioniNegateDalBilancio": 5
+   "variazioniNegateDalBilancio": 9
   },
   {
    "scenario": "tutto insieme in due secondi",
@@ -502,11 +502,11 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 1.42,
-    "pixelMarcatiMax": 1473,
+    "coperturaMax": 3.22,
+    "pixelMarcatiMax": 3296,
     "rettangolo": [
-     665,
-     220,
+     700,
+     240,
      427,
      240
     ]
@@ -516,7 +516,7 @@
     "coperturaMax": 0
    },
    "transizioniMaxInUnSecondoSuUnPixel": 8,
-   "variazioniNegateDalBilancio": 11
+   "variazioniNegateDalBilancio": 21
   },
   {
    "scenario": "H: colpo su quattro nemici insieme, 6 volte al secondo per 2,5 s",
@@ -529,8 +529,8 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 5.45,
-    "pixelMarcatiMax": 5586,
+    "coperturaMax": 12.22,
+    "pixelMarcatiMax": 12521,
     "rettangolo": [
      700,
      240,
@@ -543,7 +543,7 @@
     "coperturaMax": 0
    },
    "transizioniMaxInUnSecondoSuUnPixel": 8,
-   "variazioniNegateDalBilancio": 0
+   "variazioniNegateDalBilancio": 40
   },
   {
    "scenario": "I: danno dal motore su quattro nemici insieme, 5 volte al secondo per 2,5 s",
@@ -556,8 +556,8 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 20.57,
-    "pixelMarcatiMax": 21084,
+    "coperturaMax": 14.5,
+    "pixelMarcatiMax": 14862,
     "rettangolo": [
      700,
      240,
@@ -570,7 +570,61 @@
     "coperturaMax": 0
    },
    "transizioniMaxInUnSecondoSuUnPixel": 8,
-   "variazioniNegateDalBilancio": 0
+   "variazioniNegateDalBilancio": 32
+  },
+  {
+   "scenario": "J: quattro nemici a 5 colpi al secondo, sfasati di 110 ms, con due Infranti dal motore",
+   "menoLampi": false,
+   "fotogrammi": 270,
+   "pixel": [
+    1280,
+    720
+   ],
+   "violazione": false,
+   "generale": {
+    "violazione": false,
+    "coperturaMax": 19.67,
+    "pixelMarcatiMax": 20159,
+    "rettangolo": [
+     700,
+     260,
+     427,
+     240
+    ]
+   },
+   "rosso": {
+    "violazione": false,
+    "coperturaMax": 0
+   },
+   "transizioniMaxInUnSecondoSuUnPixel": 8,
+   "variazioniNegateDalBilancio": 51
+  },
+  {
+   "scenario": "K: come J con critici, tre eroi colpiti a 3 al secondo e una Cadenza",
+   "menoLampi": false,
+   "fotogrammi": 270,
+   "pixel": [
+    1280,
+    720
+   ],
+   "violazione": false,
+   "generale": {
+    "violazione": false,
+    "coperturaMax": 7.18,
+    "pixelMarcatiMax": 8801,
+    "rettangolo": [
+     735,
+     300,
+     427,
+     240
+    ]
+   },
+   "rosso": {
+    "violazione": false,
+    "coperturaMax": 0
+   },
+   "transizioniMaxInUnSecondoSuUnPixel": 8,
+   "variazioniNegateDalBilancio": 84
   },
   {
    "scenario": "battaglia in quiete (nessun effetto)",
@@ -591,7 +645,7 @@
     "violazione": false,
     "coperturaMax": 0
    },
-   "transizioniMaxInUnSecondoSuUnPixel": 4,
+   "transizioniMaxInUnSecondoSuUnPixel": 6,
    "variazioniNegateDalBilancio": 0
   },
   {
@@ -606,19 +660,14 @@
    "generale": {
     "violazione": false,
     "coperturaMax": 0,
-    "pixelMarcatiMax": 1,
-    "rettangolo": [
-     665,
-     0,
-     427,
-     240
-    ]
+    "pixelMarcatiMax": 0,
+    "rettangolo": null
    },
    "rosso": {
     "violazione": false,
     "coperturaMax": 0
    },
-   "transizioniMaxInUnSecondoSuUnPixel": 8,
+   "transizioniMaxInUnSecondoSuUnPixel": 7,
    "variazioniNegateDalBilancio": 0
   },
   {
@@ -632,21 +681,16 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 0.01,
-    "pixelMarcatiMax": 27,
-    "rettangolo": [
-     0,
-     180,
-     427,
-     240
-    ]
+    "coperturaMax": 0,
+    "pixelMarcatiMax": 0,
+    "rettangolo": null
    },
    "rosso": {
     "violazione": false,
     "coperturaMax": 0
    },
-   "transizioniMaxInUnSecondoSuUnPixel": 8,
-   "variazioniNegateDalBilancio": 0
+   "transizioniMaxInUnSecondoSuUnPixel": 7,
+   "variazioniNegateDalBilancio": 1
   },
   {
    "scenario": "infranto",
@@ -660,7 +704,7 @@
    "generale": {
     "violazione": false,
     "coperturaMax": 0.01,
-    "pixelMarcatiMax": 11,
+    "pixelMarcatiMax": 9,
     "rettangolo": [
      665,
      160,
@@ -687,10 +731,10 @@
    "generale": {
     "violazione": false,
     "coperturaMax": 0,
-    "pixelMarcatiMax": 4,
+    "pixelMarcatiMax": 1,
     "rettangolo": [
-     665,
-     0,
+     420,
+     180,
      427,
      240
     ]
@@ -713,10 +757,10 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 0.88,
-    "pixelMarcatiMax": 897,
+    "coperturaMax": 0.86,
+    "pixelMarcatiMax": 879,
     "rettangolo": [
-     175,
+     0,
      180,
      427,
      240
@@ -763,14 +807,19 @@
    "generale": {
     "violazione": false,
     "coperturaMax": 0,
-    "pixelMarcatiMax": 0,
-    "rettangolo": null
+    "pixelMarcatiMax": 1,
+    "rettangolo": [
+     210,
+     0,
+     427,
+     240
+    ]
    },
    "rosso": {
     "violazione": false,
     "coperturaMax": 0
    },
-   "transizioniMaxInUnSecondoSuUnPixel": 5,
+   "transizioniMaxInUnSecondoSuUnPixel": 8,
    "variazioniNegateDalBilancio": 0
   },
   {
@@ -784,8 +833,8 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 0.77,
-    "pixelMarcatiMax": 1161,
+    "coperturaMax": 0.65,
+    "pixelMarcatiMax": 984,
     "rettangolo": [
      0,
      320,
@@ -819,7 +868,7 @@
     "violazione": false,
     "coperturaMax": 0
    },
-   "transizioniMaxInUnSecondoSuUnPixel": 5,
+   "transizioniMaxInUnSecondoSuUnPixel": 6,
    "variazioniNegateDalBilancio": 0
   },
   {
@@ -833,8 +882,8 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 0.16,
-    "pixelMarcatiMax": 171,
+    "coperturaMax": 0.18,
+    "pixelMarcatiMax": 189,
     "rettangolo": [
      525,
      200,
@@ -861,7 +910,7 @@
    "generale": {
     "violazione": false,
     "coperturaMax": 0.05,
-    "pixelMarcatiMax": 49,
+    "pixelMarcatiMax": 48,
     "rettangolo": [
      420,
      200,
@@ -887,92 +936,11 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 0.6,
-    "pixelMarcatiMax": 624,
+    "coperturaMax": 0.48,
+    "pixelMarcatiMax": 491,
     "rettangolo": [
-     665,
-     180,
-     427,
-     240
-    ]
-   },
-   "rosso": {
-    "violazione": false,
-    "coperturaMax": 0
-   },
-   "transizioniMaxInUnSecondoSuUnPixel": 8,
-   "variazioniNegateDalBilancio": 0
-  },
-  {
-   "scenario": "attacco ad area: colpo e infranto su tre nemici insieme",
-   "menoLampi": true,
-   "fotogrammi": 144,
-   "pixel": [
-    1280,
-    720
-   ],
-   "violazione": false,
-   "generale": {
-    "violazione": false,
-    "coperturaMax": 0.5,
-    "pixelMarcatiMax": 521,
-    "rettangolo": [
-     700,
-     240,
-     427,
-     240
-    ]
-   },
-   "rosso": {
-    "violazione": false,
-    "coperturaMax": 0
-   },
-   "transizioniMaxInUnSecondoSuUnPixel": 8,
-   "variazioniNegateDalBilancio": 3
-  },
-  {
-   "scenario": "turno pieno dal motore: critico, infranto, cadenza, sfiato, eclissi, tre colpi",
-   "menoLampi": true,
-   "fotogrammi": 300,
-   "pixel": [
-    1280,
-    720
-   ],
-   "violazione": false,
-   "generale": {
-    "violazione": false,
-    "coperturaMax": 0.35,
-    "pixelMarcatiMax": 360,
-    "rettangolo": [
-     0,
-     260,
-     427,
-     240
-    ]
-   },
-   "rosso": {
-    "violazione": false,
-    "coperturaMax": 0
-   },
-   "transizioniMaxInUnSecondoSuUnPixel": 8,
-   "variazioniNegateDalBilancio": 4
-  },
-  {
-   "scenario": "tutto insieme in due secondi",
-   "menoLampi": true,
-   "fotogrammi": 270,
-   "pixel": [
-    1280,
-    720
-   ],
-   "violazione": false,
-   "generale": {
-    "violazione": false,
-    "coperturaMax": 1,
-    "pixelMarcatiMax": 1034,
-    "rettangolo": [
-     700,
-     220,
+     525,
+     160,
      427,
      240
     ]
@@ -985,9 +953,9 @@
    "variazioniNegateDalBilancio": 8
   },
   {
-   "scenario": "H: colpo su quattro nemici insieme, 6 volte al secondo per 2,5 s",
+   "scenario": "attacco ad area: colpo e infranto su tre nemici insieme",
    "menoLampi": true,
-   "fotogrammi": 210,
+   "fotogrammi": 144,
    "pixel": [
     1280,
     720
@@ -995,10 +963,64 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 2.42,
-    "pixelMarcatiMax": 2482,
+    "coperturaMax": 0.12,
+    "pixelMarcatiMax": 118,
     "rettangolo": [
-     665,
+     595,
+     160,
+     427,
+     240
+    ]
+   },
+   "rosso": {
+    "violazione": false,
+    "coperturaMax": 0
+   },
+   "transizioniMaxInUnSecondoSuUnPixel": 8,
+   "variazioniNegateDalBilancio": 4
+  },
+  {
+   "scenario": "turno pieno dal motore: critico, infranto, cadenza, sfiato, eclissi, tre colpi",
+   "menoLampi": true,
+   "fotogrammi": 300,
+   "pixel": [
+    1280,
+    720
+   ],
+   "violazione": false,
+   "generale": {
+    "violazione": false,
+    "coperturaMax": 0.12,
+    "pixelMarcatiMax": 124,
+    "rettangolo": [
+     210,
+     180,
+     427,
+     240
+    ]
+   },
+   "rosso": {
+    "violazione": false,
+    "coperturaMax": 0
+   },
+   "transizioniMaxInUnSecondoSuUnPixel": 8,
+   "variazioniNegateDalBilancio": 8
+  },
+  {
+   "scenario": "tutto insieme in due secondi",
+   "menoLampi": true,
+   "fotogrammi": 270,
+   "pixel": [
+    1280,
+    720
+   ],
+   "violazione": false,
+   "generale": {
+    "violazione": false,
+    "coperturaMax": 0.74,
+    "pixelMarcatiMax": 759,
+    "rettangolo": [
+     630,
      200,
      427,
      240
@@ -1009,7 +1031,34 @@
     "coperturaMax": 0
    },
    "transizioniMaxInUnSecondoSuUnPixel": 8,
-   "variazioniNegateDalBilancio": 0
+   "variazioniNegateDalBilancio": 18
+  },
+  {
+   "scenario": "H: colpo su quattro nemici insieme, 6 volte al secondo per 2,5 s",
+   "menoLampi": true,
+   "fotogrammi": 210,
+   "pixel": [
+    1280,
+    720
+   ],
+   "violazione": false,
+   "generale": {
+    "violazione": false,
+    "coperturaMax": 2.53,
+    "pixelMarcatiMax": 2591,
+    "rettangolo": [
+     665,
+     220,
+     427,
+     240
+    ]
+   },
+   "rosso": {
+    "violazione": false,
+    "coperturaMax": 0
+   },
+   "transizioniMaxInUnSecondoSuUnPixel": 8,
+   "variazioniNegateDalBilancio": 48
   },
   {
    "scenario": "I: danno dal motore su quattro nemici insieme, 5 volte al secondo per 2,5 s",
@@ -1022,10 +1071,37 @@
    "violazione": false,
    "generale": {
     "violazione": false,
-    "coperturaMax": 6.86,
-    "pixelMarcatiMax": 7031,
+    "coperturaMax": 2.38,
+    "pixelMarcatiMax": 2442,
     "rettangolo": [
-     700,
+     665,
+     200,
+     427,
+     240
+    ]
+   },
+   "rosso": {
+    "violazione": false,
+    "coperturaMax": 0
+   },
+   "transizioniMaxInUnSecondoSuUnPixel": 8,
+   "variazioniNegateDalBilancio": 40
+  },
+  {
+   "scenario": "J: quattro nemici a 5 colpi al secondo, sfasati di 110 ms, con due Infranti dal motore",
+   "menoLampi": true,
+   "fotogrammi": 270,
+   "pixel": [
+    1280,
+    720
+   ],
+   "violazione": false,
+   "generale": {
+    "violazione": false,
+    "coperturaMax": 2.25,
+    "pixelMarcatiMax": 2305,
+    "rettangolo": [
+     665,
      220,
      427,
      240
@@ -1036,10 +1112,37 @@
     "coperturaMax": 0
    },
    "transizioniMaxInUnSecondoSuUnPixel": 8,
-   "variazioniNegateDalBilancio": 0
+   "variazioniNegateDalBilancio": 58
+  },
+  {
+   "scenario": "K: come J con critici, tre eroi colpiti a 3 al secondo e una Cadenza",
+   "menoLampi": true,
+   "fotogrammi": 270,
+   "pixel": [
+    1280,
+    720
+   ],
+   "violazione": false,
+   "generale": {
+    "violazione": false,
+    "coperturaMax": 2.36,
+    "pixelMarcatiMax": 2845,
+    "rettangolo": [
+     665,
+     220,
+     427,
+     240
+    ]
+   },
+   "rosso": {
+    "violazione": false,
+    "coperturaMax": 0
+   },
+   "transizioniMaxInUnSecondoSuUnPixel": 8,
+   "variazioniNegateDalBilancio": 85
   }
  ],
  "violazioni": 0,
  "errori": [],
- "quando": "2026-12-04T13:49:07.652Z"
+ "quando": "2026-12-04T22:53:36.987Z"
 }

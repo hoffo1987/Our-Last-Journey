@@ -34,7 +34,7 @@
     {
       "name": "A: «normale» scrive a circa 48 caratteri al secondo",
       "ok": true,
-      "detail": "617 ms misurati, 667 attesi per 32 caratteri"
+      "detail": "644 ms misurati, 667 attesi per 32 caratteri"
     },
     {
       "name": "A: a testo completo, Invio va alla battuta successiva",
@@ -84,7 +84,7 @@
     {
       "name": "A: «lenta» scrive a circa 24 caratteri al secondo",
       "ok": true,
-      "detail": "1742 ms misurati, 1750 attesi per 42 caratteri"
+      "detail": "1755 ms misurati, 1750 attesi per 42 caratteri"
     },
     {
       "name": "A: Z tenuto premuto avanza una volta sola (la storia aspetta il Frammento)",
@@ -833,9 +833,9 @@
     }
   ],
   "numeri": {
-    "normale_ms": 617,
+    "normale_ms": 644,
     "normale_attesi_ms": 667,
-    "lenta_ms": 1742,
+    "lenta_ms": 1755,
     "lenta_attesi_ms": 1750,
     "schermata_tastiera": "docs/gate2/evidence/storia/dialogo-tastiera.png",
     "schermata_mouse": "docs/gate2/evidence/storia/dialogo-mouse.png",

@@ -125,11 +125,11 @@ Funzioni esterne aggiunte (motivi in STORIA_CONVENZIONI §5):
 - Il checker (`tools/story/check.mjs`) misura N1 (nodi raggiungibili, nessun vicolo cieco) e N3/T3 (parole obbligatorie e opzionali per atto).
 - Interfaccia del dialogo: `src/ui/dialogue.js`, `createDialogue({ root, bus, settings, onAdvance, onChoose, onDismiss })` → `{ handle(azione, evento), show, showChoices, hide, state, destroy }`. Ascolta `story:line`, `story:choice`, `story:command` (in attesa) e `story:end`; la scena le passa le azioni dell'input con `handle` e collega `onAdvance` a `ctx.story.next()` e `onChoose` a `ctx.story.choose(i)` seguito da `next()`.
 
-## 5. Battaglia — scena `battaglia` (`src/scenes/battle.js`, `src/ui/battle/`)
+## 5. Battaglia — scena `battaglia` (`src/scenes/battaglia.js`, `src/ui/battaglia.js`)
 
-- Entrata: `scenes.go('battaglia', { encounterId, party, seed, onEnd })`.
+- Entrata: `scenes.go('battaglia', { encounterId, party, seed, riprova?, onEnd })`; `riprova` è un punto di ripresa salvato (`retryPoint`): lo scontro riparte da lì. La scena «gioco» (`src/scenes/gioco.js`) la apre quando la storia aspetta `battle(id)` e le passa la partita in corso in `ctx.partita` (`src/scenes/partita.js`).
 - Ciclo: `createBattle` → finché `!isOver(state)`: se tocca a un eroe, il giocatore sceglie fra `observe(state).legalActions` (le azioni di `getLegalActions`, nello stesso ordine, con etichette e segni); passando sopra un'azione l'interfaccia mostra `observePreview(state, azione)` (§5.1); altrimenti `runEnemyTurn`. Gli eventi si riproducono in coda, con tempi propri, ed escono sul bus come `combat:<tipo>`. `previewOrdito(state, azione)` (era `previewTimeline`) è la verità grezza del motore, senza maschere: la usano i test e l'oracolo di C1, non l'interfaccia.
-- Uscita: `onEnd({ result, party: exportParty(state) })`.
+- Uscita: `onEnd({ result, party: exportParty(state), testi })`; `result` è `'victory'`, `'defeat'` (dopo una sconfitta il giocatore ha scelto «Torna al titolo»: in più `titolo: true`) o `'abbandono'` (dalla pausa: `titolo` o `ricomincia`). `testi`: il testo dei Frammenti caduti nello scontro, per il Cantario.
 - Interfaccia: Ordito di 8 caselle sempre visibile (sempre otto: nessuna Nozione ne aggiunge), menu dei comandi da tastiera e mouse, bersagli, numeri dei danni, Risonanza e Infranto, calore di NOVE, Cadenza. Tutto ciò che è visibile viene da `observe()`.
 
 ### 5.1 Vista e anteprima (voce 1b-20)

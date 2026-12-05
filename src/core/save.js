@@ -11,7 +11,7 @@
 // Il modulo non tocca il DOM: riceve un `storage` con getItem/setItem/removeItem
 // (localStorage nel browser, una Map nei test).
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const KEYS = Object.freeze({
   save: 'solaris-fracta/save',
   backup: 'solaris-fracta/save.bak',
@@ -55,15 +55,32 @@ export function newSave(nowIso) {
     story: { runtime: null, flags: {} },
     // Spazio libero per dati che non meritano uno schema (es. contatori di telemetria locale).
     extra: {},
+    // Dalla versione 2 (PERSISTENZA §1, §8):
+    concluso: null, // finale concluso: null | 'A' | 'B' | 'C'
+    // Punto di ripresa dello scontro o del tempo di E1 in corso (null fuori dagli scontri):
+    // { scontro, checkpoint, punto (retryPoint del motore), storia (stato del runtime all'attesa) }.
+    riprova: null,
+    riprovaScontro: null, // in Fase 2 del boss: l'inizio dello scontro (stessa forma di riprova)
+    minutiNove: 0, // millisecondi di gioco dall'ingresso di I.05, senza i tentativi persi
   };
 }
 
 /**
- * Migrazioni: MIGRATIONS[n] porta un salvataggio dalla versione n alla n+1.
- * Alla versione 1 non ce n'è ancora nessuna; la prima modifica dello schema aggiunge qui la sua
- * funzione e porta SAVE_VERSION a 2. Il test P8 verifica la catena con migrazioni di prova.
+ * Migrazioni: MIGRATIONS[n] porta un salvataggio dalla versione n alla n+1. Pure; i campi che non
+ * conoscono restano come sono.
+ * 1 → 2 (PERSISTENZA §8): `concluso` (il finale già scritto nel Cantario, altrimenti nessuno),
+ * `riprova` e `riprovaScontro` vuoti, `minutiNove` a zero.
  */
-export const MIGRATIONS = Object.freeze({});
+export const MIGRATIONS = Object.freeze({
+  1: (s) => ({
+    ...s,
+    version: 2,
+    concluso: ENDINGS.has(s.cantario?.ending) ? s.cantario.ending : null,
+    riprova: null,
+    riprovaScontro: null,
+    minutiNove: 0,
+  }),
+});
 
 /** Migra un oggetto salvataggio fino a `target`. Pura: non muta l'ingresso. */
 export function migrate(raw, migrations = MIGRATIONS, target = SAVE_VERSION) {
@@ -109,6 +126,12 @@ export function validate(save) {
     if (f) for (const id of FRAGMENT_IDS) need(FRAGMENT_STATES.has(f[id]), `stato non valido per ${id}`);
   }
   need(save.story && typeof save.story === 'object', 'stato della storia mancante');
+  need(ENDINGS.has(save.concluso), 'finale concluso non valido');
+  for (const k of ['riprova', 'riprovaScontro']) {
+    const r = save[k];
+    need(r === null || (typeof r === 'object' && typeof r.scontro === 'string' && typeof r.punto?.json === 'string'), `${k} non valido`);
+  }
+  need(Number.isFinite(save.minutiNove) && save.minutiNove >= 0, 'minuti di NOVE non validi');
   return problems;
 }
 
@@ -215,7 +238,7 @@ export function createSaveStore(storage, { migrations = MIGRATIONS, now = () => 
  */
 export function eraseCantario(save) {
   const entries = save.cantario.entries.map((e) => ({ id: e.id, title: e.title, text: '', state: 'bruciato' }));
-  return { ...save, cantario: { ...save.cantario, entries, ending: 'A', erased: true } };
+  return { ...save, concluso: 'A', cantario: { ...save.cantario, entries, ending: 'A', erased: true } };
 }
 
 function clamp01(x) {

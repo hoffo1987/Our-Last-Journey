@@ -5,7 +5,7 @@
 import { h } from './dom.js';
 import { rovingFocus } from '../core/input.js';
 
-function modal(root, panel, { onClose } = {}) {
+export function modal(root, panel, { onClose } = {}) {
   const opener = document.activeElement;
   const layer = h('div', { class: 'strato-modale', role: 'presentation' }, panel);
   root.appendChild(layer);

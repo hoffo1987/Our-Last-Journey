@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import {
   SAVE_VERSION, KEYS, newSave, migrate, validate, createSaveStore, memoryStorage, eraseCantario, SaveError, DEFAULT_SETTINGS,
+  MIGRATIONS,
 } from '../src/core/save.js';
+import { createBattle, retryPoint } from '../src/combat/index.js';
 
 const NOW = '2026-12-04T00:00:00.000Z';
 const fixedNow = () => NOW;
@@ -20,6 +22,12 @@ function sampleSave() {
   s.cantario.entries.push({ id: 'F1', title: 'Il rintocco piccolo', text: 'Una campana senza batacchio...', state: 'custodito' });
   s.story.flags.brennSecondQuestion = true;
   return s;
+}
+
+/** Lo stesso salvataggio come lo scriveva la versione 1 (senza i campi della 2). */
+function sampleSaveV1() {
+  const { concluso, riprova, riprovaScontro, minutiNove, ...rest } = sampleSave();
+  return { ...rest, version: 1 };
 }
 
 test('un salvataggio nuovo è valido', () => {
@@ -82,7 +90,7 @@ test('la catena di migrazioni porta una versione vecchia alla corrente senza per
     1: (s) => { const { checkpoint, ...rest } = s; return { ...rest, version: 2, resumeAt: checkpoint }; },
     2: (s) => ({ ...s, version: 3, difficulty: 'normale' }),
   };
-  const old = { ...sampleSave(), campoFuturo: { x: 1 } };
+  const old = { ...sampleSaveV1(), campoFuturo: { x: 1 } };
   const out = migrate(old, migrations, 3);
   assert.equal(out.version, 3);
   assert.equal(out.resumeAt, 'ponte:inizio');
@@ -91,6 +99,49 @@ test('la catena di migrazioni porta una versione vecchia alla corrente senza per
   assert.deepEqual(out.party, old.party);
   assert.deepEqual(out.cantario, old.cantario);
   assert.equal(old.version, 1, 'la migrazione non muta l\'ingresso');
+});
+
+test('un salvataggio v1 si carica come v2 senza perdere campi (PERSISTENZA §7, INV)', () => {
+  assert.equal(SAVE_VERSION, 2);
+  const v1 = { ...sampleSaveV1(), campoFuturo: { x: 1 } };
+  v1.extra.posizione = { x: 3, z: 0.2 };
+  const st = memoryStorage({ [KEYS.save]: JSON.stringify(v1) });
+  const r = createSaveStore(st, { now: fixedNow }).load();
+  assert.equal(r.status, 'ok');
+  assert.equal(r.migratedFrom, 1);
+  assert.equal(r.save.version, 2);
+  for (const k of Object.keys(v1)) if (k !== 'version') assert.deepEqual(r.save[k], v1[k], `campo ${k}`);
+  assert.equal(r.save.concluso, null);
+  assert.equal(r.save.riprova, null);
+  assert.equal(r.save.riprovaScontro, null);
+  assert.equal(r.save.minutiNove, 0);
+  assert.deepEqual(validate(r.save), []);
+});
+
+test('migrazione 1 → 2: un finale già scritto nel Cantario diventa `concluso`', () => {
+  const v1 = sampleSaveV1();
+  v1.cantario.ending = 'B';
+  const out = migrate(v1);
+  assert.equal(out.concluso, 'B');
+  assert.equal(v1.version, 1, 'la migrazione non muta l\'ingresso');
+  assert.equal(MIGRATIONS[1]({ ...sampleSaveV1() }).concluso, null);
+});
+
+test('il punto `riprova` (stato del motore e della storia) sopravvive a scrittura e lettura', () => {
+  const battle = createBattle('E1', {}, 7);
+  const s = sampleSave();
+  s.checkpoint = 'ponte:e1';
+  s.riprova = { scontro: 'E1', checkpoint: 'ponte:e1', punto: retryPoint(battle, 'corrente'), storia: '{"flow":"x"}' };
+  s.minutiNove = 125_000;
+  const store = createSaveStore(memoryStorage(), { now: fixedNow });
+  store.write(s);
+  const r = store.load();
+  assert.equal(r.status, 'ok');
+  assert.deepEqual(r.save.riprova, s.riprova);
+  assert.equal(r.save.minutiNove, 125_000);
+  assert.ok(validate({ ...s, riprova: { scontro: 'E1' } }).some((p) => p.includes('riprova')));
+  assert.ok(validate({ ...s, minutiNove: -1 }).some((p) => p.includes('NOVE')));
+  assert.ok(validate({ ...s, concluso: 'D' }).some((p) => p.includes('concluso')));
 });
 
 test('migrazione mancante o errata: errore esplicito', () => {
@@ -105,6 +156,7 @@ test('il finale A cancella i testi e conserva i titoli (D-01); la convalida lo a
   assert.equal(s.cantario.entries[0].title, 'Il rintocco piccolo');
   assert.equal(s.cantario.entries[0].text, '');
   assert.equal(s.cantario.erased, true);
+  assert.equal(s.concluso, 'A');
   const wrong = { ...s, cantario: { ...s.cantario, ending: 'B' } };
   assert.ok(validate(wrong).some((p) => p.includes('finale A')));
 });

@@ -1,0 +1,224 @@
+{
+  "checks": [
+    {
+      "name": "A: le etichette di F1 sono quelle del copione",
+      "ok": true,
+      "detail": "Incastona in Kaelen: il testo brucia. Lo rimette in forze ora. Più forte dal prossimo scontro. / Custodisci: resta nel Cantario. Vedrai le debolezze di ogni nemico. Quando la vista si oscura, terrai leggibile una casella."
+    },
+    {
+      "name": "A (prima della ricarica): nessuna battuta saltata",
+      "ok": true,
+      "detail": "6 battute emesse, tutte lette"
+    },
+    {
+      "name": "A (prima della ricarica): le battute di battaglia passano dalla striscia",
+      "ok": true,
+      "detail": "18 battute di battaglia, 2 taciute alla scelta su F1"
+    },
+    {
+      "name": "A: al punto «ponte:brenn» la partita è salvata con lo stato di F1",
+      "ok": true,
+      "detail": "ponte:brenn · F1 kaelen · versione 2"
+    },
+    {
+      "name": "A: dopo il ricaricamento il titolo offre «Continua»",
+      "ok": true,
+      "detail": "ContinuaAtto I · 2:47"
+    },
+    {
+      "name": "A: la partita riprende dal punto di controllo, con la battuta di Brenn e F1 come prima",
+      "ok": true,
+      "detail": "«Tavole dei rintocchi, a peso! Nessuno l… · F1 kaelen"
+    },
+    {
+      "name": "A: nessuna battuta saltata",
+      "ok": true,
+      "detail": "6 battute emesse, tutte lette"
+    },
+    {
+      "name": "A: le battute di battaglia passano dalla striscia",
+      "ok": true,
+      "detail": "0 battute di battaglia"
+    },
+    {
+      "name": "A: zero errori in console e zero richieste fallite (P1)",
+      "ok": true,
+      "detail": "4 avvisi del driver GL ignorati"
+    },
+    {
+      "name": "A: l'Atto I si gioca fino all'uscita dal Ponte (ritorno al titolo)",
+      "ok": true,
+      "detail": "405 s"
+    },
+    {
+      "name": "B: le etichette di F1 sono quelle del copione",
+      "ok": true,
+      "detail": "Incastona in Kaelen: il testo brucia. Lo rimette in forze ora. Più forte dal prossimo scontro. / Custodisci: resta nel Cantario. Vedrai le debolezze di ogni nemico. Quando la vista si oscura, terrai leggibile una casella."
+    },
+    {
+      "name": "B: con il cursore su «Custodisci» si vede ciò che la Nozione rivela (1b-15)",
+      "ok": true,
+      "detail": "Vedrai le debolezze di ogni nemico.Campanaro Sordo: Fulmine · Ghiaccio"
+    },
+    {
+      "name": "B: F3 si sceglie senza poterlo leggere (la tavola di tacche)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: F3, il cursore va su «Custodisci»",
+      "ok": true,
+      "detail": "custodisci"
+    },
+    {
+      "name": "B: F2, «Incastona» apre i tre nomi e «Indietro»",
+      "ok": true,
+      "detail": "kaelen,lyra,nove,indietro"
+    },
+    {
+      "name": "B: F2, il cursore va sul nome scelto",
+      "ok": true,
+      "detail": "lyra"
+    },
+    {
+      "name": "B: il Cantario mostra i Frammenti trovati",
+      "ok": true,
+      "detail": "F1:custodito, F3:custodito, F2:incastonato"
+    },
+    {
+      "name": "B: nessuna battuta saltata",
+      "ok": true,
+      "detail": "15 battute emesse, tutte lette"
+    },
+    {
+      "name": "B: le battute di battaglia passano dalla striscia",
+      "ok": true,
+      "detail": "18 battute di battaglia, 2 taciute alla scelta su F1"
+    },
+    {
+      "name": "B: zero errori in console e zero richieste fallite (P1)",
+      "ok": true,
+      "detail": "0 avvisi del driver GL ignorati"
+    },
+    {
+      "name": "B: l'Atto I si gioca fino all'uscita dal Ponte (ritorno al titolo)",
+      "ok": true,
+      "detail": "394 s"
+    },
+    {
+      "name": "C: le etichette di F1 sono quelle del copione",
+      "ok": true,
+      "detail": "Incastona in NOVE: il testo brucia. Lo rimette in forze ora. Più forte dal prossimo scontro. / Custodisci: resta nel Cantario. Vedrai le debolezze di ogni nemico. Quando la vista si oscura, terrai leggibile una casella."
+    },
+    {
+      "name": "C: dopo la sconfitta «Riprova» ha il focus",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C: le etichette di F1 sono quelle del copione",
+      "ok": true,
+      "detail": "Incastona in Kaelen: il testo brucia. Lo rimette in forze ora. Più forte dal prossimo scontro. / Custodisci: resta nel Cantario. Vedrai le debolezze di ogni nemico. Quando la vista si oscura, terrai leggibile una casella."
+    },
+    {
+      "name": "C: nessuna battuta saltata",
+      "ok": true,
+      "detail": "12 battute emesse, tutte lette"
+    },
+    {
+      "name": "C: le battute di battaglia passano dalla striscia",
+      "ok": true,
+      "detail": "18 battute di battaglia"
+    },
+    {
+      "name": "C: zero errori in console e zero richieste fallite (P1)",
+      "ok": true,
+      "detail": "0 avvisi del driver GL ignorati"
+    },
+    {
+      "name": "C: sconfitta nel tempo 4, «Riprova», vittoria e uscita dal Ponte",
+      "ok": true,
+      "detail": "1 riprova"
+    }
+  ],
+  "tempi": {
+    "A": {
+      "totale_s": 405,
+      "ricarica_s": 13,
+      "tempo_di_gioco_s": 200
+    },
+    "B": {
+      "totale_s": 394,
+      "ricarica_s": 0,
+      "tempo_di_gioco_s": 204
+    }
+  },
+  "esiti": {
+    "A": {
+      "totale": 404752,
+      "tempoRicarica": 13235,
+      "partitaMs": 199750,
+      "battaglie": [
+        {
+          "tempi": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "riprove": 0,
+          "comandi": 38,
+          "anteprime": 36
+        }
+      ],
+      "frammentiFuori": []
+    },
+    "B": {
+      "totale": 393753,
+      "tempoRicarica": 0,
+      "partitaMs": 203750,
+      "battaglie": [
+        {
+          "tempi": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "riprove": 0,
+          "comandi": 32,
+          "anteprime": 30
+        }
+      ],
+      "frammentiFuori": [
+        {
+          "id": "F3",
+          "scelta": "kept"
+        },
+        {
+          "id": "F2",
+          "scelta": "lyra"
+        }
+      ]
+    },
+    "C": {
+      "totale": 621542,
+      "tempoRicarica": 0,
+      "partitaMs": 326000,
+      "battaglie": [
+        {
+          "tempi": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "riprove": 1,
+          "comandi": 111,
+          "anteprime": 109
+        }
+      ],
+      "frammentiFuori": []
+    }
+  }
+}
